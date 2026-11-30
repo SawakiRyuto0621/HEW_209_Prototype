@@ -16,7 +16,7 @@
 // 2026/11/22  *****  陳  *****  UIで Speed Meterが表示される、速度も反映(Stageの仮速度)(最大200km/h)
 
 constexpr float AddSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60);
-constexpr float DevideSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60);
+constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60);
 constexpr float TreeBoostSpeed = 10.0f * 1000.0f / (FPS * 60 * 60);
 bool m_bTreeBoost;
 
@@ -195,11 +195,11 @@ bool SceneGame::bInWind() // Player Z座標が風の範囲内かチェック
 	return false;
 }
 
-void SceneGame::WindtoPlayer() // 加速で Zスクロールが加速
+void SceneGame::WindtoPlayer() // 加速
 {
 	if (!bInWind()) return; // 風の範囲外
 	if (!m_pPlayer->GetKeyPress()) return; // キーを押していない
-	DirectX::XMFLOAT3 playerSpeed = m_pPlayer->GetPlayerSpeed(); // 速度取得 (現在は主にX)
+	DirectX::XMFLOAT3 playerSpeed = m_pPlayer->GetPlayerSpeed(); // 速度取得
 	if (m_pStage->GetWindDirectionRight()) // 風が右向き
 	{
 		if (playerSpeed.x > 0) // 右旋回

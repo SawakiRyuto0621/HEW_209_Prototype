@@ -7,7 +7,6 @@ Player::Player()
 	: m_pos{0.0f, 0.0f,0.0f} , m_scale{1.0f, 1.0f, 1.0f}, m_moveSpeed{0.0f, 0.0f, METER(3.0f) / FPS } // 移動スピード
 	, m_turnAngle(0.0f) // 旋回角度
 	, m_upAngle(0.0f) // 上下角度
-	//, m_moveSpeed {0.0f, 0.0f, 0.0f} // Playerの速度を取得(現在は主にX)
 	, m_bTurn(false) // 左右旋回フラグ
 	, m_bUpDown(false) // 上下フラグ
 	, m_bBoost(false)  // 加速フラグ
@@ -194,7 +193,7 @@ DirectX::XMFLOAT3 Player::GetPlayerSpeed() // Playerの速度を取得(現在は主にX)
 void Player::AddSpeed(float x, float y, float z) //速度変更
 {
 	float minSpeed = METER(20.0f * 1000) / (FPS * 60 * 60); //最低速度
-	float maxSpeed = METER(200.0f * 1000) / (FPS * 60 * 60);//最高速度
+	float maxSpeed = METER(150.0f * 1000) / (FPS * 60 * 60);//最高速度
 	if (m_moveSpeed.z + z * 2 >= minSpeed)
 	{
 		m_moveSpeed.x += x;
