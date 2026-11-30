@@ -8,6 +8,7 @@
 #include "Model.h"
 #include "Tree.h"
 #include "Prey.h"
+#include "Stone.h"
 #include "DirectXMath.h"
 
 
@@ -27,6 +28,7 @@ private:
 	Stage* m_pStage; // ステージ
 	std::vector<Tree*> m_pTree; //木オブジェクトを管理するコンテナ
 	Prey* m_pPrey; //獲物
+	Stone* m_pStone;	// 石
 	UI* m_pUI;
 
 public:

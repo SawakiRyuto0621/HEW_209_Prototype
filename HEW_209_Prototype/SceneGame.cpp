@@ -14,6 +14,7 @@
 // 2026/11/20  *****  林  *****  木に近づいた時の加速処理(テスト待ち）
 // 2026/11/22  *****  林  *****  木の処理をコンテナでの管理に変更
 // 2026/11/22  *****  陳  *****  UIで Speed Meterが表示される、速度も反映(Stageの仮速度)(最大200km/h)
+// 2026/11/30  ***** 黒木 *****  石のオブジェクトの追加
 
 constexpr float AddSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60);
 constexpr float DevideSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60);
@@ -27,6 +28,7 @@ SceneGame::SceneGame()
 	, m_pModel(nullptr)
 	, m_pStage(nullptr)
 	, m_pPrey(nullptr)
+	, m_pStone(nullptr)
 	, m_pUI(nullptr)
 {
 	m_pGround = new Ground;
@@ -86,6 +88,11 @@ SceneGame::SceneGame()
 	m_pPrey->SetPos(0.0f, 3.0f, 0.0f);
 	m_pPrey->SetScale(0.5f, 0.25f, 0.5f);
 
+	// 石のオブジェクト
+	m_pStone = new Stone;
+	m_pStone->SetPos(3.0f, 0.3f, 3.0f);
+	m_pStone->SetScale(0.5f, 0.5f, 0.5f);
+
 	m_pUI = new UI();
 
 	//深度テストの有効性
@@ -94,6 +101,11 @@ SceneGame::SceneGame()
 
 SceneGame::~SceneGame()
 {
+	if (m_pStone) {
+		delete m_pStone;
+		m_pStone = nullptr;
+	}
+
 	if (m_pPrey) {
 		delete m_pPrey;
 		m_pPrey = nullptr;
@@ -150,6 +162,7 @@ void SceneGame::Update()
 	}
 	TreeAcc(); // 木の間で加速
 	m_pPrey->Update();
+	m_pStone->Update();
 	float speedPlayer = abs(m_pPlayer->GetPlayerSpeed().z * FPS/* / (1000 * 60 * 60)*/); // m / FPS -> km / H (今は実際はm/s)
 	m_pUI->SetSpeed(speedPlayer);
 	m_pUI->Update();
@@ -174,6 +187,7 @@ void SceneGame::Draw()
 		tree->Draw();
 	}
 	m_pPrey->Draw();
+	m_pStone->Draw();
 
 	// UI用に2D設定切り替え
 	ShaderList::SetView(m_pCamera->GetViewMatrix2D());
