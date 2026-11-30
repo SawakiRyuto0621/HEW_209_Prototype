@@ -1,6 +1,7 @@
 //–Ø
 #pragma once
 #include "Model.h"
+#include "Collision.h"
 
 class Tree
 {
@@ -9,6 +10,8 @@ private:
 	float m_scale[3];
 
 	Model* m_pModel;
+	Collision::Box m_collision;
+
 
 public:
 	Tree();
@@ -22,4 +25,6 @@ public:
 	// –Ø‚ğƒyƒA‚Å¶¬‚·‚é
 	static void CreateTreePair(std::vector<Tree*>& tree,float z, float strating,float distance);
 	
+	//“–‚½‚è”»’è‚Ìæ“¾
+	const Collision::Box& GetCollisionBox();
 };
