@@ -13,7 +13,7 @@ private:
 	bool m_bTurn;      // 左右旋回フラグ
 	bool m_bUpDown;    // 上下フラグ
 	bool m_bBoost;     // 加速フラグ
-	DirectX::XMFLOAT3 m_fSpeed; // Playerの速度を取得(現在は主にX)
+	//DirectX::XMFLOAT3 m_fSpeed; // Playerの速度を取得(現在は主にX)
 
 public:
 	Player();

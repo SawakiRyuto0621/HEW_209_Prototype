@@ -7,7 +7,7 @@ Player::Player()
 	: m_pos{0.0f, 0.0f,0.0f} , m_scale{1.0f, 1.0f, 1.0f}, m_moveSpeed{0.0f, 0.0f, METER(3.0f) / FPS } // 移動スピード
 	, m_turnAngle(0.0f) // 旋回角度
 	, m_upAngle(0.0f) // 上下角度
-	, m_fSpeed {0.0f, 0.0f, 0.0f} // Playerの速度を取得(現在は主にX)
+	//, m_moveSpeed {0.0f, 0.0f, 0.0f} // Playerの速度を取得(現在は主にX)
 	, m_bTurn(false) // 左右旋回フラグ
 	, m_bUpDown(false) // 上下フラグ
 	, m_bBoost(false)  // 加速フラグ
@@ -52,7 +52,7 @@ void Player::Update()
 				// 旋回角度
 				if (m_turnAngle < DirectX::XMConvertToRadians(25.0f))
 					m_turnAngle += DirectX::XMConvertToRadians(1.0f);
-				m_fSpeed.x = -speed;
+				m_moveSpeed.x = -speed;
 			}
 			else if (IsKeyPress('D')) // 右旋回
 			{
@@ -62,7 +62,7 @@ void Player::Update()
 				// 旋回角度
 				if (m_turnAngle > DirectX::XMConvertToRadians(-25.0f))
 					m_turnAngle -= DirectX::XMConvertToRadians(1.0f);
-				m_fSpeed.x = speed;
+				m_moveSpeed.x = speed;
 			}
 			
 			if (IsKeyPress('W'))
@@ -112,7 +112,7 @@ void Player::Update()
 			m_upAngle -= DirectX::XMConvertToRadians(1.0f);
 
 
-		m_fSpeed.x = 0.0f;
+		m_moveSpeed.x = 0.0f;
 	}
 
 }
@@ -188,7 +188,7 @@ bool Player::GetKeyPress()
 
 DirectX::XMFLOAT3 Player::GetPlayerSpeed() // Playerの速度を取得(現在は主にX)
 {
-	return m_fSpeed;
+	return m_moveSpeed;
 }
 
 void Player::AddSpeed(float x, float y, float z) //速度変更

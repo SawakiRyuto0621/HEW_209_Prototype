@@ -15,8 +15,8 @@
 // 2026/11/22  *****  林  *****  木の処理をコンテナでの管理に変更
 // 2026/11/22  *****  陳  *****  UIで Speed Meterが表示される、速度も反映(Stageの仮速度)(最大200km/h)
 
-constexpr float AddSpeedWind = METER(0.5f) * 1000 / (FPS * 60 * 60);
-constexpr float DevideSpeedWind = METER(-0.5f) * 1000 / (FPS * 60 * 60);
+constexpr float AddSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60);
+constexpr float DevideSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60);
 constexpr float TreeBoostSpeed = 10.0f * 1000.0f / (FPS * 60 * 60);
 bool m_bTreeBoost;
 
@@ -150,8 +150,8 @@ void SceneGame::Update()
 	}
 	TreeAcc(); // 木の間で加速
 	m_pPrey->Update();
-	//float speedStage = abs(m_pStage->GetSpeedZ() / 1000 * (FPS * 60 * 60));
-	//m_pUI->SetSpeed(speedStage);
+	float speedPlayer = abs(m_pPlayer->GetPlayerSpeed().z * FPS/* / (1000 * 60 * 60)*/); // m / FPS -> km / H (今は実際はm/s)
+	m_pUI->SetSpeed(speedPlayer);
 	m_pUI->Update();
 
 }
