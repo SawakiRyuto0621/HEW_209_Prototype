@@ -108,7 +108,7 @@
     <ClCompile Include="Prey.cpp">
       <Filter>ソース ファイル\Work</Filter>
     </ClCompile>
-    <ClCompile Include="TreeCollision.cpp">
+    <ClCompile Include="Collision.cpp">
       <Filter>ソース ファイル\Work</Filter>
     </ClCompile>
     <ClCompile Include="CameraPlayer.cpp">
@@ -200,7 +200,7 @@
     <ClInclude Include="Prey.h">
       <Filter>ヘッダー ファイル\System</Filter>
     </ClInclude>
-    <ClInclude Include="TreeCollision.h">
+    <ClInclude Include="Collision.h">
       <Filter>ヘッダー ファイル\System</Filter>
     </ClInclude>
     <ClInclude Include="CameraPlayer.h">
