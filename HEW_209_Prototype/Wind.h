@@ -11,11 +11,12 @@ private:
 	float m_scale[3];
 	float m_fWindWidth;
 	bool m_bDirectionRight; // 右向きか
+	bool m_bReborn;
 	WindWave* m_pWindWave;
 	WindArea* m_pWindArea;
 
 public:
-	Wind(bool directionRight, int strength); // 右向きか、強度
+	Wind(bool directionRight, int strength, float posZ); // 右向きか、強度
 	~Wind();
 	void Update();
 	void Draw();
@@ -25,7 +26,7 @@ public:
 	float GetPosZ(); // Z座標
 	float GetWidth();
 	void SetScale(float x, float y, float z);
-	void SetSpeed(float x, float y, float z);
 	bool GetWindDirectIonRight();
 	bool bIsReborn();
+	void SetWindReborn(bool b);
 };

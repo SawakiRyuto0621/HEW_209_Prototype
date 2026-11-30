@@ -38,6 +38,19 @@ WindWave::~WindWave()
 
 void WindWave::Update()
 {
+	if (m_bReborn)
+	{
+		for (int i = 0; i < WindParticlesNum; i++)
+		{
+			if (m_pWindParticles[i])
+			{
+				delete m_pWindParticles[i];
+				m_pWindParticles[i] = nullptr;
+			}
+		}
+		return;
+	}
+
 	for (int i = 0; i < WindParticlesNum; i++)
 	{
 		m_pWindParticles[i]->Update();
@@ -49,6 +62,8 @@ void WindWave::Update()
 
 void WindWave::Draw()
 {
+	if (m_bReborn) return;
+
 	for (int i = 0; i < WindParticlesNum; i++)
 	{
 		 m_pWindParticles[i]->Draw();
@@ -69,16 +84,16 @@ void WindWave::SetScale(float x, float y, float z)
 	m_scale[2] = z;
 }
 
-void WindWave::SetSpeed(float x, float y, float z)
-{
-	for (int i = 0; i < WindParticlesNum; i++)
-	{
-		m_pWindParticles[i]->SetSpeed(x, y, z);
-		m_pWindParticles[i]->PosChangeBySpeed(x, y, z);
-	}
-}
-
 bool WindWave::bIsReborn()
 {
 	return m_bReborn;
+}
+
+void WindWave::SetWindReborn(bool b)
+{
+	m_bReborn = b;
+	for (int i = 0; i < WindParticlesNum; i++)
+	{
+		m_pWindParticles[i]->SetWindReborn(b);
+	}
 }

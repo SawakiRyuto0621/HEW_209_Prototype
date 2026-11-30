@@ -11,12 +11,13 @@
 
 constexpr float g_fWindWidth = METER(3.0f);  // 風の幅
 
-Wind::Wind(bool directionRight, int strength)
+Wind::Wind(bool directionRight, int strength, float posZ)
 	: m_pWindWave(nullptr)
-	, m_pos{ 0.0f, 0.0f, 20.0f } // 初期 Z座標を設定
+	, m_pos{ 0.0f, 0.0f, posZ } // 初期 Z座標を設定
 	, m_scale{ 1.0f, 1.0f, 1.0f }
 	, m_fWindWidth(g_fWindWidth)
 	, m_bDirectionRight(directionRight)
+	, m_bReborn(false)
 {
 	m_pWindWave = new WindWave(m_pos[2], directionRight, m_fWindWidth, strength); // Z座標、向きを渡す
 	m_pWindArea = new WindArea(m_pos[2], m_fWindWidth);
@@ -36,6 +37,18 @@ Wind::~Wind()
 
 void Wind::Update()
 {
+	if (m_bReborn)
+	{
+		if (m_pWindArea) {
+			delete m_pWindArea;
+			m_pWindArea = nullptr;
+		}
+		if (m_pWindWave) {
+			delete m_pWindWave;
+			m_pWindWave = nullptr;
+		}
+	}
+
 	m_pWindWave->Update();
 	m_pWindArea->Update();
 	m_pos[2] = m_pWindArea->GetPosZ();
@@ -43,6 +56,8 @@ void Wind::Update()
 
 void Wind::Draw()
 {
+	if (m_bReborn) return;
+
 	m_pWindWave->Draw();
 	m_pWindArea->Draw();
 }
@@ -76,12 +91,6 @@ void Wind::SetScale(float x, float y, float z)
 	m_scale[2] = z;
 }
 
-void Wind::SetSpeed(float x, float y, float z)
-{
-	m_pWindWave->SetSpeed(x, y, z);
-	m_pWindArea->SetSpeed(x, y, z);
-}
-
 bool Wind::GetWindDirectIonRight()
 {
 	return m_bDirectionRight;
@@ -90,4 +99,11 @@ bool Wind::GetWindDirectIonRight()
 bool Wind::bIsReborn()
 {
 	return m_pWindWave->bIsReborn();
+}
+
+void Wind::SetWindReborn(bool b)
+{
+	m_bReborn = b;
+	m_pWindWave->SetWindReborn(b);
+	m_pWindArea->SetWindReborn(b);
 }

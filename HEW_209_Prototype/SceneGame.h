@@ -34,10 +34,11 @@ public:
 	~SceneGame();
 	void Update() final;
 	void Draw() final;
+
 	bool bInWind(); // Player Z座標が風の範囲内かチェック
 	void WindtoPlayer(); // 加速で Zスクロールが加速
 	void TreeAcc();	//木の加速処理
-
+	void GetPlayerPosZToStage();
 };
 
 #endif // __SCENE_GAME_H__

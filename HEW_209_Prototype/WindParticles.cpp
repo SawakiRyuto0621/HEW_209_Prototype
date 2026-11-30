@@ -60,6 +60,13 @@ WindParticles::~WindParticles()
 
 void WindParticles::Update()
 {
+	if (bReborn())
+	{
+		m_pos[2] = m_fStartZ_Pos; // Z座標 reset
+		m_fWaveCnt = 0.0f;
+	} // 奥に戻してループ
+	else m_pos[2] -= m_fSpeed[2];
+
 	m_pos[0] += m_fSpeed[0] * m_fAccelerateWithPlayer;
 	m_pos[1] += m_fSpeed[1];
 
@@ -92,13 +99,6 @@ void WindParticles::Update()
 			+ m_fPaPos[1] * (1.0f - m_fWaveCnt) * (1.0f - m_fWaveCnt) * (3.0f * m_fWaveCnt)
 			+ m_fPbPos[1] * (1.0f - m_fWaveCnt) * 3.0f * m_fWaveCnt * m_fWaveCnt
 			+ m_fEndPos[1] * m_fWaveCnt * m_fWaveCnt * m_fWaveCnt; // y座標移動
-		if (m_pos[2] < METER(- 4.0f) - m_fWindWidth) // カメラが映らないまで近く
-		{
-			m_pos[2] = m_fStartZ_Pos; // Z座標 reset
-			m_fWaveCnt = 0.0f;
-			m_bReborn = true; // Reborn状態に
-		} // 奥に戻してループ
-		else m_pos[2] -= m_fSpeed[2];
 			// m_pos[2] -= g_testZ_Speed; // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~テスト用に奥から手前に Z座標移動
 		if (!m_bReborn)
 		{
@@ -158,13 +158,6 @@ void WindParticles::SetScale(float x, float y, float z)
 	m_scale[0] = x;
 	m_scale[1] = y;
 	m_scale[2] = z;
-}
-
-void WindParticles::SetSpeed(float x, float y, float z)
-{
-	m_fSpeed[0] = x;
-	m_fSpeed[1] = y;
-	m_fSpeed[2] = z;
 }
 
 void WindParticles::PosChangeBySpeed(float x, float y, float z)
@@ -432,5 +425,10 @@ void WindParticles::ParticlesLocation()
 			break;
 		}
 	}
+}
+
+void WindParticles::SetWindReborn(bool b)
+{
+	m_bReborn = b;
 }
 

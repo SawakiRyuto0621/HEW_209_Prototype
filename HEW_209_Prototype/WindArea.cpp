@@ -13,6 +13,7 @@ WindArea::WindArea(float posZ, float width)
 	, m_scale{ g_fAreaLength, 0.1f, width }
 	, m_fSpeed{ 0.0f, 0.0f, 0.0f }
 	, m_fAccelerateWithPlayer(1.0f)
+	, m_bWindReborn(false)
 {
 }
 
@@ -22,6 +23,8 @@ WindArea::~WindArea()
 
 void WindArea::Update()
 {
+	if (m_bWindReborn) return;
+
 	if (m_pos[0] > -g_fAreaLength / 3 && m_pos[0] < g_fAreaLength / 3)
 	{
 		if(m_pos[0] + m_fSpeed[0] > -g_fAreaLength / 3 &&
@@ -34,6 +37,8 @@ void WindArea::Update()
 
 void WindArea::Draw()
 {
+	if (m_bWindReborn) return;
+
 	//ïœä∑çsóÒÇÃåvéZ
 	DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos[0], m_pos[1], m_pos[2]);
 
@@ -68,9 +73,8 @@ float WindArea::GetPosZ()
 void WindArea::SetScale(float x, float y, float z)
 {
 }
-void WindArea::SetSpeed(float x, float y, float z)
+
+void WindArea::SetWindReborn(bool b)
 {
-	m_fSpeed[0] = x;
-	m_fSpeed[1] = y;
-	m_fSpeed[2] = z;
+	m_bWindReborn = b;
 }

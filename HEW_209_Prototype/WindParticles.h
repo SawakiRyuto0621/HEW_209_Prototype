@@ -29,11 +29,11 @@ public:
 
 	void SetPos(float x, float y, float z);
 	void SetScale(float x, float y, float z);
-	void SetSpeed(float x, float y, float z);
 	void PosChangeBySpeed(float x, float y, float z);
 	bool bReborn();
 	void ConstructorWindNormal();
 	void ConstructorWindStrong();
 	void ConstructorWindWeak();
 	void ParticlesLocation();
+	void SetWindReborn(bool b);
 };
