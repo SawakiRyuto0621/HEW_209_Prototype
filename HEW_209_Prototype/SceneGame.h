@@ -38,7 +38,6 @@ public:
 	void WindtoPlayer(); // ‰Á‘¬‚Å ZƒXƒNƒ[ƒ‹‚ª‰Á‘¬
 	void TreeAcc();	//–Ø‚Ì‰Á‘¬ˆ—
 
-
 };
 
 #endif // __SCENE_GAME_H__
