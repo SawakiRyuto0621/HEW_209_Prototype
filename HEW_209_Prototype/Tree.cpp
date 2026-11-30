@@ -10,6 +10,7 @@ Tree::Tree()
 	:m_pos{0.0f,0.0f,0.0f}
 	,m_scale{1.0f,1.0f,1.0f}
 	,m_pModel(nullptr)
+	,m_collision{ {0.0f,0.0f,0.0f }, { 1.0f,1.0f,1.0f } }
 {
 
 	m_pModel = new Model();
@@ -81,6 +82,10 @@ void Tree::SetPos(float x, float y, float z)
 	m_pos[0] = x;
 	m_pos[1] = y;
 	m_pos[2] = z;
+
+	m_collision.center.x = x;
+	m_collision.center.y = y;
+	m_collision.center.z = z;
 }
 
 void Tree::SetScale(float x, float y, float z)
@@ -88,6 +93,11 @@ void Tree::SetScale(float x, float y, float z)
 	m_scale[0] = x;
 	m_scale[1] = y;
 	m_scale[2] = z;
+
+	// ìñÇΩÇËîªíËÇÃëÂÇ´Ç≥Çê›íË
+	m_collision.size.x = 0.5f * x;
+	m_collision.size.y = 0.5f * y;
+	m_collision.size.z = 0.5f * z;
 }
 
 DirectX::XMFLOAT3 Tree::GetPos()
@@ -116,5 +126,10 @@ void Tree::CreateTreePair(std::vector<Tree*>& tree,  float z, float stating, flo
 	// vectorÇ…í«â¡
 	tree.push_back(tree1);
 	tree.push_back(tree2);
+}
+
+const Collision::Box& Tree::GetCollisionBox()
+{
+	return m_collision;
 }
 
