@@ -15,12 +15,12 @@ Wind::Wind(bool directionRight, int strength, float posZ)
 	: m_pWindWave(nullptr)
 	, m_pos{ 0.0f, 0.0f, posZ } // 初期 Z座標を設定
 	, m_scale{ 1.0f, 1.0f, 1.0f }
-	, m_fWindWidth(g_fWindWidth)
-	, m_bDirectionRight(directionRight)
-	, m_bReborn(false)
+	, m_fWindWidth(g_fWindWidth) // Z座標の幅
+	, m_bDirectionRight(directionRight) // 右向きか
+	, m_bReborn(false) // Reborn状態
 {
-	m_pWindWave = new WindWave(m_pos[2], directionRight, m_fWindWidth, strength); // Z座標、向きを渡す
-	m_pWindArea = new WindArea(m_pos[2], m_fWindWidth);
+	m_pWindWave = new WindWave(m_pos[2], directionRight, m_fWindWidth, strength); // Z座標、向き、Z座標幅、強度
+	m_pWindArea = new WindArea(m_pos[2], m_fWindWidth); // Z座標、Z座標幅
 }
 
 Wind::~Wind()
@@ -37,7 +37,7 @@ Wind::~Wind()
 
 void Wind::Update()
 {
-	if (m_bReborn)
+	if (m_bReborn) // Reborn状態なら消す
 	{
 		if (m_pWindArea) {
 			delete m_pWindArea;
@@ -47,6 +47,7 @@ void Wind::Update()
 			delete m_pWindWave;
 			m_pWindWave = nullptr;
 		}
+		return; // 処理を終わる
 	}
 
 	m_pWindWave->Update();
@@ -56,7 +57,7 @@ void Wind::Update()
 
 void Wind::Draw()
 {
-	if (m_bReborn) return;
+	if (m_bReborn) return; // Rebornなら描画しない
 
 	m_pWindWave->Draw();
 	m_pWindArea->Draw();
@@ -69,17 +70,17 @@ void Wind::SetPos(float x, float y, float z)
 	m_pos[2] = z;
 }
 
-float Wind::GetPosX()
+float Wind::GetPosX() // X座標の取得
 {
 	return m_pWindArea->GetPosX();
 }
 
-float Wind::GetPosZ()
+float Wind::GetPosZ() // Z座標の取得
 {
 	return m_pos[2];
 }
 
-float Wind::GetWidth()
+float Wind::GetWidth() // Z座標の幅取得
 {
 	return g_fWindWidth;
 }
@@ -91,17 +92,17 @@ void Wind::SetScale(float x, float y, float z)
 	m_scale[2] = z;
 }
 
-bool Wind::GetWindDirectIonRight()
+bool Wind::GetWindDirectIonRight() // 右向きか取得
 {
 	return m_bDirectionRight;
 }
 
-bool Wind::bIsReborn()
+bool Wind::bIsReborn() // Reborn状態の取得
 {
 	return m_pWindWave->bIsReborn();
 }
 
-void Wind::SetWindReborn(bool b)
+void Wind::SetWindReborn(bool b) // Reborn状態を設定
 {
 	m_bReborn = b;
 	m_pWindWave->SetWindReborn(b);

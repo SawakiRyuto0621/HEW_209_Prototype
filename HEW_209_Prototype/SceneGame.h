@@ -38,9 +38,9 @@ public:
 	void Draw() final;
 
 	bool bInWind(); // Player Z座標が風の範囲内かチェック
-	void WindtoPlayer(); // 加速で Zスクロールが加速
+	void WindtoPlayer(); // 風と同じ向きで加速
 	void TreeAcc();	//木の加速処理
-	void GetPlayerPosZToStage();
+	void GetPlayerPosZToStage(); // PlayerのZ座標でStageの風の生成Z座標を指定
 };
 
 #endif // __SCENE_GAME_H__

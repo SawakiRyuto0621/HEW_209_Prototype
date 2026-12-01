@@ -31,7 +31,7 @@ SpeedMeter::SpeedMeter()
 	, m_pos{ g_posX, g_posY }
 	, m_posWord {g_posX, g_posY}
 	, m_nSpeed(123)
-	, m_bSpeedAdded(false)
+	//, m_bSpeedAdded(false)
 {
 	m_pTexture = new Texture();
 	if (FAILED(m_pTexture->Create("Assets/Model/Numbers.png")))
@@ -120,9 +120,9 @@ void SpeedMeter::SetSpeed(int speed)
 {
 	m_nSpeed = speed;
 
-	if (m_nSpeed > 200) m_nSpeed = 200;
+	if (m_nSpeed > 150) m_nSpeed = 150; // Н≈Се 150
 	UpdateSpeedTexcoord();
-	m_bSpeedAdded = true;
+	//m_bSpeedAdded = true;
 }
 
 void SpeedMeter::UpdateSpeedTexcoord()
