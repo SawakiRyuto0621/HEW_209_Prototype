@@ -20,7 +20,7 @@
 constexpr float AddSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60);
 constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60);
 constexpr float TreeBoostSpeed = 10.0f * 1000.0f / (FPS * 60 * 60);
-constexpr float TreeDevideSpeed = -1.0f * (METER(10.0f) * 1000 / FPS); //（変更する時教えて）
+constexpr float TreeDevideSpeed = -1.0f * (METER(10.0f) * 100 / FPS); //（変更する時教えて）
 bool m_bTreeBoost;
 
 SceneGame::SceneGame()
