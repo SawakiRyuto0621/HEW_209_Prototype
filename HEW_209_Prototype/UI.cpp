@@ -30,7 +30,7 @@ void UI::Draw()
 	m_pSpeedMeter->Draw();
 }
 
-void UI::SetSpeed(int speed)
+void UI::SetSpeed(int speed) // SpeedMeter‚Ì‘¬“x‹L˜^‚ðÝ’è
 {
 	m_pSpeedMeter->SetSpeed(speed);
 }

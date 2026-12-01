@@ -2,12 +2,15 @@
 #include "Prey.h"
 #include "Geometory.h"
 #include "ShaderList.h"
+#include "Defines.h"
 
 Prey::Prey()
 	:m_pos{0.0f,0.0f,0.0f}
 	,m_scale{1.0f,1.0f,1.0f}
-	,m_pCamera(nullptr)
+	//,m_pCamera(nullptr)
 	,m_pModel(nullptr)
+	,m_pPlayer(nullptr)
+	,m_bAppear(false)
 {
 	// 獲物のモデル(仮)
 	m_pModel = new Model();
@@ -22,15 +25,29 @@ Prey::~Prey()
 		delete m_pModel;
 		m_pModel = nullptr;
 	}
+
+	/*if (m_pPlayer) {
+		delete m_pPlayer;
+		m_pPlayer = nullptr;
+	}*/
 }
 
 void Prey::Update()
 {
+	PreyAppearFlag(); // 獲物の出現判定
+
+	//PreyAppear(); // 獲物の出現処理
+	if(m_bAppear)
+	m_pos[2] += METER(11.0f) / FPS; // 獲物が前進する
 
 }
 
 void Prey::Draw()
 {
+	// 獲物が出現してなかったら描画しない
+	if (!m_bAppear)
+		return;
+
 	//変換行列の計算
 	DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos[0], m_pos[1], m_pos[2]);
 
@@ -77,11 +94,9 @@ void Prey::Draw()
 
 }
 
-void Prey::SetPos(float x, float y, float z)
+void Prey::SetPos(Player* player)
 {
-	m_pos[0] = x;
-	m_pos[1] = y;
-	m_pos[2] = z;
+	m_pPlayer = player;
 }
 
 void Prey::SetScale(float x, float y, float z)
@@ -90,3 +105,25 @@ void Prey::SetScale(float x, float y, float z)
 	m_scale[1] = y;
 	m_scale[2] = z;
 }
+
+void Prey::PreyAppearFlag()
+{
+	// プレイヤーが一定の位置を超えたら、獲物を出現させる
+	if (m_pPlayer && m_pPlayer->GetPosZ() > 100.0f && !m_bAppear)
+	{
+		m_bAppear = true;
+
+		// プレイヤーの前方に出現
+		m_pos[2] = m_pPlayer->GetPosZ() + METER(20.0f);
+	}
+}
+
+void Prey::PreyAppear()
+{
+	if (m_pPlayer && m_bAppear)
+	{
+		// プレイヤーの前方に獲物を出現
+		m_pos[2] = m_pPlayer->GetPosZ() + METER(10.0f);
+	}
+}
+

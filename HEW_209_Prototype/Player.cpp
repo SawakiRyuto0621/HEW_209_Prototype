@@ -4,15 +4,17 @@
 #include "Defines.h"
 
 Player::Player()
-	: m_pos{0.0f, 0.0f,0.0f} , m_scale{1.0f, 1.0f, 1.0f}, m_moveSpeed{0.0f, 0.0f, METER(2.0f) / FPS } // 移動スピード
+	: m_pos{0.0f, 0.0f,0.0f} , m_scale{1.0f, 1.0f, 1.0f}, m_moveSpeed{0.0f, 0.0f, METER(3.0f) / FPS } // 移動スピード
 	, m_turnAngle(0.0f) // 旋回角度
 	, m_upAngle(0.0f) // 上下角度
-	, m_fSpeed {0.0f, 0.0f, 0.0f} // Playerの速度を取得(現在は主にX)
 	, m_bTurn(false) // 左右旋回フラグ
 	, m_bUpDown(false) // 上下フラグ
 	, m_bBoost(false)  // 加速フラグ
 	, m_bKeyPress(false)
+	, m_collision{ {0.0f,0.0f,0.0f }, { 1.0f,1.0f,1.0f } } //ボックスの当たり判定情報
 {
+	//// プレイヤーの当たり判定サイズ
+	//m_collision.size = DirectX::XMFLOAT3(1.0f, 1.0f, 1.0f);
 }
 
 Player::~Player()
@@ -24,15 +26,21 @@ void Player::Update()
 {
 	// プレイヤー前進（仮）
 	m_pos[2] += m_moveSpeed.z;
+	// スピードが上がっていたら徐々に減速
+	if (m_moveSpeed.z > METER(3.0f) / FPS)
+	{
+		m_moveSpeed.z -= METER(0.1f) / FPS;
+	}
+
 	// デバック
 	if(1)
 	if (IsKeyPress('O')) { 
 		m_pos[2] = 0.0f; 
-		m_moveSpeed.z = METER(2.0f) / FPS;
+		m_moveSpeed.z = METER(3.0f) / FPS;
 	}
 
 
-	const float speed = METER(5.0f) / FPS;
+	const float speed = METER(7.0f) / FPS;
 
 	if (IsKeyPress('A') || IsKeyPress('D') || IsKeyPress('W') || IsKeyPress('S'))
 	{ 
@@ -42,21 +50,21 @@ void Player::Update()
 			{
 				m_bTurn = true;
 				// 移動制限まで移動
-				if (m_pos[0] > METER(-5.5f)) { m_pos[0] -= speed; }
+				if (m_pos[0] > METER(-15.0f)) { m_pos[0] -= speed; }
 				// 旋回角度
 				if (m_turnAngle < DirectX::XMConvertToRadians(25.0f))
 					m_turnAngle += DirectX::XMConvertToRadians(1.0f);
-				m_fSpeed.x = -speed;
+				m_moveSpeed.x = -speed;
 			}
 			else if (IsKeyPress('D')) // 右旋回
 			{
 				m_bTurn = true;
 				// 移動制限まで移動
-				if (m_pos[0] < METER(5.5f)) { m_pos[0] += speed; }
+				if (m_pos[0] < METER(15.0f)) { m_pos[0] += speed; }
 				// 旋回角度
 				if (m_turnAngle > DirectX::XMConvertToRadians(-25.0f))
 					m_turnAngle -= DirectX::XMConvertToRadians(1.0f);
-				m_fSpeed.x = speed;
+				m_moveSpeed.x = speed;
 			}
 			
 			if (IsKeyPress('W'))
@@ -65,7 +73,7 @@ void Player::Update()
 				if (m_upAngle > DirectX::XMConvertToRadians(-25.0f))
 					m_upAngle -= DirectX::XMConvertToRadians(1.0f);
 				if (IsKeyPress('W') && IsKeyPress(VK_SPACE))
-					if (m_pos[1] < METER(3.0f)) { m_pos[1] += speed; }
+					if (m_pos[1] < METER(6.0f)) { m_pos[1] += speed; }
 
 			}
 			else if (IsKeyPress('S'))
@@ -106,7 +114,7 @@ void Player::Update()
 			m_upAngle -= DirectX::XMConvertToRadians(1.0f);
 
 
-		m_fSpeed.x = 0.0f;
+		m_moveSpeed.x = 0.0f;
 	}
 
 }
@@ -148,6 +156,11 @@ void Player::Draw()
 	Geometory::SetWorld(fMat);
 	Geometory::DrawBox();
 
+	#if _DEBUG
+	// 当たり判定のデバッグ表示
+	Collision::Draw(m_collision);
+	#endif
+
 }
 
 void Player::SetPos(float x, float y, float z)
@@ -182,13 +195,13 @@ bool Player::GetKeyPress()
 
 DirectX::XMFLOAT3 Player::GetPlayerSpeed() // Playerの速度を取得(現在は主にX)
 {
-	return m_fSpeed;
+	return m_moveSpeed;
 }
 
 void Player::AddSpeed(float x, float y, float z) //速度変更
 {
 	float minSpeed = METER(20.0f * 1000) / (FPS * 60 * 60); //最低速度
-	float maxSpeed = METER(200.0f * 1000) / (FPS * 60 * 60);//最高速度
+	float maxSpeed = METER(150.0f * 1000) / (FPS * 60 * 60);//最高速度
 	if (m_moveSpeed.z + z * 2 >= minSpeed)
 	{
 		m_moveSpeed.x += x;
@@ -201,4 +214,9 @@ void Player::AddSpeed(float x, float y, float z) //速度変更
 	{
 		m_moveSpeed.z = maxSpeed;
 	}
+}
+
+const Collision::Box& Player::GetCollisionBox()
+{
+	return m_collision;
 }

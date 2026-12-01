@@ -8,6 +8,7 @@
 #include "Model.h"
 #include "Tree.h"
 #include "Prey.h"
+#include "Stone.h"
 #include "DirectXMath.h"
 
 
@@ -27,6 +28,7 @@ private:
 	Stage* m_pStage; // ステージ
 	std::vector<Tree*> m_pTree; //木オブジェクトを管理するコンテナ
 	Prey* m_pPrey; //獲物
+	Stone* m_pStone;	// 石
 	UI* m_pUI;
 
 public:
@@ -34,10 +36,11 @@ public:
 	~SceneGame();
 	void Update() final;
 	void Draw() final;
-	bool bInWind(); // Player Z座標が風の範囲内かチェック
-	void WindtoPlayer(); // 加速で Zスクロールが加速
-	void TreeAcc();	//木の加速処理
 
+	bool bInWind(); // Player Z座標が風の範囲内かチェック
+	void WindtoPlayer(); // 風と同じ向きで加速
+	void TreeAcc();	//木の加速処理
+	void GetPlayerPosZToStage(); // PlayerのZ座標でStageの風の生成Z座標を指定
 };
 
 #endif // __SCENE_GAME_H__
