@@ -167,6 +167,7 @@
     <ClCompile Include="Texture.cpp" />
     <ClCompile Include="Tree.cpp" />
     <ClCompile Include="Collision.cpp" />
+    <ClCompile Include="TreeWind.cpp" />
     <ClCompile Include="UI.cpp" />
     <ClCompile Include="Wind.cpp" />
     <ClCompile Include="WindArea.cpp" />
@@ -200,6 +201,7 @@
     <ClInclude Include="Texture.h" />
     <ClInclude Include="Tree.h" />
     <ClInclude Include="Collision.h" />
+    <ClInclude Include="TreeWind.h" />
     <ClInclude Include="UI.h" />
     <ClInclude Include="Wind.h" />
     <ClInclude Include="WindArea.h" />
