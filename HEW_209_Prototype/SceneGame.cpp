@@ -154,7 +154,7 @@ void SceneGame::Update()
 	m_pPlayer->Update();
 	WindtoPlayer(); // 風で加速の判定
 	m_pCamera->Update();
-	GetPlayerPosZToStage();
+	GetPlayerPosZToStage(); // 
 	m_pStage->Update();
 	for (Tree* tree : m_pTree) 
 	{
@@ -209,7 +209,7 @@ bool SceneGame::bInWind() // Player Z座標が風の範囲内かチェック
 	return false;
 }
 
-void SceneGame::WindtoPlayer() // 加速
+void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 {
 	if (!bInWind()) return; // 風の範囲外
 	if (!m_pPlayer->GetKeyPress()) return; // キーを押していない
@@ -332,8 +332,8 @@ void SceneGame::TreeAcc()
 	}
 }
 
-void SceneGame::GetPlayerPosZToStage()
+void SceneGame::GetPlayerPosZToStage() // PlayerのZ座標でStageの風の生成Z座標を指定
 {
 	float posZ = m_pPlayer->GetPosZ();
-	m_pStage->SetWindCreatePosZ(posZ + METER(40.0f));
+	m_pStage->SetWindCreatePosZ(posZ + METER(40.0f)); // *********************** 距離 40m の先に設定
 }

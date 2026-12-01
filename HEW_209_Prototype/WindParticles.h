@@ -22,7 +22,7 @@ private:
 
 public:
 	WindParticles(float posZ, bool directionRight,float width,
-		int pattern, int strength);
+		int pattern, int strength); // 生成時Z座標, 右向きか、Z座標の幅、違うパーティクルのパターン、強度
 	~WindParticles();
 	void Update();
 	void Draw();

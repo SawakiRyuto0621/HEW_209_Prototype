@@ -19,7 +19,7 @@ constexpr float g_WaveY_Move_Strong = METER(1.0f); // 制御点の高さ
 constexpr float g_WaveY_Move_Weak = METER(1.5f); // 制御点の低さ
 
 WindParticles::WindParticles(float posZ, bool directionRight,float width,
-	int pattern, int strength)
+	int pattern, int strength) // 生成時Z座標, 右向きか、Z座標の幅、違うパーティクルのパターン、強度
 	: m_pos{ 5.0f, 1.5f, posZ} // ***** 初期位置座標を調整
 	, m_scale{ 0.2f, 0.2f, 0.2f }
 	//, m_fSpeed{ 0.0f, 0.0f, 0.0f}
