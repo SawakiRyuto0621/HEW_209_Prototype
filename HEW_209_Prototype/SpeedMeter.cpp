@@ -8,7 +8,7 @@
 constexpr int g_DigitSpeed = 3; // 数字の数（配列の要素数）
 constexpr int g_AnimScoreSplitX = 5; // 画像の分割数(横)
 constexpr int g_AnimScoreSplitY = 2; // 画像の分割数(縦)
-constexpr float g_posX = 0.4f;
+constexpr float g_posX = 0.45f;
 constexpr float g_posY = -0.85f;
 constexpr int g_indexWord = g_DigitSpeed;
 
