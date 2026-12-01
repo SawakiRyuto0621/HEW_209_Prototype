@@ -25,7 +25,7 @@ public:
 	DirectX::XMFLOAT3 GetPos();
 	float GetPosZ();
 	void SetScale(float x, float y, float z);
-	bool GetKeyPress();
+	bool GetKeyPress(); // キーが押されたかを取得
 	DirectX::XMFLOAT3 GetPlayerSpeed(); // Playerの速度を取得(現在は主にX)
 	void AddSpeed(float x, float y, float z); //Playerに対する速度の変更
 };

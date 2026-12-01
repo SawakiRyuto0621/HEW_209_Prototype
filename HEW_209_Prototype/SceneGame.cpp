@@ -85,8 +85,8 @@ SceneGame::SceneGame()
 
 	// 獲物オブジェクト
 	m_pPrey = new Prey();
-	m_pPrey->SetPos(0.0f, 3.0f, 0.0f);
-	m_pPrey->SetScale(0.5f, 0.25f, 0.5f);
+	m_pPrey->SetPos(m_pPlayer);
+	m_pPrey->SetScale(1.5f, 1.5f, 1.5f);
 
 	// 石のオブジェクト
 	m_pStone = new Stone;
