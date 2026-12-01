@@ -40,6 +40,12 @@
     <Filter Include="ヘッダー ファイル\Stage">
       <UniqueIdentifier>{a8261b03-0e13-47de-a236-fbacfe385b08}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\System\UI">
+      <UniqueIdentifier>{a4352485-1c81-4b83-b6f2-529a30463dd8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ヘッダー ファイル\System\UI">
+      <UniqueIdentifier>{9c64f261-3640-4ab5-af41-6d46e6e786ed}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Startup.cpp">
@@ -132,14 +138,17 @@
     <ClCompile Include="WindWave.cpp">
       <Filter>ソース ファイル\Stage</Filter>
     </ClCompile>
-    <ClCompile Include="UI.cpp">
-      <Filter>ソース ファイル\System</Filter>
-    </ClCompile>
-    <ClCompile Include="SpeedMeter.cpp">
-      <Filter>ソース ファイル\System</Filter>
-    </ClCompile>
     <ClCompile Include="Stone.cpp">
       <Filter>ソース ファイル\Work</Filter>
+    </ClCompile>
+    <ClCompile Include="UI.cpp">
+      <Filter>ソース ファイル\System\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="SpeedMeter.cpp">
+      <Filter>ソース ファイル\System\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Timer.cpp">
+      <Filter>ソース ファイル\System\UI</Filter>
     </ClCompile>
     <ClCompile Include="TreeWind.cpp">
       <Filter>ソース ファイル\Work</Filter>
@@ -215,9 +224,6 @@
     <ClInclude Include="CameraPlayer.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="SpeedMeter.h">
-      <Filter>ヘッダー ファイル\System</Filter>
-    </ClInclude>
     <ClInclude Include="Stage.h">
       <Filter>ヘッダー ファイル\Stage</Filter>
     </ClInclude>
@@ -233,11 +239,17 @@
     <ClInclude Include="WindWave.h">
       <Filter>ヘッダー ファイル\Stage</Filter>
     </ClInclude>
-    <ClInclude Include="UI.h">
-      <Filter>ヘッダー ファイル\System</Filter>
-    </ClInclude>
     <ClInclude Include="Stone.h">
       <Filter>ヘッダー ファイル\System</Filter>
+    </ClInclude>
+    <ClInclude Include="UI.h">
+      <Filter>ヘッダー ファイル\System\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="SpeedMeter.h">
+      <Filter>ヘッダー ファイル\System\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Timer.h">
+      <Filter>ヘッダー ファイル\System\UI</Filter>
     </ClInclude>
     <ClInclude Include="TreeWind.h">
       <Filter>ヘッダー ファイル\Stage</Filter>
