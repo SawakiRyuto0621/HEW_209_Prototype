@@ -41,6 +41,7 @@ public:
 	void WindtoPlayer(); // •—‚Æ“¯‚¶Œü‚«‚Å‰Á‘¬
 	void TreeAcc();	//–Ø‚Ì‰Á‘¬ˆ—
 	void GetPlayerPosZToStage(); // Player‚ÌZÀ•W‚ÅStage‚Ì•—‚Ì¶¬ZÀ•W‚ğw’è
+	void TreeCrach(); // –Ø‚Æ‚ÌÕ“Ëˆ—
 };
 
 #endif // __SCENE_GAME_H__

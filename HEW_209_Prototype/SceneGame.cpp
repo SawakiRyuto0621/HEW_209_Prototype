@@ -160,20 +160,7 @@ void SceneGame::Update()
 	GetPlayerPosZToStage(); // 
 	m_pStage->Update();
 
-	// ‚»‚ê‚¼‚ê‚Ì“–‚½‚è”»’è‚ðŽæ“¾
-	Collision::Box playerCollision = m_pPlayer->GetCollisionBox();
-
-	for (Tree* tree : m_pTree) 
-	{
-		Collision::Box treeCollision = tree->GetCollisionBox();
-		// “–‚½‚è”»’è‚ðŽÀŽ{
-		Collision::Result result = Collision::Hit(playerCollision, treeCollision);
-		if (result.isHit)
-		{
-			m_pPlayer->AddSpeed(0.0f, 0.0f, TreeDevideSpeed);
-			m_bTreeBoost = true;
-		}
-	}
+	TreeCrach(); // –Ø‚Æ‚ÌÕ“Ëˆ—
 	if(!m_bTreeBoost)
 	{
 		TreeAcc(); // –Ø‚ÌŠÔ‚Å‰Á‘¬
@@ -342,10 +329,6 @@ void SceneGame::TreeAcc()
 				m_bTreeBoost = true;
 			}
 		}
-		else
-		{
-			m_bTreeBoost = false;
-		}
 	}
 }
 
@@ -353,4 +336,34 @@ void SceneGame::GetPlayerPosZToStage() // Player‚ÌZÀ•W‚ÅStage‚Ì•—‚Ì¶¬ZÀ•W‚ðŽ
 {
 	float posZ = m_pPlayer->GetPosZ();
 	m_pStage->SetWindCreatePosZ(posZ + METER(40.0f)); // *********************** ‹——£ 40m ‚Ìæ‚ÉÝ’è
+}
+
+void SceneGame::TreeCrach()
+{
+	// ƒvƒŒƒCƒ„[‚Ì“–‚½‚è”»’è‚ðŽæ“¾
+	Collision::Box playerCollision = m_pPlayer->GetCollisionBox();
+	bool isHitTree = false;
+
+	for (Tree* tree : m_pTree)
+	{
+		Collision::Box treeCollision = tree->GetCollisionBox();
+		// “–‚½‚è”»’è
+		Collision::Result result =
+			Collision::Hit(playerCollision, treeCollision);
+		if (result.isHit)
+		{
+			isHitTree = true;
+			// –Ø‚É“–‚½‚Á‚½ê‡‚Ìˆ—i‘¬“x‚ðŒ¸‘¬j
+			if (!m_bTreeBoost)
+			{
+				m_pPlayer->AddSpeed(0.0f, 0.0f, TreeDevideSpeed);
+				m_bTreeBoost = true;
+			}
+		}
+	}
+	// –Ø‚É“–‚½‚Á‚Ä‚¢‚È‚¯‚ê‚Îƒtƒ‰ƒO‚ðƒŠƒZƒbƒg
+	if (!isHitTree)
+	{
+		m_bTreeBoost = false;
+	}
 }
