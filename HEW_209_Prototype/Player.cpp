@@ -13,8 +13,7 @@ Player::Player()
 	, m_bKeyPress(false)
 	, m_collision{ {0.0f,0.0f,0.0f }, { 1.0f,1.0f,1.0f } } //ボックスの当たり判定情報
 {
-	//// プレイヤーの当たり判定サイズ
-	//m_collision.size = DirectX::XMFLOAT3(1.0f, 1.0f, 1.0f);
+	
 }
 
 Player::~Player()
@@ -200,7 +199,7 @@ DirectX::XMFLOAT3 Player::GetPlayerSpeed() // Playerの速度を取得(現在は主にX)
 
 void Player::AddSpeed(float x, float y, float z) //速度変更
 {
-	float minSpeed = METER(20.0f * 1000) / (FPS * 60 * 60); //最低速度
+	float minSpeed = METER(2.0f * 1000) / (FPS * 60 * 60); //最低速度
 	float maxSpeed = METER(150.0f * 1000) / (FPS * 60 * 60);//最高速度
 	if (m_moveSpeed.z + z * 2 >= minSpeed)
 	{
