@@ -14,9 +14,11 @@
 // 2026/11/20  *****  林  *****  木に近づいた時の加速処理(テスト待ち）
 // 2026/11/22  *****  林  *****  木の処理をコンテナでの管理に変更
 // 2026/11/22  *****  陳  *****  UIで Speed Meterが表示される、速度も反映(Stageの仮速度)(最大200km/h)
+// 2026/11/30  ***** 黒木 *****  石のオブジェクトの追加
+// 2026/12/01  *****  林  *****  木の減速処理をUpdateに追加
 
-constexpr float AddSpeedWind = METER(0.5f) * 1000 / (FPS * 60 * 60);
-constexpr float DevideSpeedWind = METER(-0.5f) * 1000 / (FPS * 60 * 60);
+constexpr float AddSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60);
+constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60);
 constexpr float TreeBoostSpeed = 10.0f * 1000.0f / (FPS * 60 * 60);
 bool m_bTreeBoost;
 
@@ -27,11 +29,12 @@ SceneGame::SceneGame()
 	, m_pModel(nullptr)
 	, m_pStage(nullptr)
 	, m_pPrey(nullptr)
+	, m_pStone(nullptr)
 	, m_pUI(nullptr)
 {
 	m_pGround = new Ground;
 	m_pGround->SetPos(0.0f, -0.4f, 42.0f);
-	m_pGround->SetScale(15.0f, 0.5f, 90.0f);
+	m_pGround->SetScale(30.0f, 0.5f, 150.0f);
 
 	m_pCamera = new CameraDebug();
 	CameraPlayer* pCamera = new CameraPlayer();
@@ -83,8 +86,13 @@ SceneGame::SceneGame()
 
 	// 獲物オブジェクト
 	m_pPrey = new Prey();
-	m_pPrey->SetPos(0.0f, 3.0f, 0.0f);
-	m_pPrey->SetScale(0.5f, 0.25f, 0.5f);
+	m_pPrey->SetPos(m_pPlayer);
+	m_pPrey->SetScale(1.5f, 1.5f, 1.5f);
+
+	// 石のオブジェクト
+	m_pStone = new Stone;
+	m_pStone->SetPos(3.0f, 0.3f, 3.0f);
+	m_pStone->SetScale(0.5f, 0.5f, 0.5f);
 
 	m_pUI = new UI();
 
@@ -94,6 +102,11 @@ SceneGame::SceneGame()
 
 SceneGame::~SceneGame()
 {
+	if (m_pStone) {
+		delete m_pStone;
+		m_pStone = nullptr;
+	}
+
 	if (m_pPrey) {
 		delete m_pPrey;
 		m_pPrey = nullptr;
@@ -142,15 +155,27 @@ void SceneGame::Update()
 	m_pPlayer->Update();
 	WindtoPlayer(); // 風で加速の判定
 	m_pCamera->Update();
+	GetPlayerPosZToStage(); // 
 	m_pStage->Update();
+
+	// それぞれの当たり判定を取得
+	Collision::Box playerCollision = m_pPlayer->GetCollisionBox();
+
 	for (Tree* tree : m_pTree) 
 	{
-		tree->Update();
+		Collision::Box treeCollision = tree->GetCollisionBox();
+		// 当たり判定を実施
+		Collision::Result result = Collision::Hit(playerCollision, treeCollision);
+		if (result.isHit)
+		{
+			m_pPlayer->AddSpeed(0.0f, 0.0f, -TreeBoostSpeed);
+		}
 	}
 	TreeAcc(); // 木の間で加速
 	m_pPrey->Update();
-	float speedStage = abs(m_pStage->GetSpeedZ() / 1000 * (FPS * 60 * 60));
-	m_pUI->SetSpeed(speedStage);
+	m_pStone->Update();
+	float speedPlayer = abs(m_pPlayer->GetPlayerSpeed().z * FPS/* / (1000 * 60 * 60)*/); // m / FPS -> km / H (今は実際はm/s)
+	m_pUI->SetSpeed(speedPlayer);
 	m_pUI->Update();
 
 }
@@ -173,6 +198,7 @@ void SceneGame::Draw()
 		tree->Draw();
 	}
 	m_pPrey->Draw();
+	m_pStone->Draw();
 
 	// UI用に2D設定切り替え
 	ShaderList::SetView(m_pCamera->GetViewMatrix2D());
@@ -194,11 +220,11 @@ bool SceneGame::bInWind() // Player Z座標が風の範囲内かチェック
 	return false;
 }
 
-void SceneGame::WindtoPlayer() // 加速で Zスクロールが加速
+void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 {
 	if (!bInWind()) return; // 風の範囲外
 	if (!m_pPlayer->GetKeyPress()) return; // キーを押していない
-	DirectX::XMFLOAT3 playerSpeed = m_pPlayer->GetPlayerSpeed(); // 速度取得 (現在は主にX)
+	DirectX::XMFLOAT3 playerSpeed = m_pPlayer->GetPlayerSpeed(); // 速度取得
 	if (m_pStage->GetWindDirectionRight()) // 風が右向き
 	{
 		if (playerSpeed.x > 0) // 右旋回
@@ -207,13 +233,13 @@ void SceneGame::WindtoPlayer() // 加速で Zスクロールが加速
 			switch (windStrength)
 			{
 			case 0:
-				m_pStage->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			case 1:
-				m_pStage->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			case 2:
-				m_pStage->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			}
 		}
@@ -223,13 +249,13 @@ void SceneGame::WindtoPlayer() // 加速で Zスクロールが加速
 			switch (windStrength)
 			{
 			case 0:
-				m_pStage->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			case 1:
-				m_pStage->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			case 2:
-				m_pStage->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			}
 		}
@@ -242,13 +268,13 @@ void SceneGame::WindtoPlayer() // 加速で Zスクロールが加速
 			switch (windStrength)
 			{
 			case 0:
-				m_pStage->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			case 1:
-				m_pStage->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			case 2:
-				m_pStage->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			}
 		}
@@ -258,13 +284,13 @@ void SceneGame::WindtoPlayer() // 加速で Zスクロールが加速
 			switch (windStrength)
 			{
 			case 0:
-				m_pStage->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			case 1:
-				m_pStage->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			case 2:
-				m_pStage->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			}
 		}
@@ -317,3 +343,8 @@ void SceneGame::TreeAcc()
 	}
 }
 
+void SceneGame::GetPlayerPosZToStage() // PlayerのZ座標でStageの風の生成Z座標を指定
+{
+	float posZ = m_pPlayer->GetPosZ();
+	m_pStage->SetWindCreatePosZ(posZ + METER(40.0f)); // *********************** 距離 40m の先に設定
+}
