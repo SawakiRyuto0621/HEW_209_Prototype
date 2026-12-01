@@ -21,7 +21,7 @@ constexpr float AddSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60);
 constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60);
 constexpr float TreeBoostSpeed = 10.0f * 1000.0f / (FPS * 60 * 60);
 constexpr float TreeDevideSpeed = -1.0f * (METER(10.0f) * 100 / FPS); //i•ÏX‚·‚é‹³‚¦‚Äj
-bool m_bTreeBoost;
+bool m_bTreeBoost = false;
 
 SceneGame::SceneGame()
 	: m_pPlayer(nullptr)
@@ -152,6 +152,7 @@ SceneGame::~SceneGame()
 
 void SceneGame::Update()
 {
+	m_bTreeBoost = false;
 	m_pGround->Update();
 	m_pPlayer->Update();
 	WindtoPlayer(); // •—‚Å‰Á‘¬‚Ì”»’è
@@ -169,10 +170,14 @@ void SceneGame::Update()
 		Collision::Result result = Collision::Hit(playerCollision, treeCollision);
 		if (result.isHit)
 		{
-			m_pPlayer->AddSpeed(0.0f, 0.0f, -TreeDevideSpeed);
+			m_pPlayer->AddSpeed(0.0f, 0.0f, TreeDevideSpeed);
+			m_bTreeBoost = true;
 		}
 	}
-	TreeAcc(); // –Ø‚ÌŠÔ‚Å‰Á‘¬
+	if(!m_bTreeBoost)
+	{
+		TreeAcc(); // –Ø‚ÌŠÔ‚Å‰Á‘¬
+	}
 	m_pPrey->Update();
 	m_pStone->Update();
 	float speedPlayer = abs(m_pPlayer->GetPlayerSpeed().z * FPS/* / (1000 * 60 * 60)*/); // m / FPS -> km / H (¡‚ÍÀÛ‚Ím/s)

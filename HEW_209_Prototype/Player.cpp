@@ -11,7 +11,7 @@ Player::Player()
 	, m_bUpDown(false) // 上下フラグ
 	, m_bBoost(false)  // 加速フラグ
 	, m_bKeyPress(false)
-	, m_collision{ {0.0f,0.0f,0.0f }, { 1.0f,1.0f,1.0f } } //ボックスの当たり判定情報
+	, m_collision{ {5.0f,5.0f,5.0f }, { 1.0f,1.0f,1.0f } } //ボックスの当たり判定情報
 {
 	
 }
@@ -116,6 +116,7 @@ void Player::Update()
 		m_moveSpeed.x = 0.0f;
 	}
 
+	m_collision.center = { m_pos[0], m_pos[1], m_pos[2] };
 }
 
 void Player::Draw()
@@ -167,6 +168,10 @@ void Player::SetPos(float x, float y, float z)
 	m_pos[0] = x;
 	m_pos[1] = y;
 	m_pos[2] = z;
+
+	m_collision.center.x = x;
+	m_collision.center.y = y;
+	m_collision.center.z = z;
 }
 
 DirectX::XMFLOAT3 Player::GetPos()
@@ -185,6 +190,10 @@ void Player::SetScale(float x, float y, float z)
 	m_scale[0] = x;
 	m_scale[1] = y;
 	m_scale[2] = z;
+
+	m_collision.size.x = 1.0f * x;
+	m_collision.size.y = 0.5f * y;
+	m_collision.size.z = 0.5f * z;
 }
 
 bool Player::GetKeyPress()
@@ -199,7 +208,7 @@ DirectX::XMFLOAT3 Player::GetPlayerSpeed() // Playerの速度を取得(現在は主にX)
 
 void Player::AddSpeed(float x, float y, float z) //速度変更
 {
-	float minSpeed = METER(2.0f * 1000) / (FPS * 60 * 60); //最低速度
+	float minSpeed = METER(20.0f * 1000) / (FPS * 60 * 60); //最低速度
 	float maxSpeed = METER(150.0f * 1000) / (FPS * 60 * 60);//最高速度
 	if (m_moveSpeed.z + z * 2 >= minSpeed)
 	{

@@ -75,6 +75,10 @@ void Tree::Draw()
 			m_pModel->Draw(i);
 		}
 	}
+#if _DEBUG
+	// 当たり判定のデバッグ表示
+	Collision::Draw(m_collision);
+#endif
 }
 
 void Tree::SetPos(float x, float y, float z)
@@ -96,7 +100,7 @@ void Tree::SetScale(float x, float y, float z)
 
 	// 当たり判定の大きさを設定
 	m_collision.size.x = 0.5f * x;
-	m_collision.size.y = 0.5f * y;
+	m_collision.size.y = 5.0f * y;
 	m_collision.size.z = 0.5f * z;
 }
 
