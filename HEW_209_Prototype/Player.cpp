@@ -71,7 +71,7 @@ void Player::Update()
 				m_bUpDown = true;
 				if (m_upAngle > DirectX::XMConvertToRadians(-25.0f))
 					m_upAngle -= DirectX::XMConvertToRadians(1.0f);
-				if (IsKeyPress('W') && IsKeyPress(VK_SPACE))
+				if (IsKeyPress('W'))
 					if (m_pos[1] < METER(6.0f)) { m_pos[1] += speed; }
 
 			}
@@ -80,7 +80,7 @@ void Player::Update()
 				m_bUpDown = true;
 				if (m_upAngle < DirectX::XMConvertToRadians(25.0f))
 					m_upAngle += DirectX::XMConvertToRadians(1.0f);
-				if (IsKeyPress('S') && IsKeyPress(VK_CONTROL))
+				if (IsKeyPress('S'))
 					if (m_pos[1] > METER(0.5f))
 					{
 						m_bBoost = true;
