@@ -3,6 +3,9 @@
 #include "Model.h"
 #include "Collision.h"
 
+//‘O•ûéŒ¾
+class TreeWind;
+
 class Tree
 {
 private:
@@ -11,6 +14,7 @@ private:
 
 	Model* m_pModel;
 	Collision::Box m_collision;
+	TreeWind* m_pTreeWind;
 
 
 public:

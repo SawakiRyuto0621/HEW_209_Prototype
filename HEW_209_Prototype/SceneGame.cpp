@@ -97,12 +97,15 @@ SceneGame::SceneGame()
 
 	m_pUI = new UI();
 
+	
+
 	//深度テストの有効性
 	SetDepthTest(DEPTH_ENABLE);
 }
 
 SceneGame::~SceneGame()
 {
+
 	if (m_pStone) {
 		delete m_pStone;
 		m_pStone = nullptr;
@@ -113,15 +116,8 @@ SceneGame::~SceneGame()
 		m_pPrey = nullptr;
 	}
 
-	//for (int i = 0; i < m_pTree.size(); ++i) {
-	//	if (m_pTree[i]) {
-	//		delete m_pTree[i];
-	//		m_pTree[i] = nullptr;
-	//	}
-	//	m_pTree.clear();
-	//}
-
 	if (m_pUI) { delete m_pUI; m_pUI = nullptr; }
+
 	//木のオブジェクトを削除
 	for (Tree* tree : m_pTree)
 	{
@@ -160,11 +156,16 @@ void SceneGame::Update()
 	GetPlayerPosZToStage(); // 
 	m_pStage->Update();
 
+	for (Tree* tree : m_pTree)
+	{
+		tree->Update();
+	}
 	TreeCrach(); // 木との衝突処理
 	if(!m_bTreeBoost)
 	{
 		TreeAcc(); // 木の間で加速
 	}
+	
 	m_pPrey->Update();
 	m_pStone->Update();
 	float speedPlayer = abs(m_pPlayer->GetPlayerSpeed().z * FPS/* / (1000 * 60 * 60)*/); // m / FPS -> km / H (今は実際はm/s)

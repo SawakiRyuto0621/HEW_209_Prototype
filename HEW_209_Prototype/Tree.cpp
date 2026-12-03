@@ -3,6 +3,7 @@
 // 林　11/22 木のペア生成を作成
 
 #include "Tree.h"
+#include "TreeWind.h"
 #include "ShaderList.h"
 #include "Defines.h"
 
@@ -11,6 +12,7 @@ Tree::Tree()
 	,m_scale{1.0f,1.0f,1.0f}
 	,m_pModel(nullptr)
 	,m_collision{ {0.0f,0.0f,0.0f }, { 1.0f,1.0f,1.0f } }
+	, m_pTreeWind(nullptr)
 {
 
 	m_pModel = new Model();
@@ -22,7 +24,12 @@ Tree::Tree()
 
 Tree::~Tree()
 {
-  
+	if (m_pTreeWind)
+	{
+		delete m_pTreeWind;
+		m_pTreeWind = nullptr;
+	}
+
 	if (m_pModel) {
 		delete m_pModel;
 		m_pModel = nullptr;
@@ -32,7 +39,10 @@ Tree::~Tree()
 
 void Tree::Update()
 {
-
+	if (m_pTreeWind)
+	{
+		m_pTreeWind->Update();
+	}
 }
 
 void Tree::Draw()
@@ -75,6 +85,12 @@ void Tree::Draw()
 			m_pModel->Draw(i);
 		}
 	}
+
+	if (m_pTreeWind)
+	{
+		m_pTreeWind->Draw();
+	}
+
 #if _DEBUG
 	// 当たり判定のデバッグ表示
 	Collision::Draw(m_collision);
@@ -126,6 +142,24 @@ void Tree::CreateTreePair(std::vector<Tree*>& tree,  float z, float stating, flo
 
 	tree2->SetScale(0.8f, 0.8f, 0.8f);
 	tree2->SetPos(METER(stating) - METER(-distance), 0.0f, z);
+
+	// 木と木の中心X座標
+	float windX = METER(stating + distance / 2.0f);
+
+	// 風の長さ
+	float windLength = 8.0f;
+
+	// 風の開始位置（手前側）
+	float windStartZ = z - windLength / 2.0f;
+
+	// 1本目の木に風を持たせる
+	tree1->m_pTreeWind = new TreeWind(
+		windX,
+		1.5f,
+		windStartZ,
+		distance,
+		windLength
+	);
 
 	// vectorに追加
 	tree.push_back(tree1);
