@@ -6,13 +6,22 @@
 #include "DirectXMath.h"
 #include "CameraPlayer.h"
 #include "Defines.h"
+#include "UI.h"
 
 // ********************  開発履歴  ********************
 // 2026/11/16  *****  陳  *****  風の情報取得、Playerの Z座標が範囲内かチェックする関数を作成
 // 2026/11/19  *****  陳  *****  風で Z軸スクロール加速(テスト待ち)
+// 2026/11/20  *****  林  *****  木に近づいた時の加速処理(テスト待ち）
+// 2026/11/22  *****  林  *****  木の処理をコンテナでの管理に変更
+// 2026/11/22  *****  陳  *****  UIで Speed Meterが表示される、速度も反映(Stageの仮速度)(最大200km/h)
+// 2026/11/30  ***** 黒木 *****  石のオブジェクトの追加
+// 2026/12/01  *****  林  *****  木の減速処理をUpdateに追加
 
-constexpr float AddSpeedWind = METER(500.0f) / (FPS * 60 * 60);
-constexpr float DevideSpeedWind = METER(-500.0f) / (FPS * 60 * 60);
+constexpr float AddSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60);
+constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60);
+constexpr float TreeBoostSpeed = 10.0f * 1000.0f / (FPS * 60 * 60);
+constexpr float TreeDevideSpeed = -1.0f * (METER(10.0f) * 100 / FPS); //（変更する時教えて）
+bool m_bTreeBoost = false;
 
 SceneGame::SceneGame()
 	: m_pPlayer(nullptr)
@@ -20,12 +29,13 @@ SceneGame::SceneGame()
 	, m_pGround(nullptr)
 	, m_pModel(nullptr)
 	, m_pStage(nullptr)
-	//, m_pTree(nullptr)
 	, m_pPrey(nullptr)
+	, m_pStone(nullptr)
+	, m_pUI(nullptr)
 {
 	m_pGround = new Ground;
-	m_pGround->SetPos(0.0f, -0.4f, 0.0f);
-	m_pGround->SetScale(5.0f, 0.5f, 5.0f);
+	m_pGround->SetPos(0.0f, -0.4f, 42.0f);
+	m_pGround->SetScale(30.0f, 0.5f, 150.0f);
 
 	m_pCamera = new CameraDebug();
 	CameraPlayer* pCamera = new CameraPlayer();
@@ -42,28 +52,52 @@ SceneGame::SceneGame()
 	m_pStage = new Stage();
 
 	// 木のオブジェクト
-	/*m_pTree = new Tree();
-	m_pTree->SetPos(0.0f, 0.0f, 0.0f);
-	m_pTree->SetScale(0.8f, 0.8f, 0.8f);*/
-	for (int i = 0; i < TREE_NUM; ++i) {
-		m_pTree[i] = nullptr;
-		m_pTree[i] = new Tree();
-		m_pTree[i]->SetScale(0.8f, 0.8f, 0.8f);
-	}
-	// 1本ずつ異なる座標に指定
-	m_pTree[0]->SetPos(1.8f, 0.0f, 1.8f);
-	m_pTree[1]->SetPos(-1.8f, 0.0f, 1.8f);
+	/*for (int i = 0; i < TreeNum; ++i) {
+		Tree* tree = new Tree();
+		tree->SetScale(0.8f, 0.8f, 0.8f);
+		m_pTree.push_back(tree);
+	}*/
+	// 木のポジション決め（CreateTreePair(m_pTree,位置,始点,間隔))
+	//１
+	Tree::CreateTreePair(m_pTree, 3.8f, -5.0f, 2.5f);
+	//２
+	Tree::CreateTreePair(m_pTree, 8.8f, 2.0f, 1.8f);
+	// 3
+	Tree::CreateTreePair(m_pTree, 8.8f, -4.0f, 2.8f);
+	// 4
+	Tree::CreateTreePair(m_pTree, 15.8f, -1.9f, 2.8f);
+	// 5
+	Tree::CreateTreePair(m_pTree, 23.8f, -4.0f, 2.8f);
+	// 6
+	Tree::CreateTreePair(m_pTree, 28.8f, 2.0f, 2.8f);
+	// 7
+	Tree::CreateTreePair(m_pTree, 36.8f, -3.0f, 2.8f);
+	// 8
+	Tree::CreateTreePair(m_pTree, 42.8f, 2.0f, 2.8f);
+	// 9
+	Tree::CreateTreePair(m_pTree, 46.8f, -4.0f, 2.8f);
+	// 10
+	Tree::CreateTreePair(m_pTree, 54.8f, -1.5f, 2.8f);
+	// 11
+	Tree::CreateTreePair(m_pTree, 65.8f, 2.0f, 2.8f);
+	// 12
+	Tree::CreateTreePair(m_pTree, 67.8f, -4.0f, 2.8f);
+	// 13
+	Tree::CreateTreePair(m_pTree, 80.8f, -2.5f, 4.8f);
 
 	// 獲物オブジェクト
 	m_pPrey = new Prey();
-	m_pPrey->SetPos(0.0f, 3.0f, 0.0f);
-	m_pPrey->SetScale(0.5f, 0.25f, 0.5f);
+	m_pPrey->SetPos(m_pPlayer);
+	m_pPrey->SetScale(1.5f, 1.5f, 1.5f);
 
-	/*m_pModel = new Model();
-	if (!m_pModel->Load("Assets/Model/tree_forest.fbx", 1.0f, Model::None)) {
-		MessageBox(NULL, "tree_forest.fbx", "error", MB_OK);
-	}*/
+	// 石のオブジェクト
+	m_pStone = new Stone;
+	m_pStone->SetPos(3.0f, 0.3f, 3.0f);
+	m_pStone->SetScale(0.5f, 0.5f, 0.5f);
 
+	m_pUI = new UI();
+
+	
 
 	//深度テストの有効性
 	SetDepthTest(DEPTH_ENABLE);
@@ -71,22 +105,26 @@ SceneGame::SceneGame()
 
 SceneGame::~SceneGame()
 {
-	/*if (m_pModel) {
-		delete m_pModel;
-		m_pModel = nullptr;
-	}*/
+
+	if (m_pStone) {
+		delete m_pStone;
+		m_pStone = nullptr;
+	}
+
 	if (m_pPrey) {
 		delete m_pPrey;
 		m_pPrey = nullptr;
 	}
 
-	for (int i = 0; i < TREE_NUM; ++i) {
-		if (m_pTree[i]) {
-			delete m_pTree[i];
-			m_pTree[i] = nullptr;
-		}
-	}
+	if (m_pUI) { delete m_pUI; m_pUI = nullptr; }
 
+	//木のオブジェクトを削除
+	for (Tree* tree : m_pTree)
+	{
+		delete tree;
+	}
+		m_pTree.clear();
+	
 	if (m_pStage) {
 		delete m_pStage;
 		m_pStage = nullptr;
@@ -110,15 +148,29 @@ SceneGame::~SceneGame()
 
 void SceneGame::Update()
 {
+	m_bTreeBoost = false;
 	m_pGround->Update();
 	m_pPlayer->Update();
 	WindtoPlayer(); // 風で加速の判定
 	m_pCamera->Update();
+	GetPlayerPosZToStage(); // 
 	m_pStage->Update();
-	for (int i = 0; i < TREE_NUM; ++i) {
-		m_pTree[i]->Update();
+
+	for (Tree* tree : m_pTree)
+	{
+		tree->Update();
 	}
+	TreeCrach(); // 木との衝突処理
+	if(!m_bTreeBoost)
+	{
+		TreeAcc(); // 木の間で加速
+	}
+	
 	m_pPrey->Update();
+	m_pStone->Update();
+	float speedPlayer = abs(m_pPlayer->GetPlayerSpeed().z * FPS/* / (1000 * 60 * 60)*/); // m / FPS -> km / H (今は実際はm/s)
+	m_pUI->SetSpeed(speedPlayer);
+	m_pUI->Update();
 
 }
 
@@ -135,55 +187,18 @@ void SceneGame::Draw()
 	m_pGround->Draw();
 	m_pPlayer->Draw();
 	m_pStage->Draw();
-	for (int i = 0; i < TREE_NUM; ++i) {
-		m_pTree[i]->Draw();
+	for (Tree* tree : m_pTree) 
+	{
+		tree->Draw();
 	}
 	m_pPrey->Draw();
+	m_pStone->Draw();
 
-	/*
-	if (m_pModel) {
-		//モデルを表示するためのワールド行列を計算
-		DirectX::XMFLOAT4X4 fWorld;
-		//DirectX::XMMATRIX world;
-		//変換行列の計算
-		DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(0.0f, 0.0f, 0.0f);
-		DirectX::XMMATRIX Rx = DirectX::XMMatrixRotationX(0.0f);
-		DirectX::XMMATRIX Ry = DirectX::XMMatrixRotationY(0.0f);
-		DirectX::XMMATRIX Rz = DirectX::XMMatrixRotationZ(0.0f);
-		DirectX::XMMATRIX R = Rx * Ry * Rz;
-		DirectX::XMMATRIX S = DirectX::XMMatrixScaling(1.0f, 1.0f, 1.0f);
-		DirectX::XMMATRIX world = S * R * T;
-
-		DirectX::XMStoreFloat4x4(&fWorld, world);
-
-		//シェーダーに必要なデータを設定
-		ShaderList::SetWorld(fWorld);
-		ShaderList::SetView(m_pCamera->GetViewMatrix());
-		ShaderList::SetProjection(m_pCamera->GetProjectionMatrix());
-
-		// モデルに使用する各種シェーダーを設定
-		m_pModel->SetVertexShader(ShaderList::GetVS(ShaderList::VS_WORLD));
-		m_pModel->SetPixelShader(ShaderList::GetPS(ShaderList::PS_LAMBERT));
-
-		//メッシュ別にモデルを表示
-		for (int i = 0; i < m_pModel->GetMeshNum(); ++i) {
-			// モデルのメッシュを取得
-			const Model::Mesh* mesh = m_pModel->GetMesh(i);
-
-			//メッシュに割り当てられているマテリアルを取得
-			Model::Material material = *m_pModel->GetMaterial(mesh->materialID);
-
-			//シェーダーへマテリアルを設定
-			ShaderList::SetMaterial(material);
-
-			//モデルの描画（内部的に一括で行っていた描画処理を、メッシュごとの描画処理に変更）
-			m_pModel->Draw(i);
-		}
-
-
-	}
-	*/
-
+	// UI用に2D設定切り替え
+	ShaderList::SetView(m_pCamera->GetViewMatrix2D());
+	ShaderList::SetProjection(m_pCamera->GetProjectionMatrix2D());
+	//
+	m_pUI->Draw();
 
 }
 
@@ -199,11 +214,11 @@ bool SceneGame::bInWind() // Player Z座標が風の範囲内かチェック
 	return false;
 }
 
-void SceneGame::WindtoPlayer() // 加速で Zスクロールが加速
+void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 {
 	if (!bInWind()) return; // 風の範囲外
 	if (!m_pPlayer->GetKeyPress()) return; // キーを押していない
-	DirectX::XMFLOAT3 playerSpeed = m_pPlayer->GetPlayerSpeed(); // 速度取得 (現在は主にX)
+	DirectX::XMFLOAT3 playerSpeed = m_pPlayer->GetPlayerSpeed(); // 速度取得
 	if (m_pStage->GetWindDirectionRight()) // 風が右向き
 	{
 		if (playerSpeed.x > 0) // 右旋回
@@ -212,13 +227,13 @@ void SceneGame::WindtoPlayer() // 加速で Zスクロールが加速
 			switch (windStrength)
 			{
 			case 0:
-				m_pStage->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			case 1:
-				m_pStage->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			case 2:
-				m_pStage->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			}
 		}
@@ -228,13 +243,13 @@ void SceneGame::WindtoPlayer() // 加速で Zスクロールが加速
 			switch (windStrength)
 			{
 			case 0:
-				m_pStage->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			case 1:
-				m_pStage->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			case 2:
-				m_pStage->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			}
 		}
@@ -247,13 +262,13 @@ void SceneGame::WindtoPlayer() // 加速で Zスクロールが加速
 			switch (windStrength)
 			{
 			case 0:
-				m_pStage->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			case 1:
-				m_pStage->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			case 2:
-				m_pStage->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			}
 		}
@@ -263,15 +278,93 @@ void SceneGame::WindtoPlayer() // 加速で Zスクロールが加速
 			switch (windStrength)
 			{
 			case 0:
-				m_pStage->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			case 1:
-				m_pStage->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			case 2:
-				m_pStage->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			}
 		}
+	}
+}
+
+void SceneGame::TreeAcc()
+{
+	// Playerの現在位置を取得
+	DirectX::XMFLOAT3 player = m_pPlayer->GetPos();
+
+	// 2組の木を順番に調べる
+	for (int i = 0; i < m_pTree.size() / 2; i++)
+	{
+		// 1組目なら0番と1番
+    	// 2組目なら2番と3番
+		int index = i * 2;
+
+		// 木の位置を取得
+		DirectX::XMFLOAT3 tree1 = m_pTree[index]->GetPos();
+		DirectX::XMFLOAT3 tree2 = m_pTree[index + 1]->GetPos();
+
+		// 木の間の範囲
+		float minX = min(tree1.x, tree2.x);
+		float maxX = max(tree1.x, tree2.x);
+
+		// 木の間にいるか
+		bool between =
+			player.x > minX &&
+			player.x < maxX;
+
+		// 木のZ座標付近にいるか
+		bool nearTree =
+			player.z >= tree1.z - METER(0.5f) &&
+			player.z <= tree1.z + METER(0.5f);
+
+		// 両方の条件を満たしたら加速
+		if (between && nearTree)
+		{
+			if (!m_bTreeBoost)
+			{
+				m_pPlayer->AddSpeed(0.0f, 0.0f, TreeBoostSpeed);
+				m_bTreeBoost = true;
+			}
+		}
+	}
+}
+
+void SceneGame::GetPlayerPosZToStage() // PlayerのZ座標でStageの風の生成Z座標を指定
+{
+	float posZ = m_pPlayer->GetPosZ();
+	m_pStage->SetWindCreatePosZ(posZ + METER(40.0f)); // *********************** 距離 40m の先に設定
+}
+
+void SceneGame::TreeCrach()
+{
+	// プレイヤーの当たり判定を取得
+	Collision::Box playerCollision = m_pPlayer->GetCollisionBox();
+	bool isHitTree = false;
+
+	for (Tree* tree : m_pTree)
+	{
+		Collision::Box treeCollision = tree->GetCollisionBox();
+		// 当たり判定
+		Collision::Result result =
+			Collision::Hit(playerCollision, treeCollision);
+		if (result.isHit)
+		{
+			isHitTree = true;
+			// 木に当たった場合の処理（速度を減速）
+			if (!m_bTreeBoost)
+			{
+				m_pPlayer->AddSpeed(0.0f, 0.0f, TreeDevideSpeed);
+				m_bTreeBoost = true;
+			}
+		}
+	}
+	// 木に当たっていなければフラグをリセット
+	if (!isHitTree)
+	{
+		m_bTreeBoost = false;
 	}
 }

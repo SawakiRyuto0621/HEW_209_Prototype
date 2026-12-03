@@ -19,23 +19,23 @@ constexpr float g_WaveY_Move_Strong = METER(1.0f); // 制御点の高さ
 constexpr float g_WaveY_Move_Weak = METER(1.5f); // 制御点の低さ
 
 WindParticles::WindParticles(float posZ, bool directionRight,float width,
-	int pattern, int strength)
+	int pattern, int strength) // 生成時Z座標, 右向きか、Z座標の幅、違うパーティクルのパターン、強度
 	: m_pos{ 5.0f, 1.5f, posZ} // ***** 初期位置座標を調整
 	, m_scale{ 0.2f, 0.2f, 0.2f }
-	, m_fSpeed{ 0.0f, 0.0f, 0.0f}
+	//, m_fSpeed{ 0.0f, 0.0f, 0.0f}
 	, m_fWaveCnt(0.0f) // ベジェ曲線用カウント
-	, m_fStartZ_Pos(posZ)
-	, m_fStartPos{ 0.0f, 0.0f, posZ }
-	, m_fPaPos{ 0.0f, 0.0f, posZ }
-	, m_fPbPos{ 0.0f, 0.0f, posZ }
-	, m_fEndPos{ 0.0f, 0.0f, posZ }
-	, m_fAccelerateWithPlayer(1.0f)
-	, m_fPosChangeBySpeedX(0.0f)
-	, m_bDirectionRight(directionRight)
-	, m_fWindWidth(width)
-	, m_nFrontBackPattern(pattern)
-	, m_nStrength(strength)
-	, m_bReborn(false)
+	, m_fStartZ_Pos(posZ)  // 生成時Z座標
+	, m_fStartPos{ 0.0f, 0.0f, posZ } // ベジェ曲線初期位置
+	, m_fPaPos{ 0.0f, 0.0f, posZ } // ベジェ曲線制御点Pa
+	, m_fPbPos{ 0.0f, 0.0f, posZ } // ベジェ曲線制御点Pb
+	, m_fEndPos{ 0.0f, 0.0f, posZ } // ベジェ曲線終点
+	//, m_fAccelerateWithPlayer(1.0f)
+	//, m_fPosChangeBySpeedX(0.0f)
+	, m_bDirectionRight(directionRight) // 右に向くか
+	, m_fWindWidth(width) // Z座標の幅
+	, m_nFrontBackPattern(pattern) // 違うパーティクルで違う位置パターン
+	, m_nStrength(strength) // 強度
+	, m_bReborn(false) // Reborn状態
 {
 	switch(strength) // 強度によるベジェ曲線制御点初期化
 	{
@@ -46,7 +46,7 @@ WindParticles::WindParticles(float posZ, bool directionRight,float width,
 		ConstructorWindStrong(); // 強
 		break;
 	case 2:
-		ConstructorWindWeak(); // 強と同じ曲線
+		ConstructorWindWeak(); // 弱
 		break;
 	default:
 		break;
@@ -60,30 +60,37 @@ WindParticles::~WindParticles()
 
 void WindParticles::Update()
 {
-	m_pos[0] += m_fSpeed[0] * m_fAccelerateWithPlayer;
-	m_pos[1] += m_fSpeed[1];
-
-	if ((m_fStartPos[0] > -g_WaveX_Move && m_fStartPos[0] < g_WaveX_Move) || // 範囲(仮)内なら
-		(m_fEndPos[0] > -g_WaveX_Move || m_fEndPos[0] < g_WaveX_Move))
+	if (bReborn())
 	{
-		if ((m_fStartPos[0] + m_fPosChangeBySpeedX > -g_WaveX_Move &&
-			m_fStartPos[0] + m_fPosChangeBySpeedX < g_WaveX_Move) ||
-			m_fEndPos[0] + m_fPosChangeBySpeedX > -g_WaveX_Move &&
-			m_fEndPos[0] + m_fPosChangeBySpeedX < g_WaveX_Move)
-		{
-			m_fStartPos[0] += m_fPosChangeBySpeedX;
-			m_fPaPos[0] += m_fPosChangeBySpeedX;
-			m_fPbPos[0] += m_fPosChangeBySpeedX;
-			m_fEndPos[0] += m_fPosChangeBySpeedX;
-		}
+		m_pos[2] = m_fStartZ_Pos; // Z座標 reset
+		m_fWaveCnt = 0.0f; // 曲線カウント reset
 	}
+	//else m_pos[2] -= m_fSpeed[2]; // 奥に戻してループ
+
+	//m_pos[0] += m_fSpeed[0] /** m_fAccelerateWithPlayer*/;
+	//m_pos[1] += m_fSpeed[1];
+
+	//if ((m_fStartPos[0] > -g_WaveX_Move && m_fStartPos[0] < g_WaveX_Move) || // 範囲(仮)内なら
+	//	(m_fEndPos[0] > -g_WaveX_Move || m_fEndPos[0] < g_WaveX_Move))
+	//{
+	//	if ((m_fStartPos[0] + m_fPosChangeBySpeedX > -g_WaveX_Move &&
+	//		m_fStartPos[0] + m_fPosChangeBySpeedX < g_WaveX_Move) ||
+	//		m_fEndPos[0] + m_fPosChangeBySpeedX > -g_WaveX_Move &&
+	//		m_fEndPos[0] + m_fPosChangeBySpeedX < g_WaveX_Move)
+	//	{
+	//		m_fStartPos[0] += m_fPosChangeBySpeedX;
+	//		m_fPaPos[0] += m_fPosChangeBySpeedX;
+	//		m_fPbPos[0] += m_fPosChangeBySpeedX;
+	//		m_fEndPos[0] += m_fPosChangeBySpeedX;
+	//	}
+	//}
 	// ベジェ曲線
 	if (m_fWaveCnt >= 1.0f) // 0から1
 	{
 		m_fWaveCnt = 0.0f;
 	}
 	else
-	{
+	{ // ベジェ曲線移動
 		m_pos[0] = m_fStartPos[0] * (1.0f - m_fWaveCnt) * (1.0f - m_fWaveCnt) * (1.0f - m_fWaveCnt)
 			+ m_fPaPos[0] * (1.0f - m_fWaveCnt) * (1.0f - m_fWaveCnt) * (3.0f * m_fWaveCnt)
 			+ m_fPbPos[0] * (1.0f - m_fWaveCnt) * 3.0f * m_fWaveCnt * m_fWaveCnt
@@ -92,31 +99,24 @@ void WindParticles::Update()
 			+ m_fPaPos[1] * (1.0f - m_fWaveCnt) * (1.0f - m_fWaveCnt) * (3.0f * m_fWaveCnt)
 			+ m_fPbPos[1] * (1.0f - m_fWaveCnt) * 3.0f * m_fWaveCnt * m_fWaveCnt
 			+ m_fEndPos[1] * m_fWaveCnt * m_fWaveCnt * m_fWaveCnt; // y座標移動
-		if (m_pos[2] < METER(- 4.0f) - m_fWindWidth) // カメラが映らないまで近く
-		{
-			m_pos[2] = m_fStartZ_Pos; // Z座標 reset
-			m_fWaveCnt = 0.0f;
-			m_bReborn = true; // Reborn状態に
-		} // 奥に戻してループ
-		else m_pos[2] -= m_fSpeed[2];
 			// m_pos[2] -= g_testZ_Speed; // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~テスト用に奥から手前に Z座標移動
-		if (!m_bReborn)
+		if (!m_bReborn) // 通常状態
 		{
-			switch (m_nStrength) // 強度で X座標移動速度
+			switch (m_nStrength) // 強度で X座標移動速度を調整
 			{
-			case 0:
+			case 0: // 普通
 				m_fWaveCnt += 1.0f / (g_WaveX_Move / 
-					(g_fParticleSpeedX_Normal * m_fAccelerateWithPlayer)); 
+					(g_fParticleSpeedX_Normal /** m_fAccelerateWithPlayer*/)); 
 				// 1 / (g_WaveX_Moveまで必須のフレイム数)
 				break;
-			case 1:
+			case 1: // 強
 				m_fWaveCnt += 1.0f / (g_WaveX_Move /
-					(g_fParticleSpeedX_Strong * m_fAccelerateWithPlayer)); 
+					(g_fParticleSpeedX_Strong /** m_fAccelerateWithPlayer*/)); 
 				// 1 / (g_WaveX_Moveまで必須のフレイム数)
 				break;
-			case 2:
+			case 2: // 弱
 				m_fWaveCnt += 1.0f / (g_WaveX_Move /
-					(g_fParticleSpeedX_Weak * m_fAccelerateWithPlayer)); 
+					(g_fParticleSpeedX_Weak /** m_fAccelerateWithPlayer*/)); 
 				// 1 / (g_WaveX_Moveまで必須のフレイム数)
 				break;
 			default:
@@ -128,7 +128,7 @@ void WindParticles::Update()
 
 void WindParticles::Draw()
 {
-	if (bReborn()) return;
+	if (bReborn()) return; // Reborn状態なら描画しない
 	//変換行列の計算
 	DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos[0], m_pos[1], m_pos[2]);
 
@@ -160,24 +160,17 @@ void WindParticles::SetScale(float x, float y, float z)
 	m_scale[2] = z;
 }
 
-void WindParticles::SetSpeed(float x, float y, float z)
-{
-	m_fSpeed[0] = x;
-	m_fSpeed[1] = y;
-	m_fSpeed[2] = z;
-}
+//void WindParticles::PosChangeBySpeed(float x, float y, float z)
+//{
+//	m_fPosChangeBySpeedX = x;
+//}
 
-void WindParticles::PosChangeBySpeed(float x, float y, float z)
-{
-	m_fPosChangeBySpeedX = x;
-}
-
-bool WindParticles::bReborn()
+bool WindParticles::bReborn() // Reborn状態の取得
 {
 	return m_bReborn;
 }
 
-void WindParticles::ConstructorWindNormal() // 強度：普通
+void WindParticles::ConstructorWindNormal() // 曲線制御点、終点（強度：普通）
 {
 	ParticlesLocation();
 	if (m_bDirectionRight) // -------------------------------------------------------------------------- 右向き
@@ -206,7 +199,7 @@ void WindParticles::ConstructorWindNormal() // 強度：普通
 	}
 }
 
-void WindParticles::ConstructorWindStrong() // 強度：強
+void WindParticles::ConstructorWindStrong() // 曲線制御点、終点（強度：強）
 {
 	ParticlesLocation();
 	if (m_bDirectionRight) // -------------------------------------------------------------------------- 右向き
@@ -235,7 +228,7 @@ void WindParticles::ConstructorWindStrong() // 強度：強
 	}
 }
 
-void WindParticles::ConstructorWindWeak()
+void WindParticles::ConstructorWindWeak() // 曲線制御点、終点（強度：弱）
 {
 	ParticlesLocation();
 	if (m_bDirectionRight) // -------------------------------------------------------------------------- 右向き
@@ -264,7 +257,7 @@ void WindParticles::ConstructorWindWeak()
 	}
 }
 
-void WindParticles::ParticlesLocation()
+void WindParticles::ParticlesLocation() // 左右向きでの初期位置
 {
 	if (m_bDirectionRight) // -------------------------------------------------------------------------- 右向き
 	{
@@ -432,5 +425,10 @@ void WindParticles::ParticlesLocation()
 			break;
 		}
 	}
+}
+
+void WindParticles::SetWindReborn(bool b)
+{
+	m_bReborn = b;
 }
 

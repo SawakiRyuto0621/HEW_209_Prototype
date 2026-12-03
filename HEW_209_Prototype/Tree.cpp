@@ -1,12 +1,18 @@
 // 木
-// 林　11/16
+// 林　11/16 作成
+// 林　11/22 木のペア生成を作成
+
 #include "Tree.h"
+#include "TreeWind.h"
 #include "ShaderList.h"
+#include "Defines.h"
 
 Tree::Tree()
 	:m_pos{0.0f,0.0f,0.0f}
 	,m_scale{1.0f,1.0f,1.0f}
 	,m_pModel(nullptr)
+	,m_collision{ {0.0f,0.0f,0.0f }, { 1.0f,1.0f,1.0f } }
+	, m_pTreeWind(nullptr)
 {
 
 	m_pModel = new Model();
@@ -18,7 +24,12 @@ Tree::Tree()
 
 Tree::~Tree()
 {
-  
+	if (m_pTreeWind)
+	{
+		delete m_pTreeWind;
+		m_pTreeWind = nullptr;
+	}
+
 	if (m_pModel) {
 		delete m_pModel;
 		m_pModel = nullptr;
@@ -28,7 +39,10 @@ Tree::~Tree()
 
 void Tree::Update()
 {
-
+	if (m_pTreeWind)
+	{
+		m_pTreeWind->Update();
+	}
 }
 
 void Tree::Draw()
@@ -71,6 +85,16 @@ void Tree::Draw()
 			m_pModel->Draw(i);
 		}
 	}
+
+	if (m_pTreeWind)
+	{
+		m_pTreeWind->Draw();
+	}
+
+#if _DEBUG
+	// 当たり判定のデバッグ表示
+	Collision::Draw(m_collision);
+#endif
 }
 
 void Tree::SetPos(float x, float y, float z)
@@ -78,6 +102,10 @@ void Tree::SetPos(float x, float y, float z)
 	m_pos[0] = x;
 	m_pos[1] = y;
 	m_pos[2] = z;
+
+	m_collision.center.x = x;
+	m_collision.center.y = y;
+	m_collision.center.z = z;
 }
 
 void Tree::SetScale(float x, float y, float z)
@@ -85,5 +113,61 @@ void Tree::SetScale(float x, float y, float z)
 	m_scale[0] = x;
 	m_scale[1] = y;
 	m_scale[2] = z;
+
+	// 当たり判定の大きさを設定
+	m_collision.size.x = 0.5f * x;
+	m_collision.size.y = 5.0f * y;
+	m_collision.size.z = 0.5f * z;
+}
+
+DirectX::XMFLOAT3 Tree::GetPos()
+{
+	return DirectX::XMFLOAT3(
+		m_pos[0],
+		m_pos[1],
+		m_pos[2]
+	);
+}
+
+void Tree::CreateTreePair(std::vector<Tree*>& tree,  float z, float stating, float distance)
+{
+	// 1本目の木
+	Tree* tree1 = new Tree();
+
+	tree1->SetScale(0.8f, 0.8f, 0.8f);
+	tree1->SetPos(METER(stating), 0.0f, z);
+
+	// 2本目の木
+	Tree* tree2 = new Tree();
+
+	tree2->SetScale(0.8f, 0.8f, 0.8f);
+	tree2->SetPos(METER(stating) - METER(-distance), 0.0f, z);
+
+	// 木と木の中心X座標
+	float windX = METER(stating + distance / 2.0f);
+
+	// 風の長さ
+	float windLength = 8.0f;
+
+	// 風の開始位置（手前側）
+	float windStartZ = z - windLength / 2.0f;
+
+	// 1本目の木に風を持たせる
+	tree1->m_pTreeWind = new TreeWind(
+		windX,
+		1.5f,
+		windStartZ,
+		distance,
+		windLength
+	);
+
+	// vectorに追加
+	tree.push_back(tree1);
+	tree.push_back(tree2);
+}
+
+const Collision::Box& Tree::GetCollisionBox()
+{
+	return m_collision;
 }
 

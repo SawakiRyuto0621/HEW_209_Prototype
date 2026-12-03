@@ -8,30 +8,41 @@
 #include "Model.h"
 #include "Tree.h"
 #include "Prey.h"
+#include "Stone.h"
 #include "DirectXMath.h"
 
+
+
+
 class Stage;
+class UI;
 
 class SceneGame : public Scene
 {
-public:
-	SceneGame();
-	~SceneGame();
-	void Update() final;
-	void Draw() final;
-	bool bInWind(); // Player Z座標が風の範囲内かチェック
-	void WindtoPlayer(); // 加速で Zスクロールが加速
 
 private:
-	static const int TREE_NUM = 2;	// 木の管理（必要に応じて本数を変更可）
-
+	
 	Player* m_pPlayer; //プレイヤー
 	Camera* m_pCamera;
 	Ground* m_pGround; //地面オブジェクト
 	Model* m_pModel;
 	Stage* m_pStage; // ステージ
-	Tree* m_pTree[TREE_NUM]; //木オブジェクト 複数の木をまとめて管理するための配列
+	std::vector<Tree*> m_pTree; //木オブジェクトを管理するコンテナ
 	Prey* m_pPrey; //獲物
+	Stone* m_pStone;	// 石
+	UI* m_pUI;
+
+public:
+	SceneGame();
+	~SceneGame();
+	void Update() final;
+	void Draw() final;
+
+	bool bInWind(); // Player Z座標が風の範囲内かチェック
+	void WindtoPlayer(); // 風と同じ向きで加速
+	void TreeAcc();	//木の加速処理
+	void GetPlayerPosZToStage(); // PlayerのZ座標でStageの風の生成Z座標を指定
+	void TreeCrach(); // 木との衝突処理
 };
 
 #endif // __SCENE_GAME_H__
