@@ -16,6 +16,7 @@
 
 class Stage;
 class UI;
+class Background;
 
 class SceneGame : public Scene
 {
@@ -30,7 +31,8 @@ private:
 	std::vector<Tree*> m_pTree; //木オブジェクトを管理するコンテナ
 	Prey* m_pPrey; //獲物
 	Stone* m_pStone;	// 石
-	UI* m_pUI;
+	UI* m_pUI; // UI
+	Background* m_pBg; // Background
 
 public:
 	SceneGame();

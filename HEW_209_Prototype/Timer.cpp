@@ -85,6 +85,8 @@ void Timer::Draw()
 		{
 			continue;
 		}
+		if (m_fTime < 100.0f && i == 0) continue;
+		if (m_fTime < 10.0f && i == 1) continue;
 		Sprite::SetSize(DirectX::XMFLOAT2(0.1f, 0.3f)); // Size
 		Sprite::SetUVScale(DirectX::XMFLOAT2(1.0f / g_AnimScoreSplitX, 1.0f / g_AnimScoreSplitY));
 		Sprite::SetUVPos(DirectX::XMFLOAT2(g_aTimeDigits[i].m_posTexCoord.x, g_aTimeDigits[i].m_posTexCoord.y));
