@@ -85,6 +85,8 @@ void SpeedMeter::Draw()
 		{
 			continue;
 		}
+		if (m_nSpeed < 100 && i == 0) continue;
+		if (m_nSpeed < 10 && i == 1) continue;
 		Sprite::SetSize(DirectX::XMFLOAT2(0.1f, 0.3f)); // Size
 		Sprite::SetUVScale(DirectX::XMFLOAT2(1.0f / g_AnimScoreSplitX, 1.0f / g_AnimScoreSplitY));
 		Sprite::SetUVPos(DirectX::XMFLOAT2(g_aSpeedDigits[i].m_posTexCoord.x, g_aSpeedDigits[i].m_posTexCoord.y));

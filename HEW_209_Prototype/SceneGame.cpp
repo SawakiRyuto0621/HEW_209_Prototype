@@ -7,6 +7,7 @@
 #include "CameraPlayer.h"
 #include "Defines.h"
 #include "UI.h"
+#include "Background.h"
 
 // ********************  開発履歴  ********************
 // 2026/11/16  *****  陳  *****  風の情報取得、Playerの Z座標が範囲内かチェックする関数を作成
@@ -33,6 +34,7 @@ SceneGame::SceneGame()
 	, m_pPrey(nullptr)
 	, m_pStone(nullptr)
 	, m_pUI(nullptr)
+	, m_pBg(nullptr)
 {
 	m_pGround = new Ground;
 	m_pGround->SetPos(0.0f, -0.4f, 42.0f);
@@ -98,7 +100,7 @@ SceneGame::SceneGame()
 
 	m_pUI = new UI();
 
-	
+	m_pBg = new Background();
 
 	//深度テストの有効性
 	SetDepthTest(DEPTH_ENABLE);
@@ -106,6 +108,7 @@ SceneGame::SceneGame()
 
 SceneGame::~SceneGame()
 {
+	if (m_pBg) { delete m_pBg; m_pBg = nullptr; }
 
 	if (m_pStone) {
 		delete m_pStone;
@@ -172,11 +175,15 @@ void SceneGame::Update()
 	float speedPlayer = abs(m_pPlayer->GetPlayerSpeed().z * FPS/* / (1000 * 60 * 60)*/); // m / FPS -> km / H (今は実際はm/s)
 	m_pUI->SetSpeed(speedPlayer);
 	m_pUI->Update();
-
+	m_pBg->Update();
 }
 
 void SceneGame::Draw()
 {
+	SetDepthTest(DEPTH_DISABLE);
+	m_pBg->Draw();
+
+	SetDepthTest(DEPTH_ENABLE);
 	//仮置きしているボックスにカメラを設定
 	Geometory::SetView(m_pCamera->GetViewMatrix());
 	Geometory::SetProjection(m_pCamera->GetProjectionMatrix());
@@ -198,7 +205,7 @@ void SceneGame::Draw()
 	// UI用に2D設定切り替え
 	ShaderList::SetView(m_pCamera->GetViewMatrix2D());
 	ShaderList::SetProjection(m_pCamera->GetProjectionMatrix2D());
-	//
+	// UI
 	m_pUI->Draw();
 
 }
@@ -227,13 +234,13 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 			int windStrength = m_pStage->GetWindStrength();
 			switch (windStrength)
 			{
-			case 0:
+			case 0: // 普通
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
-			case 1:
+			case 1: // 強
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
-			case 2:
+			case 2: // 弱
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			}
@@ -243,13 +250,13 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 			int windStrength = m_pStage->GetWindStrength();
 			switch (windStrength)
 			{
-			case 0:
+			case 0: // 普通
 				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
-			case 1:
+			case 1: // 強
 				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
-			case 2:
+			case 2: // 弱
 				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			}
