@@ -7,6 +7,7 @@
 #include "CameraPlayer.h"
 #include "Defines.h"
 #include "UI.h"
+#include "Background.h"
 
 // ********************  開発履歴  ********************
 // 2026/11/16  *****  陳  *****  風の情報取得、Playerの Z座標が範囲内かチェックする関数を作成
@@ -33,10 +34,11 @@ SceneGame::SceneGame()
 	, m_pPrey(nullptr)
 	, m_pStone(nullptr)
 	, m_pUI(nullptr)
+	, m_pBg(nullptr)
 {
 	m_pGround = new Ground;
-	m_pGround->SetPos(0.0f, -0.4f, 42.0f);
-	m_pGround->SetScale(30.0f, 0.5f, 150.0f);
+	m_pGround->SetPos(0.0f, -0.4f, 148.0f);
+	m_pGround->SetScale(60.0f, 0.5f, 300.0f);
 
 	m_pCamera = new CameraDebug();
 	CameraPlayer* pCamera = new CameraPlayer();
@@ -60,31 +62,35 @@ SceneGame::SceneGame()
 	}*/
 	// 木のポジション決め（CreateTreePair(m_pTree,位置,始点,間隔))
 	//１
-	Tree::CreateTreePair(m_pTree, 3.8f, -5.0f, 2.5f);
+	Tree::CreateTreePair(m_pTree, 6.8f, -3.0f, 5.8f);
 	//２
-	Tree::CreateTreePair(m_pTree, 8.8f, 2.0f, 1.8f);
+	Tree::CreateTreePair(m_pTree, 17.8f, 5.0f, 5.8f);
 	// 3
-	Tree::CreateTreePair(m_pTree, 8.8f, -4.0f, 2.8f);
+	Tree::CreateTreePair(m_pTree, 17.8f, -10.0f, 5.8f);
 	// 4
-	Tree::CreateTreePair(m_pTree, 15.8f, -1.9f, 2.8f);
+	Tree::CreateTreePair(m_pTree, 30.8f, -3.0f, 5.8f);
 	// 5
-	Tree::CreateTreePair(m_pTree, 23.8f, -4.0f, 2.8f);
+	Tree::CreateTreePair(m_pTree, 38.8f, -13.5f, 5.8f);
 	// 6
-	Tree::CreateTreePair(m_pTree, 28.8f, 2.0f, 2.8f);
+	Tree::CreateTreePair(m_pTree, 42.8f, 8.5f, 5.8f);
 	// 7
-	Tree::CreateTreePair(m_pTree, 36.8f, -3.0f, 2.8f);
+	Tree::CreateTreePair(m_pTree, 50.8f, -3.5f, 5.8f);
 	// 8
-	Tree::CreateTreePair(m_pTree, 42.8f, 2.0f, 2.8f);
+	Tree::CreateTreePair(m_pTree, 68.8f, -13.5f, 5.8f);
 	// 9
-	Tree::CreateTreePair(m_pTree, 46.8f, -4.0f, 2.8f);
+	Tree::CreateTreePair(m_pTree, 68.8f, 7.5f, 5.8f);
 	// 10
-	Tree::CreateTreePair(m_pTree, 54.8f, -1.5f, 2.8f);
+	Tree::CreateTreePair(m_pTree, 79.8f, -3.0f, 5.8f);
 	// 11
-	Tree::CreateTreePair(m_pTree, 65.8f, 2.0f, 2.8f);
+	Tree::CreateTreePair(m_pTree, 99.8f, 3.5f, 5.8f);
 	// 12
-	Tree::CreateTreePair(m_pTree, 67.8f, -4.0f, 2.8f);
+	Tree::CreateTreePair(m_pTree, 99.8f, -8.5f, 5.8f);
 	// 13
-	Tree::CreateTreePair(m_pTree, 80.8f, -2.5f, 4.8f);
+	Tree::CreateTreePair(m_pTree, 109.8f, -18.5f, 5.8f);
+	// 14
+	Tree::CreateTreePair(m_pTree, 109.8f, 13.5f, 5.8f);
+	// 15
+	Tree::CreateTreePair(m_pTree, 125.8f, -5.5f, 10.8f);
 
 	// 獲物オブジェクト
 	m_pPrey = new Prey();
@@ -98,7 +104,7 @@ SceneGame::SceneGame()
 
 	m_pUI = new UI();
 
-	
+	m_pBg = new Background();
 
 	//深度テストの有効性
 	SetDepthTest(DEPTH_ENABLE);
@@ -106,6 +112,7 @@ SceneGame::SceneGame()
 
 SceneGame::~SceneGame()
 {
+	if (m_pBg) { delete m_pBg; m_pBg = nullptr; }
 
 	if (m_pStone) {
 		delete m_pStone;
@@ -172,6 +179,7 @@ void SceneGame::Update()
 	float speedPlayer = abs(m_pPlayer->GetPlayerSpeed().z * FPS/* / (1000 * 60 * 60)*/); // m / FPS -> km / H (今は実際はm/s)
 	m_pUI->SetSpeed(speedPlayer);
 	m_pUI->Update();
+	m_pBg->Update();
 
 	// 影の位置計算
 	DirectX::XMFLOAT3 shadowPos = m_pPlayer->GetPos();
@@ -190,6 +198,10 @@ void SceneGame::Update()
 
 void SceneGame::Draw()
 {
+	SetDepthTest(DEPTH_DISABLE);
+	m_pBg->Draw();
+
+	SetDepthTest(DEPTH_ENABLE);
 	//仮置きしているボックスにカメラを設定
 	Geometory::SetView(m_pCamera->GetViewMatrix());
 	Geometory::SetProjection(m_pCamera->GetProjectionMatrix());
@@ -216,6 +228,7 @@ void SceneGame::Draw()
 	// UI用に2D設定切り替え
 	ShaderList::SetView(m_pCamera->GetViewMatrix2D());
 	ShaderList::SetProjection(m_pCamera->GetProjectionMatrix2D());
+	// UI
 	
 	m_pUI->Draw();
 
@@ -245,13 +258,13 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 			int windStrength = m_pStage->GetWindStrength();
 			switch (windStrength)
 			{
-			case 0:
+			case 0: // 普通
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
-			case 1:
+			case 1: // 強
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
-			case 2:
+			case 2: // 弱
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			}
@@ -261,13 +274,13 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 			int windStrength = m_pStage->GetWindStrength();
 			switch (windStrength)
 			{
-			case 0:
+			case 0: // 普通
 				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
-			case 1:
+			case 1: // 強
 				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
-			case 2:
+			case 2: // 弱
 				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			}

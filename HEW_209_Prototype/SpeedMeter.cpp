@@ -1,6 +1,7 @@
 #include "SpeedMeter.h"
 #include "Model.h"
 #include "DirectXTex/TextureLoad.h"
+#include "Defines.h"
 
 // ********************  開発履歴  ********************
 // 2026/11/22  *****  陳  *****  UIで Speed Meterが表示される、速度も反映(Stageの仮速度)(最大200km/h)
@@ -8,7 +9,7 @@
 constexpr int g_DigitSpeed = 3; // 数字の数（配列の要素数）
 constexpr int g_AnimScoreSplitX = 5; // 画像の分割数(横)
 constexpr int g_AnimScoreSplitY = 2; // 画像の分割数(縦)
-constexpr float g_posX = 0.45f;
+constexpr float g_posX = 0.4f;
 constexpr float g_posY = -0.85f;
 constexpr int g_indexWord = g_DigitSpeed;
 
@@ -29,9 +30,10 @@ SpeedMeter::SpeedMeter()
 	, m_pNumberBuf(nullptr)
 	, m_pNumberTex(nullptr)
 	, m_pos{ g_posX, g_posY }
-	, m_posWord {g_posX, g_posY}
+	, m_posWord{ g_posX, g_posY }
 	, m_nSpeed(123)
-	//, m_bSpeedAdded(false)
+	, m_nAnimeCnt(0)
+	, m_bSpeedAdded(false)
 {
 	m_pTexture = new Texture();
 	if (FAILED(m_pTexture->Create("Assets/Model/Numbers.png")))
@@ -85,7 +87,29 @@ void SpeedMeter::Draw()
 		{
 			continue;
 		}
-		Sprite::SetSize(DirectX::XMFLOAT2(0.1f, 0.3f)); // Size
+		if (m_nSpeed < 100 && i == 0) continue;
+		if (m_nSpeed < 10 && i == 1) continue;
+
+		if (m_nAnimeCnt >= 2 * FPS)
+		{
+			m_bSpeedAdded = false;
+			m_nAnimeCnt = 0;
+		}
+
+		if(m_bSpeedAdded)
+		{ 
+			if (m_nAnimeCnt < 2 * FPS)
+			{
+				Sprite::SetSize(DirectX::XMFLOAT2(0.1 + ((0.11f - 0.1f) * (2 * FPS - m_nAnimeCnt)) / (2 * FPS),
+					0.3 + ((0.5f - 0.3f) * (2 * FPS - m_nAnimeCnt)) / (2 * FPS)));// Size
+				m_nAnimeCnt++;
+			}
+		}
+		else
+		{
+			Sprite::SetSize(DirectX::XMFLOAT2(0.1f, 0.3f));// Size
+		}
+
 		Sprite::SetUVScale(DirectX::XMFLOAT2(1.0f / g_AnimScoreSplitX, 1.0f / g_AnimScoreSplitY));
 		Sprite::SetUVPos(DirectX::XMFLOAT2(g_aSpeedDigits[i].m_posTexCoord.x, g_aSpeedDigits[i].m_posTexCoord.y));
 		//  変換行列の計算
@@ -118,11 +142,18 @@ void SpeedMeter::Draw()
 
 void SpeedMeter::SetSpeed(int speed)
 {
+	static int speedPrev = speed;
 	m_nSpeed = speed;
 
 	if (m_nSpeed > 150) m_nSpeed = 150; // 最大 150
 	UpdateSpeedTexcoord();
-	//m_bSpeedAdded = true;
+
+	if (speedPrev < m_nSpeed)
+	{
+		if (!m_bSpeedAdded) m_bSpeedAdded = true;
+		else m_nAnimeCnt = 0;
+	}
+	speedPrev = m_nSpeed;
 }
 
 void SpeedMeter::UpdateSpeedTexcoord()

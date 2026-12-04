@@ -134,13 +134,13 @@ void Tree::CreateTreePair(std::vector<Tree*>& tree,  float z, float stating, flo
 	// 1本目の木
 	Tree* tree1 = new Tree();
 
-	tree1->SetScale(0.8f, 0.8f, 0.8f);
+	tree1->SetScale(2.8f, 2.8f, 2.8f);
 	tree1->SetPos(METER(stating), 0.0f, z);
 
 	// 2本目の木
 	Tree* tree2 = new Tree();
 
-	tree2->SetScale(0.8f, 0.8f, 0.8f);
+	tree2->SetScale(2.8f, 2.8f, 2.8f);
 	tree2->SetPos(METER(stating) - METER(-distance), 0.0f, z);
 
 	// 木と木の中心X座標
