@@ -317,13 +317,17 @@ void SceneGame::TreeAcc()
 			player.x > minX &&
 			player.x < maxX;
 
+		// –Ø‚Ì‚‚³•t‹ß‚É‚¢‚é‚©
+		bool nearHeight =
+			player.y <= tree1.y + METER(2.5f);
+
 		// –Ø‚ÌZÀ•W•t‹ß‚É‚¢‚é‚©
 		bool nearTree =
 			player.z >= tree1.z - METER(0.5f) &&
 			player.z <= tree1.z + METER(0.5f);
 
 		// —¼•û‚ÌðŒ‚ð–ž‚½‚µ‚½‚ç‰Á‘¬
-		if (between && nearTree)
+		if (between && nearHeight && nearTree)
 		{
 			if (!m_bTreeBoost)
 			{
