@@ -17,6 +17,7 @@
 // 2026/11/22  *****  陳  *****  UIで Speed Meterが表示される、速度も反映(Stageの仮速度)(最大200km/h)
 // 2026/11/30  ***** 黒木 *****  石のオブジェクトの追加
 // 2026/12/01  *****  林  *****  木の減速処理をUpdateに追加
+//
 
 constexpr float AddSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60);
 constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60);
