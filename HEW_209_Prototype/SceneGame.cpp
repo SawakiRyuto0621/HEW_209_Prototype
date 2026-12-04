@@ -42,7 +42,7 @@ SceneGame::SceneGame()
 	CameraPlayer* pCamera = new CameraPlayer();
 
 	m_pPlayer = new Player();
-	m_pPlayer->SetPos(0.0f, 1.5f, 0.0f);
+	m_pPlayer->SetPos({ 0.0f, 1.5f, 0.0f });
 	m_pPlayer->SetScale(1.5f, 0.25f, 0.5f);
 
 	// カメラにプレイヤーを設定（プレイヤーの作成後に呼び出し） 
@@ -173,6 +173,19 @@ void SceneGame::Update()
 	m_pUI->SetSpeed(speedPlayer);
 	m_pUI->Update();
 
+	// 影の位置計算
+	DirectX::XMFLOAT3 shadowPos = m_pPlayer->GetPos();
+
+	// 地面の当たり判定を取得
+	Collision::Box groundCollision = m_pGround->GetCollisionBox();
+
+	// 地面の上面の高さに影を固定
+	shadowPos.y = -0.15f;
+
+
+	// 影の位置をプレイヤーに設定
+	m_pPlayer->SetShadowPos(shadowPos);
+
 }
 
 void SceneGame::Draw()
@@ -184,6 +197,11 @@ void SceneGame::Draw()
 	//仮置き以外にカメラを設定
 	ShaderList::SetView(m_pCamera->GetViewMatrix());
 	ShaderList::SetProjection(m_pCamera->GetProjectionMatrix());
+
+	//スプライトにカメラを設定
+	Sprite::SetView(m_pCamera->GetViewMatrix());
+	Sprite::SetProjection(m_pCamera->GetProjectionMatrix());
+
 
 	m_pGround->Draw();
 	m_pPlayer->Draw();
@@ -198,7 +216,7 @@ void SceneGame::Draw()
 	// UI用に2D設定切り替え
 	ShaderList::SetView(m_pCamera->GetViewMatrix2D());
 	ShaderList::SetProjection(m_pCamera->GetProjectionMatrix2D());
-	//
+	
 	m_pUI->Draw();
 
 }

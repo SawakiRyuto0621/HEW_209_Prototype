@@ -4,27 +4,44 @@
 #include "Defines.h"
 
 Player::Player()
-	: m_pos{0.0f, 0.0f,0.0f} , m_scale{1.0f, 1.0f, 1.0f}, m_moveSpeed{0.0f, 0.0f, METER(3.0f) / FPS } // 移動スピード
+	: m_pos(0.0f, 0.0f, 0.0f)
+	, m_scale{1.0f, 1.0f, 1.0f}
+	, m_moveSpeed(0.0f, 0.0f, METER(3.0f) / FPS) // 移動スピード
 	, m_turnAngle(0.0f) // 旋回角度
 	, m_upAngle(0.0f) // 上下角度
 	, m_bTurn(false) // 左右旋回フラグ
 	, m_bUpDown(false) // 上下フラグ
 	, m_bBoost(false)  // 加速フラグ
 	, m_bKeyPress(false)
-	, m_collision{ {5.0f,5.0f,5.0f }, { 1.0f,1.0f,1.0f } } //ボックスの当たり判定情報
+	, m_collision()//ボックスの当たり判定情報
+	, m_pShadowTex(nullptr) //影の見た目
+	, m_shadowPos(0.0f, 0.0f, 0.0f)
+	, m_shadowCollision() //影の当たり判定情報
 {
-	
+
+	// プレイヤーの当たり判定サイズ
+	m_collision.size = DirectX::XMFLOAT3(5.0f, 5.0f, 5.0f);
+
+	m_pShadowTex = new Texture();
+	if (FAILED(m_pShadowTex->Create("Assets/Texture/shadow.png")))
+	{
+		MessageBox(NULL, "shadow テクスチャの読み込みに失敗しました。", "エラー", MB_OK);
+	}
 }
 
 Player::~Player()
 {
-
+	if (m_pShadowTex)
+	{
+		delete m_pShadowTex;
+		m_pShadowTex = nullptr;
+	}
 }
 
 void Player::Update()
 {
 	// プレイヤー前進（仮）
-	m_pos[2] += m_moveSpeed.z;
+	m_pos.z += m_moveSpeed.z;
 	// スピードが上がっていたら徐々に減速
 	if (m_moveSpeed.z > METER(3.0f) / FPS)
 	{
@@ -34,7 +51,7 @@ void Player::Update()
 	// デバック
 	if(1)
 	if (IsKeyPress('O')) { 
-		m_pos[2] = 0.0f; 
+		m_pos.z = 0.0f; 
 		m_moveSpeed.z = METER(3.0f) / FPS;
 	}
 
@@ -49,7 +66,7 @@ void Player::Update()
 			{
 				m_bTurn = true;
 				// 移動制限まで移動
-				if (m_pos[0] > METER(-15.0f)) { m_pos[0] -= speed; }
+				if (m_pos.x > METER(-15.0f)) { m_pos.x -= speed; }
 				// 旋回角度
 				if (m_turnAngle < DirectX::XMConvertToRadians(25.0f))
 					m_turnAngle += DirectX::XMConvertToRadians(1.0f);
@@ -59,7 +76,7 @@ void Player::Update()
 			{
 				m_bTurn = true;
 				// 移動制限まで移動
-				if (m_pos[0] < METER(15.0f)) { m_pos[0] += speed; }
+				if (m_pos.x < METER(15.0f)) { m_pos.x += speed; }
 				// 旋回角度
 				if (m_turnAngle > DirectX::XMConvertToRadians(-25.0f))
 					m_turnAngle -= DirectX::XMConvertToRadians(1.0f);
@@ -72,7 +89,7 @@ void Player::Update()
 				if (m_upAngle > DirectX::XMConvertToRadians(-25.0f))
 					m_upAngle -= DirectX::XMConvertToRadians(1.0f);
 				if (IsKeyPress('W'))
-					if (m_pos[1] < METER(6.0f)) { m_pos[1] += speed; }
+					if (m_pos.y < METER(6.0f)) { m_pos.y += speed; }
 
 			}
 			else if (IsKeyPress('S'))
@@ -81,10 +98,10 @@ void Player::Update()
 				if (m_upAngle < DirectX::XMConvertToRadians(25.0f))
 					m_upAngle += DirectX::XMConvertToRadians(1.0f);
 				if (IsKeyPress('S'))
-					if (m_pos[1] > METER(0.5f))
+					if (m_pos.y > METER(0.5f))
 					{
 						m_bBoost = true;
-						m_pos[1] -= speed;
+						m_pos.y -= speed;
 					}
 
 			}
@@ -116,80 +133,125 @@ void Player::Update()
 		m_moveSpeed.x = 0.0f;
 	}
 
-	m_collision.center = { m_pos[0], m_pos[1], m_pos[2] };
+	// プレイヤーの当たり判定
+	m_collision.center = m_pos;
+
+	// 影をプレイヤーの真下に移動
+	m_shadowPos.x = m_pos.x;
+	m_shadowPos.z = m_pos.z;
+
+	// 影の当たり判定
+	m_shadowCollision.center = m_shadowPos;
 }
 
 void Player::Draw()
 {
-	//変換行列の計算
+	// 変換行列の計算
 	DirectX::XMMATRIX mat;
-	
+
 	if (m_bTurn)
 	{
 		DirectX::XMMATRIX Z = DirectX::XMMatrixRotationZ(m_turnAngle);
-		DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos[0], m_pos[1], m_pos[2]);
-		DirectX::XMMATRIX S = DirectX::XMMatrixScaling(m_scale[0], m_scale[1], m_scale[2]);
+		DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos.x, m_pos.y, m_pos.z);
+		DirectX::XMMATRIX S =DirectX::XMMatrixScaling(m_scale.x, m_scale.y, m_scale.z);
 		mat = S * Z * T;
 	}
-	else if(m_bUpDown)
+	else if (m_bUpDown)
 	{
 		DirectX::XMMATRIX X = DirectX::XMMatrixRotationX(m_upAngle);
-		DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos[0], m_pos[1], m_pos[2]);
-		DirectX::XMMATRIX S = DirectX::XMMatrixScaling(m_scale[0], m_scale[1], m_scale[2]);
+		DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos.x, m_pos.y, m_pos.z);
+		DirectX::XMMATRIX S = DirectX::XMMatrixScaling(m_scale.x, m_scale.y, m_scale.z);
 		mat = S * X * T;
 	}
-	else 
+	else
 	{
 		DirectX::XMMATRIX Z = DirectX::XMMatrixRotationZ(m_turnAngle);
 		DirectX::XMMATRIX X = DirectX::XMMatrixRotationX(m_upAngle);
-		DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos[0], m_pos[1], m_pos[2]);
-		DirectX::XMMATRIX S = DirectX::XMMatrixScaling(m_scale[0], m_scale[1], m_scale[2]);
+		DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos.x, m_pos.y, m_pos.z);
+		DirectX::XMMATRIX S = DirectX::XMMatrixScaling(m_scale.x, m_scale.y, m_scale.z);
 		mat = S * X * Z * T;
 	}
-	
-	//変換行列をGPUに渡すための前処理
-	mat = DirectX::XMMatrixTranspose(mat); // 行列を転置する
+	// プレイヤーの行列を保存
 	DirectX::XMFLOAT4X4 fMat;
-	DirectX::XMStoreFloat4x4(&fMat, mat);
+	DirectX::XMStoreFloat4x4(&fMat,DirectX::XMMatrixTranspose(mat));
 
-	//描画処理
+	// 影の大きさ計算
+	float distance = m_pos.y - m_shadowPos.y;
+
+	float rate = distance / 4.0f;
+
+	float scale = 1.0f - rate;
+
+	if (scale < 0.2f)
+		scale = 0.2f;
+
+	if (scale > 1.0f)
+		scale = 1.0f;
+
+	DirectX::XMMATRIX shadowS =
+		DirectX::XMMatrixScaling(scale, scale, scale);
+
+	DirectX::XMMATRIX shadowR =
+		DirectX::XMMatrixRotationX(DirectX::XM_PIDIV2);
+
+	DirectX::XMMATRIX shadowT =
+		DirectX::XMMatrixTranslation(
+			m_shadowPos.x,
+			m_shadowPos.y,
+			m_shadowPos.z);
+
+	DirectX::XMMATRIX shadowMat =
+		shadowS * shadowR * shadowT;
+
+	DirectX::XMStoreFloat4x4(
+		&fMat,
+		DirectX::XMMatrixTranspose(shadowMat));
+
+	Sprite::SetWorld(fMat);
+	Sprite::SetSize({ 1.0f, 1.0f });
+	Sprite::SetTexture(m_pShadowTex);
+	Sprite::SetColor({
+		1.0f, 1.0f, 1.0f, scale * 0.8f
+		});
+
+	Sprite::Draw();
+
+	// プレイヤーの描画
+	DirectX::XMStoreFloat4x4(&fMat,DirectX::XMMatrixTranspose(mat));
+
 	Geometory::SetWorld(fMat);
 	Geometory::DrawBox();
 
-	#if _DEBUG
+#if _DEBUG
 	// 当たり判定のデバッグ表示
 	Collision::Draw(m_collision);
-	#endif
-
+#endif
 }
-
-void Player::SetPos(float x, float y, float z)
+void Player::SetPos(DirectX::XMFLOAT3 pos)
 {
-	m_pos[0] = x;
-	m_pos[1] = y;
-	m_pos[2] = z;
+	m_pos = pos;
 
-	m_collision.center.x = x;
-	m_collision.center.y = y;
-	m_collision.center.z = z;
+	// 当たり判定も同じ位置にする
+	m_collision.center = m_pos;
+	m_collision.rotationZ = m_turnAngle;
 }
 
 DirectX::XMFLOAT3 Player::GetPos()
 {
-	DirectX::XMFLOAT3 playerPos = { m_pos[0], m_pos[1], m_pos[2] };
+	DirectX::XMFLOAT3 playerPos = m_pos;
 	return playerPos;
 }
 
 float Player::GetPosZ()
 {
-	return m_pos[2];
+	return m_pos.z;
 }
 
 void Player::SetScale(float x, float y, float z)
 {
-	m_scale[0] = x;
-	m_scale[1] = y;
-	m_scale[2] = z;
+	m_scale.x = x;
+	m_scale.y = y;
+	m_scale.z = z;
 
 	m_collision.size.x = 1.0f * x;
 	m_collision.size.y = 0.5f * y;
@@ -227,4 +289,17 @@ void Player::AddSpeed(float x, float y, float z) //速度変更
 const Collision::Box& Player::GetCollisionBox()
 {
 	return m_collision;
+
+}
+
+void Player::SetShadowPos(DirectX::XMFLOAT3 pos)
+{
+	m_shadowPos = pos;
+	m_collision.rotationZ = m_turnAngle;
+	m_shadowCollision.center = m_shadowPos;
+}
+
+Collision::Box Player::GetShadowCollision()
+{
+	return  m_shadowCollision;
 }

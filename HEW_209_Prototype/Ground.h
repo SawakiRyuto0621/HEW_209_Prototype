@@ -1,5 +1,6 @@
 #pragma once
 #include "Model.h"
+#include "Collision.h"
 
 class Ground {
 private:
@@ -7,6 +8,7 @@ private:
 	float m_scale[3];  //Šg‘å—¦
 
 	Model* m_pModel;
+	Collision::Box m_collision;
 
 public:
 	Ground();
@@ -23,4 +25,7 @@ public:
 
 	//Šg‘å—¦‚Ìİ’è
 	void SetScale(float x, float y, float z);
+
+	//“–‚½‚è”»’è‚Ìæ“¾
+	const Collision::Box& GetCollisionBox();
 };
