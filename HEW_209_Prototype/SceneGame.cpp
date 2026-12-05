@@ -225,11 +225,29 @@ void SceneGame::Draw()
 	m_pPrey->Draw();
 	m_pStone->Draw();
 
-	// UI用に2D設定切り替え
-	ShaderList::SetView(m_pCamera->GetViewMatrix2D());
-	ShaderList::SetProjection(m_pCamera->GetProjectionMatrix2D());
+	// 2D用のカメラ行列を計算
+	DirectX::XMFLOAT4X4 view, proj;
+	DirectX::XMMATRIX mView = DirectX::XMMatrixLookAtLH
+	(DirectX::XMVectorSet(0.0f, 0.0f, -1.0f, 0.0f),
+		DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f),
+		DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f));
+	// 真正面(-Z)の位置にカメラが配置されるビュー行列を設定
+	DirectX::XMMATRIX mProj = DirectX::XMMatrixOrthographicOffCenterLH(
+		0.0f, 1600.0f, 900.0f, 0.0f, 0.0f, 1.0f);
+	// 左上が0, 0右下が画面の大きさとなるプロジェクション行列を設定
+	DirectX::XMStoreFloat4x4(&view, DirectX::XMMatrixTranspose(mView));
+	DirectX::XMStoreFloat4x4(&proj, DirectX::XMMatrixTranspose(mProj));
+	// mView と mProj行列をそれぞれ転置して読み取り用のview, projに格納
+
+//  スプライトにカメラ行列を設定
+	Sprite::SetView(view);
+	Sprite::SetProjection(proj);
+
+	SetDepthTest(DEPTH_DISABLE);
+	//ShaderList::SetView(m_pCamera->GetViewMatrix2D());
+	//ShaderList::SetProjection(m_pCamera->GetProjectionMatrix2D());
 	// UI
-	
+
 	m_pUI->Draw();
 
 }

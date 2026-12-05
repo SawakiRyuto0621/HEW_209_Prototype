@@ -175,6 +175,7 @@
     <ClCompile Include="UI.cpp" />
     <ClCompile Include="Wind.cpp" />
     <ClCompile Include="WindArea.cpp" />
+    <ClCompile Include="WindAura.cpp" />
     <ClCompile Include="WindParticles.cpp" />
     <ClCompile Include="WindWave.cpp" />
     <ClCompile Include="_geometory.cpp" />
@@ -213,6 +214,7 @@
     <ClInclude Include="UI.h" />
     <ClInclude Include="Wind.h" />
     <ClInclude Include="WindArea.h" />
+    <ClInclude Include="WindAura.h" />
     <ClInclude Include="WindParticles.h" />
     <ClInclude Include="WindWave.h" />
   </ItemGroup>

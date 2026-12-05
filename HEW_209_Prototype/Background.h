@@ -9,8 +9,6 @@ class Background
 private:
 	Texture* m_pTexture; // ”š‚ÌTexture
 	DirectX::XMFLOAT2 m_pos; // ”š‚Ì2DÀ•W
-	ID3D11Buffer* m_pNumberBuf;
-	ID3D11ShaderResourceView* m_pNumberTex;
 	//int m_nSpeed; // ‘¬“x‹L˜^
 
 public:

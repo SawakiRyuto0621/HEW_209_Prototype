@@ -222,6 +222,10 @@ void Player::Draw()
 	Geometory::SetWorld(fMat);
 	Geometory::DrawBox();
 
+	Sprite::SetColor({
+	1.0f, 1.0f, 1.0f, 1.0f
+		}); // 透明度を元に戻す
+
 #if _DEBUG
 	// 当たり判定のデバッグ表示
 	Collision::Draw(m_collision);

@@ -9,8 +9,8 @@
 constexpr int g_DigitSpeed = 3; // 数字の数（配列の要素数）
 constexpr int g_AnimScoreSplitX = 5; // 画像の分割数(横)
 constexpr int g_AnimScoreSplitY = 2; // 画像の分割数(縦)
-constexpr float g_posX = 0.4f;
-constexpr float g_posY = -0.85f;
+constexpr float g_posX = 1250.0f;
+constexpr float g_posY = -850.0f;
 constexpr int g_indexWord = g_DigitSpeed;
 
 struct TSPEED {
@@ -48,7 +48,7 @@ SpeedMeter::SpeedMeter()
 	float basePosX = m_pos.x; float basePosY = m_pos.y;
 	for (int i = 0; i < g_DigitSpeed; ++i)
 	{
-		g_aSpeedDigits[i].m_Numberpos.x = basePosX + 0.1f * i /*+ g_SpeedSizeX * i*/;
+		g_aSpeedDigits[i].m_Numberpos.x = basePosX + 80.0f * i /*+ g_SpeedSizeX * i*/;
 		g_aSpeedDigits[i].m_Numberpos.y = basePosY;
 
 
@@ -61,8 +61,8 @@ SpeedMeter::SpeedMeter()
 		g_aSpeedDigits[i].m_use = true;
 		g_aSpeedDigits[i].m_currentAnimNo = 0;
 	}
-	m_posWord.x = basePosX + 0.1f * g_indexWord + 0.1f;
-	m_posWord.y = basePosY - 0.05f;
+	m_posWord.x = basePosX + 90.0f * g_indexWord;
+	m_posWord.y = basePosY - 20.0f;
 }
 
 
@@ -100,39 +100,39 @@ void SpeedMeter::Draw()
 		{ 
 			if (m_nAnimeCnt < 2 * FPS)
 			{
-				Sprite::SetSize(DirectX::XMFLOAT2(0.1 + ((0.11f - 0.1f) * (2 * FPS - m_nAnimeCnt)) / (2 * FPS),
-					0.3 + ((0.5f - 0.3f) * (2 * FPS - m_nAnimeCnt)) / (2 * FPS)));// Size
+				Sprite::SetSize(DirectX::XMFLOAT2(100.0f + ((110.0f - 100.0f) * (2 * FPS - m_nAnimeCnt)) / (2 * FPS),
+					100.0f + ((150.0f - 100.0f) * (2 * FPS - m_nAnimeCnt)) / (2 * FPS)));// Size
 				m_nAnimeCnt++;
 			}
 		}
 		else
 		{
-			Sprite::SetSize(DirectX::XMFLOAT2(0.1f, 0.3f));// Size
+			Sprite::SetSize(DirectX::XMFLOAT2(100.0f, 100.0f));// Size
 		}
 
 		Sprite::SetUVScale(DirectX::XMFLOAT2(1.0f / g_AnimScoreSplitX, 1.0f / g_AnimScoreSplitY));
 		Sprite::SetUVPos(DirectX::XMFLOAT2(g_aSpeedDigits[i].m_posTexCoord.x, g_aSpeedDigits[i].m_posTexCoord.y));
 		//  変換行列の計算
 		DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(g_aSpeedDigits[i].m_Numberpos.x, g_aSpeedDigits[i].m_Numberpos.y, 0.0f);
+		DirectX::XMMATRIX S = DirectX::XMMatrixScaling(1.0f, -1.0f, 1.0f);
 		// 変換行列をGPUに渡すための前処理 
-		T = DirectX::XMMatrixTranspose(T); // 転置
 		DirectX::XMFLOAT4X4 fMat;
-		DirectX::XMStoreFloat4x4(&fMat, T);
+		DirectX::XMStoreFloat4x4(&fMat, DirectX::XMMatrixTranspose(T * S));
 		Sprite::SetWorld(fMat);
 
 		Sprite::SetTexture(m_pTexture);
 		Sprite::Draw();
 	}
 	// km/h
-	Sprite::SetSize(DirectX::XMFLOAT2(0.3f, 0.3f)); // Size
+	Sprite::SetSize(DirectX::XMFLOAT2(100.0f, 100.0f)); // Size
 	Sprite::SetUVScale(DirectX::XMFLOAT2{ 1.0f, 1.0f });
 	Sprite::SetUVPos(DirectX::XMFLOAT2{1.0f, 1.0f});
 	//  変換行列の計算
 	DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_posWord.x, m_posWord.y, 0.0f);
+	DirectX::XMMATRIX S = DirectX::XMMatrixScaling(1.0f, -1.0f, 1.0f);
 	// 変換行列をGPUに渡すための前処理 
-	T = DirectX::XMMatrixTranspose(T); // 転置
 	DirectX::XMFLOAT4X4 fMat;
-	DirectX::XMStoreFloat4x4(&fMat, T);
+	DirectX::XMStoreFloat4x4(&fMat, DirectX::XMMatrixTranspose(T * S));
 	Sprite::SetWorld(fMat);
 
 	Sprite::SetTexture(m_pTextureWord);

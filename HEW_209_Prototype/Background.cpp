@@ -4,8 +4,6 @@
 
 Background::Background()
 	: m_pTexture(nullptr)
-	, m_pNumberBuf(nullptr)
-	, m_pNumberTex(nullptr)
 	, m_pos{ 0.0f, 0.0f }
 {
 	m_pTexture = new Texture();
