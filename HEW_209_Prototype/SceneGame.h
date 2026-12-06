@@ -9,6 +9,7 @@
 #include "Tree.h"
 #include "Prey.h"
 #include "Stone.h"
+#include "Bush.h"
 #include "DirectXMath.h"
 
 
@@ -33,6 +34,7 @@ private:
 	Stone* m_pStone;	// 石
 	UI* m_pUI; // UI
 	Background* m_pBg; // Background
+	Bush* m_pBush; // 茂み
 
 public:
 	SceneGame();
@@ -45,6 +47,7 @@ public:
 	void TreeAcc();	//木の加速処理
 	void GetPlayerPosZToStage(); // PlayerのZ座標でStageの風の生成Z座標を指定
 	void TreeCrach(); // 木との衝突処理
+	void BushAppear(); // 茂みの出現処理
 };
 
 #endif // __SCENE_GAME_H__

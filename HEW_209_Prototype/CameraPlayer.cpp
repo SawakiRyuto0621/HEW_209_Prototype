@@ -5,7 +5,7 @@
 
 
 CameraPlayer::CameraPlayer()
-    : m_radXZ(0.0f), m_radY(0.0f), m_radius(5.0f)
+    : m_radXZ(0.0f), m_radY(0.0f), m_radius(6.5f)
     , m_pPlayer(nullptr)
 {
 }

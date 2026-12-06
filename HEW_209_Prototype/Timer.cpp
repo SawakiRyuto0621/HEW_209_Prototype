@@ -2,6 +2,7 @@
 #include "Model.h"
 #include "DirectXTex/TextureLoad.h"
 #include "Defines.h"
+#include "Input.h"
 
 constexpr int g_DigitTime = 3; // 数字の数（配列の要素数）
 constexpr int g_AnimScoreSplitX = 5; // 画像の分割数(横)
@@ -70,6 +71,11 @@ Timer::~Timer()
 
 void Timer::Update()
 {
+	if (IsKeyPress('0'))
+	{
+		m_fTime = 10.0f;
+	}
+
 	if (m_fTime < 0.0f) m_fTime = 0.0f;
 	else m_fTime -= 1.0f / FPS;
 	UpdateTimeTexcoord();
@@ -125,6 +131,11 @@ void Timer::SetTimer(float time)  // Time Countの設定
 	if (m_fTime > 150.0f) m_fTime = 150.0f; // 最大 150
 	UpdateTimeTexcoord();
 	//m_bTimeAdded = true;
+}
+
+float Timer::GetTimer()
+{
+	return m_fTime;
 }
 
 void Timer::UpdateTimeTexcoord() // Timeの数字のTexcoord

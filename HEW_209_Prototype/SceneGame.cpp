@@ -35,6 +35,7 @@ SceneGame::SceneGame()
 	, m_pStone(nullptr)
 	, m_pUI(nullptr)
 	, m_pBg(nullptr)
+	, m_pBush(nullptr)
 {
 	m_pGround = new Ground;
 	m_pGround->SetPos(0.0f, -0.4f, 148.0f);
@@ -106,12 +107,24 @@ SceneGame::SceneGame()
 
 	m_pBg = new Background();
 
+	// 茂み
+	m_pBush = new Bush();
+	m_pBush->SetPos(0.0f, 0.0f, 0.0f);
+	m_pBush->SetScale(35.0f, 2.0f, 20.0f);
+	m_pBush->SetTimer(m_pUI->GetTimer());
+
 	//深度テストの有効性
 	SetDepthTest(DEPTH_ENABLE);
 }
 
 SceneGame::~SceneGame()
 {
+	if (m_pBush)
+	{
+		delete m_pBush;
+		m_pBush = nullptr;
+	}
+
 	if (m_pBg) { delete m_pBg; m_pBg = nullptr; }
 
 	if (m_pStone) {
@@ -180,6 +193,7 @@ void SceneGame::Update()
 	m_pUI->SetSpeed(speedPlayer);
 	m_pUI->Update();
 	m_pBg->Update();
+	m_pBush->Update(m_pPlayer->GetPosZ());
 }
 
 void SceneGame::Draw()
@@ -212,6 +226,7 @@ void SceneGame::Draw()
 	// UI
 	m_pUI->Draw();
 
+	m_pBush->Draw();
 }
 
 bool SceneGame::bInWind() // Player Z座標が風の範囲内かチェック
