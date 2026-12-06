@@ -10,7 +10,7 @@ constexpr float g_posX = 1400.0f;
 constexpr float g_posY = -50.0f;
 constexpr int g_indexWord = g_DigitTime;
 
-struct TSPEED {
+struct TTIMER {
 	DirectX::XMFLOAT2 m_Numberpos;
 	DirectX::XMFLOAT2 m_posTexCoord;
 	DirectX::XMFLOAT2 m_sizeTexCoord;
@@ -19,7 +19,7 @@ struct TSPEED {
 };
 
 //**********グローバル変数**********
-TSPEED			g_aTimeDigits[g_DigitTime]; // Time構造体配列
+TTIMER			g_aTimeDigits[g_DigitTime]; // Time構造体配列
 
 Timer::Timer()
 	: m_pTexture(nullptr)
@@ -100,6 +100,9 @@ void Timer::Draw()
 
 		Sprite::SetTexture(m_pTexture);
 		Sprite::Draw();
+
+		Sprite::SetUVScale(DirectX::XMFLOAT2(1.0f, 1.0f));
+		Sprite::SetUVPos(DirectX::XMFLOAT2(0.0f, 0.0f));
 	}
 	// 文字
 	//Sprite::SetSize(DirectX::XMFLOAT2(0.3f, 0.3f)); // Size

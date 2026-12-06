@@ -17,6 +17,7 @@
 class Stage;
 class UI;
 class Background;
+class StartCount;
 
 class SceneGame : public Scene
 {
@@ -33,6 +34,7 @@ private:
 	Stone* m_pStone;	// Î
 	UI* m_pUI; // UI
 	Background* m_pBg; // Background
+	StartCount* m_pStartCount;
 
 public:
 	SceneGame();
@@ -45,6 +47,8 @@ public:
 	void TreeAcc();	//–Ø‚Ì‰Á‘¬ˆ—
 	void GetPlayerPosZToStage(); // Player‚ÌZÀ•W‚ÅStage‚Ì•—‚Ì¶¬ZÀ•W‚ğw’è
 	void TreeCrach(); // –Ø‚Æ‚ÌÕ“Ëˆ—
+
+	void CameraSetting2D();
 };
 
 #endif // __SCENE_GAME_H__

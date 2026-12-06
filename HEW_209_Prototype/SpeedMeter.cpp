@@ -138,6 +138,8 @@ void SpeedMeter::Draw()
 	Sprite::SetTexture(m_pTextureWord);
 	Sprite::Draw();
 
+	Sprite::SetUVScale(DirectX::XMFLOAT2(1.0f, 1.0f));
+	Sprite::SetUVPos(DirectX::XMFLOAT2(0.0f, 0.0f));
 }
 
 void SpeedMeter::SetSpeed(int speed)

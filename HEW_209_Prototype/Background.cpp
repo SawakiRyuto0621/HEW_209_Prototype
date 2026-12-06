@@ -24,17 +24,22 @@ void Background::Update()
 
 void Background::Draw()
 {
-	Sprite::SetSize(DirectX::XMFLOAT2(2.0f, 2.0f)); // Size
+	Sprite::SetSize(DirectX::XMFLOAT2(1600.0f * 2, 900.0f * 2)); // Size
+	Sprite::SetUVScale(DirectX::XMFLOAT2(2.0f, 2.0f));
+	Sprite::SetUVPos(DirectX::XMFLOAT2(1.0f, 0.0f));
 	//  変換行列の計算
 	DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos.x, m_pos.y, 0.0f);
+	DirectX::XMMATRIX S = DirectX::XMMatrixScaling(1.0f, -1.0f, 1.0f);
 	// 変換行列をGPUに渡すための前処理 
-	T = DirectX::XMMatrixTranspose(T); // 転置
 	DirectX::XMFLOAT4X4 fMat;
-	DirectX::XMStoreFloat4x4(&fMat, T);
+	DirectX::XMStoreFloat4x4(&fMat, DirectX::XMMatrixTranspose(T * S));
 	Sprite::SetWorld(fMat);
 
 	Sprite::SetTexture(m_pTexture);
 	Sprite::Draw();
+
+	Sprite::SetUVScale(DirectX::XMFLOAT2(1.0f, 1.0f));
+	Sprite::SetUVPos(DirectX::XMFLOAT2(0.0f, 0.0f));
 }
 
 //void Background::SetSpeed(int speed)
