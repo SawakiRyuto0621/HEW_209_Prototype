@@ -4,8 +4,9 @@
 #include "ShaderList.h"
 
 Ground::Ground()
-	:m_pos{ 0.0f, 0.0f, 0.0f },
-	m_scale{ 1.0f, 1.0f, 1.0f }
+	: m_pos{ 0.0f, 0.0f, 0.0f }
+	, m_scale{ 1.0f, 1.0f, 1.0f }
+	, m_collision{ {0.0f,0.0f,0.0f},{1.0f,1.0f,1.0f} }
 {
 	m_pModel = new Model();
 	if (!m_pModel->Load("Assets/Model/tileSmall_forest.fbx", 1.0f, Model::None)) {
@@ -79,6 +80,10 @@ void Ground::SetPos(float x, float y, float z)
 	m_pos[0] = x;
 	m_pos[1] = y;
 	m_pos[2] = z;
+
+	m_collision.center.x = x;
+	m_collision.center.y = y;
+	m_collision.center.z = z;
 }
 
 //Šg‘å—¦‚Ìİ’è
@@ -87,6 +92,15 @@ void Ground::SetScale(float x, float y, float z)
 	m_scale[0] = x;
 	m_scale[1] = y;
 	m_scale[2] = z;
+
+	// “–‚½‚è”»’è‚Ì‘å‚«‚³‚ğİ’è
+	m_collision.size.x = 0.5f * x;
+	m_collision.size.y = 0.5f * y;
+	m_collision.size.z = 0.5f * z;
 }
 
-
+// “–‚½‚è”»’è‚Ìæ“¾
+const Collision::Box& Ground::GetCollisionBox()
+{
+	return m_collision;
+}

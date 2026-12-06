@@ -4,75 +4,104 @@
 
 Collision::Result Collision::Hit(Box a, Box b)
 {
-    // 結果を格納する変数を準備
     Result out = {};
 
-    // 計算用の型に変更
-    DirectX::XMVECTOR vPosA = DirectX::XMLoadFloat3(&a.center);
-    DirectX::XMVECTOR vPosB = DirectX::XMLoadFloat3(&b.center);
-    DirectX::XMVECTOR vSizeA = DirectX::XMLoadFloat3(&a.size);
-    DirectX::XMVECTOR vSizeB = DirectX::XMLoadFloat3(&b.size);
+    // 回転角度から各ボックスのX軸・Y軸を計算
+    float cosA = cosf(a.rotationZ);
+    float sinA = sinf(a.rotationZ);
 
+    float cosB = cosf(b.rotationZ);
+    float sinB = sinf(b.rotationZ);
 
-    // ボックスの半分のサイズを取得
-    vSizeA = DirectX::XMVectorScale(vSizeA, 0.5f);
-    vSizeB = DirectX::XMVectorScale(vSizeB, 0.5f);
+    // ボックスAのローカル軸
+    DirectX::XMFLOAT2 aX = { cosA, sinA };
+    DirectX::XMFLOAT2 aY = { -sinA, cosA };
 
-    // ボックスの書く軸の最大値、最小値を取得
-    DirectX::XMVECTOR vMaxA = DirectX::XMVectorAdd(vPosA, vSizeA);
-    DirectX::XMVECTOR vMinA = DirectX::XMVectorSubtract(vPosA, vSizeA);
-    DirectX::XMVECTOR vMaxB = DirectX::XMVectorAdd(vPosB, vSizeB);
-    DirectX::XMVECTOR vMinB = DirectX::XMVectorSubtract(vPosB, vSizeB);
-    DirectX::XMFLOAT3 maxA, minA, maxB, minB;
+    // ボックスBのローカル軸
+    DirectX::XMFLOAT2 bX = { cosB, sinB };
+    DirectX::XMFLOAT2 bY = { -sinB, cosB };
 
-    DirectX::XMStoreFloat3(&maxA, vMaxA);
-    DirectX::XMStoreFloat3(&minA, vMinA);
-    DirectX::XMStoreFloat3(&maxB, vMaxB);
-    DirectX::XMStoreFloat3(&minB, vMinB);
+    // 中心座標の差
+    float dx = a.center.x - b.center.x;
+    float dy = a.center.y - b.center.y;
+    float dz = a.center.z - b.center.z;
 
-    // 判定前はヒットしていないとみなす
-    out.isHit = false;
+    float halfAX = a.size.x * 0.5f;
+    float halfAY = a.size.y * 0.5f;
+    float halfAZ = a.size.z * 0.5f;
 
-    // ボックスの各軸同士の関係から当たり判定を行う
-    if (maxA.x >= minB.x && minA.x <= maxB.x)
-    {
-        if (maxA.y >= minB.y && minA.y <= maxB.y)
+    float halfBX = b.size.x * 0.5f;
+    float halfBY = b.size.y * 0.5f;
+    float halfBZ = b.size.z * 0.5f;
+
+    float minOverlap = FLT_MAX;
+    DirectX::XMFLOAT3 minDir = {};
+
+    // 軸ごとの当たり判定
+    auto CheckAxis = [&](float axisX, float axisY, float axisZ)
         {
-            if (maxA.z >= minB.z && minA.z <= maxB.z)
+            // ボックスAの投影半径
+            float radiusA =
+                halfAX * fabsf(axisX * aX.x + axisY * aX.y) +
+                halfAY * fabsf(axisX * aY.x + axisY * aY.y) +
+                halfAZ * fabsf(axisZ);
+
+            // ボックスBの投影半径
+            float radiusB =
+                halfBX * fabsf(axisX * bX.x + axisY * bX.y) +
+                halfBY * fabsf(axisX * bY.x + axisY * bY.y) +
+                halfBZ * fabsf(axisZ);
+
+            // 中心間の距離を軸に投影
+            float distance = dx * axisX + dy * axisY + dz * axisZ;
+
+            // めり込み量
+            float overlap = radiusA + radiusB - fabsf(distance);
+
+            // 重なっていなければ当たっていない
+            if (overlap < 0.0f)
+                return false;
+
+            // 最小のめり込み量を保存
+            if (overlap < minOverlap)
             {
+                minOverlap = overlap;
 
-                //ヒット！
-                out.isHit = true;
+                float direction = distance >= 0.0f ? 1.0f : -1.0f;
 
-                // めり込み量の計算
-                DirectX::XMVECTOR vLen = DirectX::XMVectorAdd(vSizeA, vSizeB);      // それぞれの大きさを合算
-                DirectX::XMVECTOR vDist = DirectX::XMVectorSubtract(vPosA, vPosB);  // それぞれの距離を計算
-                vDist = DirectX::XMVectorAbs(vDist);               // 距離を絶対値に変換
-                vDist = DirectX::XMVectorSubtract(vLen, vDist);    // サイズと距離からめり込み計算
-
-                // めり込み量を格納
-                DirectX::XMFLOAT3 overlap;
-                DirectX::XMStoreFloat3(&overlap, vDist);
-
-                // ヒット位置をAの位置に仮置き
-                out.pos = a.center;
-
-                // 最小のめり込み方向へ補正
-                if (overlap.x < overlap.y && overlap.x < overlap.z) {
-                    out.dir.x = a.center.x < b.center.x ? -1.0f : 1.0f;
-                    out.pos.x = b.center.x + b.size.x * 0.5f * out.dir.x;
-                }
-                else if (overlap.y < overlap.x && overlap.y < overlap.z) {
-                    out.dir.y = a.center.y < b.center.y ? -1.0f : 1.0f;
-                    out.pos.y = b.center.y + b.size.y * 0.5f * out.dir.y;
-                }
-                else {
-                    out.dir.z = a.center.z < b.center.z ? -1.0f : 1.0f;
-                    out.pos.z = b.center.z + b.size.z * 0.5f * out.dir.z;
-                }
+                minDir.x = axisX * direction;
+                minDir.y = axisY * direction;
+                minDir.z = axisZ * direction;
             }
-        }
-    }
+
+            return true;
+        };
+
+    // AとBそれぞれのX軸・Y軸で判定
+    if (!CheckAxis(aX.x, aX.y, 0.0f)) return out;
+    if (!CheckAxis(aY.x, aY.y, 0.0f)) return out;
+    if (!CheckAxis(bX.x, bX.y, 0.0f)) return out;
+    if (!CheckAxis(bY.x, bY.y, 0.0f)) return out;
+
+    // Z軸方向の判定
+    if (!CheckAxis(0.0f, 0.0f, 1.0f)) return out;
+
+    // すべての軸で重なっていればヒット
+    out.isHit = true;
+
+    // 最小のめり込み方向
+    out.dir = minDir;
+
+    // ヒット位置
+    out.pos.x = b.center.x + minDir.x *
+        (halfBX * fabsf(minDir.x * bX.x + minDir.y * bX.y) +
+            halfBY * fabsf(minDir.x * bY.x + minDir.y * bY.y));
+
+    out.pos.y = b.center.y + minDir.y *
+        (halfBX * fabsf(minDir.x * bX.x + minDir.y * bX.y) +
+            halfBY * fabsf(minDir.x * bY.x + minDir.y * bY.y));
+
+    out.pos.z = b.center.z + minDir.z * halfBZ;
 
     return out;
 }
@@ -104,19 +133,33 @@ Collision::Result Collision::Hit(Sphere a, Sphere b)
 
 void Collision::Draw(Box box)
 {
-    // 表示のための行列計算
-    DirectX::XMMATRIX S = DirectX::XMMatrixScaling(
-        box.size.x, box.size.y, box.size.z);
-    DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(
-        box.center.x, box.center.y, box.center.z);
+    // 拡大縮小
+    DirectX::XMMATRIX S =
+        DirectX::XMMatrixScaling(
+            box.size.x,
+            box.size.y,
+            box.size.z);
+
+    // Z軸回転
+    DirectX::XMMATRIX R =
+        DirectX::XMMatrixRotationZ(box.rotationZ);
+
+    // 移動
+    DirectX::XMMATRIX T =
+        DirectX::XMMatrixTranslation(
+            box.center.x,
+            box.center.y,
+            box.center.z);
+
+    // 行列計算
+    DirectX::XMMATRIX mat = S * R * T;
+
     DirectX::XMFLOAT4X4 fMat;
 
-    DirectX::XMMATRIX mat = S * T;
     mat = DirectX::XMMatrixTranspose(mat);
     DirectX::XMStoreFloat4x4(&fMat, mat);
 
-    //行列を設定して図形を表示
+    // 図形を表示
     Geometory::SetWorld(fMat);
     Geometory::DrawBox();
 }
-
