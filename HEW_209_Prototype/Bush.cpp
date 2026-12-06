@@ -115,7 +115,7 @@ void Bush::BushAppear(float PosZ)
 {
 	if (m_bAppear && !m_bBushSet)
 	{
-		m_pos[2] = PosZ + METER(150.0f); // プレイヤーの前方に出現
+		m_pos[2] = PosZ + METER(100.0f); // プレイヤーの前方に出現
 		m_bBushSet = true;
 	}
 }

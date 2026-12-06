@@ -42,8 +42,8 @@ SceneGame::SceneGame()
 	, m_pStartCount(nullptr)
 {
 	m_pGround = new Ground;
-	m_pGround->SetPos(0.0f, -0.4f, 148.0f);
-	m_pGround->SetScale(60.0f, 0.5f, 300.0f);
+	m_pGround->SetPos(0.0f, -0.4f, 280.0f);
+	m_pGround->SetScale(60.0f, 0.5f, 600.0f);
 
 	m_pCamera = new CameraDebug();
 	CameraPlayer* pCamera = new CameraPlayer();
