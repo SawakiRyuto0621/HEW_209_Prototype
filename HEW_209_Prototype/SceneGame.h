@@ -13,11 +13,11 @@
 
 
 
-
 class Stage;
 class UI;
 class Background;
 class StartCount;
+class WindAura;
 
 class SceneGame : public Scene
 {
@@ -35,6 +35,7 @@ private:
 	UI* m_pUI; // UI
 	Background* m_pBg; // Background
 	StartCount* m_pStartCount;
+	WindAura* m_pWindAura;
 
 public:
 	SceneGame();

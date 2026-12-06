@@ -9,16 +9,18 @@
 #include "UI.h"
 #include "Background.h"
 #include "StartCount.h"
+#include "WindAura.h"
 
 // ********************  開発履歴  ********************
 // 2026/11/16  *****  陳  *****  風の情報取得、Playerの Z座標が範囲内かチェックする関数を作成
 // 2026/11/19  *****  陳  *****  風で Z軸スクロール加速(テスト待ち)
 // 2026/11/20  *****  林  *****  木に近づいた時の加速処理(テスト待ち）
 // 2026/11/22  *****  林  *****  木の処理をコンテナでの管理に変更
-// 2026/11/22  *****  陳  *****  UIで Speed Meterが表示される、速度も反映(Stageの仮速度)(最大200km/h)
+// 2026/11/22  *****  陳  *****  UIで Speed Meterが表示される、速度も反映(最大150km/h表示)
 // 2026/11/30  ***** 黒木 *****  石のオブジェクトの追加
 // 2026/12/01  *****  林  *****  木の減速処理をUpdateに追加
-//
+// 2026/12/04  *****  陳  *****  Background2D絵で仮実装
+// 2026/12/06  *****  陳  *****  WindAuraで横に吹く風範囲内で画面に透明な青に表示
 
 constexpr float AddSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60);
 constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60);
@@ -113,12 +115,17 @@ SceneGame::SceneGame()
 	// StartCount
 	m_pStartCount = new StartCount();
 
+	// WindAura
+	m_pWindAura = new WindAura();
+
 	//深度テストの有効性
 	SetDepthTest(DEPTH_ENABLE);
 }
 
 SceneGame::~SceneGame()
 {
+	if (m_pWindAura) { delete m_pWindAura; m_pWindAura = nullptr; }
+
 	if (m_pStartCount) { delete m_pStartCount; m_pStartCount = nullptr; }
 
 	if (m_pBg) { delete m_pBg; m_pBg = nullptr; }
@@ -194,6 +201,7 @@ void SceneGame::Update()
 	m_pUI->SetSpeed(speedPlayer);
 	m_pUI->Update();
 	m_pBg->Update();
+	m_pWindAura->Update();
 
 	// 影の位置計算
 	DirectX::XMFLOAT3 shadowPos = m_pPlayer->GetPos();
@@ -241,6 +249,9 @@ void SceneGame::Draw()
 
 	// ------------------------------------------------------------ 2D
 	CameraSetting2D();
+	// WindAura
+	m_pWindAura->Draw();
+
 	// StartCount
 	if (m_pStartCount->GetStartCount() >= 0.0f)
 	{
@@ -261,8 +272,10 @@ bool SceneGame::bInWind() // Player Z座標が風の範囲内かチェック
 	float WindWidth = m_pStage->GetWindWidth(); // 風の幅
 	if (PlayerPosZ <= WindPosZ + WindWidth / 2.0f && PlayerPosZ >= WindPosZ - WindWidth / 2.0f) // 風の範囲内
 	{
+		m_pWindAura->SetInWind(true);
 		return true;
 	}
+	m_pWindAura->SetInWind(false);
 	return false;
 }
 

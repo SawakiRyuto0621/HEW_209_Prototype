@@ -3,6 +3,9 @@
 #include "DirectXTex/TextureLoad.h"
 #include "Defines.h"
 
+// ********************  開発履歴  ********************
+// 2026/12/6  *****  陳  *****  作成
+
 constexpr int g_DigitTime = 1; // 数字の数（配列の要素数）
 constexpr int g_AnimScoreSplitX = 5; // 画像の分割数(横)
 constexpr int g_AnimScoreSplitY = 2; // 画像の分割数(縦)

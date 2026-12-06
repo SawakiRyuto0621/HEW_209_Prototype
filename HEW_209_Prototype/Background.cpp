@@ -1,6 +1,7 @@
 #include "Background.h"
 
-
+// ********************  ŠJ”­—š—ğ  ********************
+// 2026/12/4  *****  ’Â  *****  ì¬
 
 Background::Background()
 	: m_pTexture(nullptr)
