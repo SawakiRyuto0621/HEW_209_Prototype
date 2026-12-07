@@ -8,16 +8,19 @@
 #include "Defines.h"
 #include "UI.h"
 #include "Background.h"
+#include "StartCount.h"
+#include "WindAura.h"
 
 // ********************  開発履歴  ********************
 // 2026/11/16  *****  陳  *****  風の情報取得、Playerの Z座標が範囲内かチェックする関数を作成
 // 2026/11/19  *****  陳  *****  風で Z軸スクロール加速(テスト待ち)
 // 2026/11/20  *****  林  *****  木に近づいた時の加速処理(テスト待ち）
 // 2026/11/22  *****  林  *****  木の処理をコンテナでの管理に変更
-// 2026/11/22  *****  陳  *****  UIで Speed Meterが表示される、速度も反映(Stageの仮速度)(最大200km/h)
+// 2026/11/22  *****  陳  *****  UIで Speed Meterが表示される、速度も反映(最大150km/h表示)
 // 2026/11/30  ***** 黒木 *****  石のオブジェクトの追加
 // 2026/12/01  *****  林  *****  木の減速処理をUpdateに追加
-//
+// 2026/12/04  *****  陳  *****  Background2D絵で仮実装
+// 2026/12/06  *****  陳  *****  WindAuraで横に吹く風範囲内で画面に透明な青に表示
 
 constexpr float AddSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60);
 constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60);
@@ -35,10 +38,12 @@ SceneGame::SceneGame()
 	, m_pStone(nullptr)
 	, m_pUI(nullptr)
 	, m_pBg(nullptr)
+	, m_pBush(nullptr)
+	, m_pStartCount(nullptr)
 {
 	m_pGround = new Ground;
-	m_pGround->SetPos(0.0f, -0.4f, 148.0f);
-	m_pGround->SetScale(60.0f, 0.5f, 300.0f);
+	m_pGround->SetPos(0.0f, -0.4f, 280.0f);
+	m_pGround->SetScale(60.0f, 0.5f, 600.0f);
 
 	m_pCamera = new CameraDebug();
 	CameraPlayer* pCamera = new CameraPlayer();
@@ -102,9 +107,23 @@ SceneGame::SceneGame()
 	m_pStone->SetPos(3.0f, 0.3f, 3.0f);
 	m_pStone->SetScale(0.5f, 0.5f, 0.5f);
 
+	// UI
 	m_pUI = new UI();
 
+	// Backgroung
 	m_pBg = new Background();
+
+	// 茂み
+	m_pBush = new Bush();
+	m_pBush->SetPos(0.0f, 0.0f, 0.0f);
+	m_pBush->SetScale(35.0f, 2.0f, 20.0f);
+	m_pBush->SetTimer(m_pUI->GetTimer());
+
+	// StartCount
+	m_pStartCount = new StartCount();
+
+	// WindAura
+	m_pWindAura = new WindAura();
 
 	//深度テストの有効性
 	SetDepthTest(DEPTH_ENABLE);
@@ -112,6 +131,16 @@ SceneGame::SceneGame()
 
 SceneGame::~SceneGame()
 {
+	if (m_pBush)
+	{
+		delete m_pBush;
+		m_pBush = nullptr;
+	}
+
+	if (m_pWindAura) { delete m_pWindAura; m_pWindAura = nullptr; }
+
+	if (m_pStartCount) { delete m_pStartCount; m_pStartCount = nullptr; }
+
 	if (m_pBg) { delete m_pBg; m_pBg = nullptr; }
 
 	if (m_pStone) {
@@ -156,6 +185,11 @@ SceneGame::~SceneGame()
 
 void SceneGame::Update()
 {
+	if (m_pStartCount->GetStartCount() >= 0.0f)
+	{
+		m_pStartCount->Update();
+		return;
+	}
 	m_bTreeBoost = false;
 	m_pGround->Update();
 	m_pPlayer->Update();
@@ -180,6 +214,8 @@ void SceneGame::Update()
 	m_pUI->SetSpeed(speedPlayer);
 	m_pUI->Update();
 	m_pBg->Update();
+	m_pBush->Update(m_pPlayer->GetPosZ());
+	m_pWindAura->Update();
 
 	// 影の位置計算
 	DirectX::XMFLOAT3 shadowPos = m_pPlayer->GetPos();
@@ -199,10 +235,6 @@ void SceneGame::Update()
 
 void SceneGame::Draw()
 {
-	SetDepthTest(DEPTH_DISABLE);
-	m_pBg->Draw();
-
-	SetDepthTest(DEPTH_ENABLE);
 	//仮置きしているボックスにカメラを設定
 	Geometory::SetView(m_pCamera->GetViewMatrix());
 	Geometory::SetProjection(m_pCamera->GetProjectionMatrix());
@@ -211,11 +243,15 @@ void SceneGame::Draw()
 	ShaderList::SetView(m_pCamera->GetViewMatrix());
 	ShaderList::SetProjection(m_pCamera->GetProjectionMatrix());
 
+	// ------------------------------------------------------------ 2D
+	CameraSetting2D();
+	m_pBg->Draw();
+	SetDepthTest(DEPTH_ENABLE);
+	// ************************************************************ 3D
+
 	//スプライトにカメラを設定
 	Sprite::SetView(m_pCamera->GetViewMatrix());
 	Sprite::SetProjection(m_pCamera->GetProjectionMatrix());
-
-	
 	m_pGround->Draw();
 	m_pPlayer->Draw();
 	m_pStage->Draw();
@@ -236,8 +272,23 @@ void SceneGame::Draw()
 	Sprite::SetView(identity);
 	Sprite::SetProjection(identity);
 
-	m_pUI->Draw();
+	// ------------------------------------------------------------ 2D
+	CameraSetting2D();
+	// WindAura
+	m_pWindAura->Draw();
 
+	// StartCount
+	if (m_pStartCount->GetStartCount() >= 0.0f)
+	{
+		m_pStartCount->Draw();
+		//SetDepthTest(DEPTH_ENABLE);
+		return;
+	}
+	// UI
+	m_pUI->Draw();
+	SetDepthTest(DEPTH_ENABLE);
+
+	m_pBush->Draw();
 }
 
 bool SceneGame::bInWind() // Player Z座標が風の範囲内かチェック
@@ -247,8 +298,10 @@ bool SceneGame::bInWind() // Player Z座標が風の範囲内かチェック
 	float WindWidth = m_pStage->GetWindWidth(); // 風の幅
 	if (PlayerPosZ <= WindPosZ + WindWidth / 2.0f && PlayerPosZ >= WindPosZ - WindWidth / 2.0f) // 風の範囲内
 	{
+		m_pWindAura->SetInWind(true);
 		return true;
 	}
+	m_pWindAura->SetInWind(false);
 	return false;
 }
 
@@ -409,4 +462,26 @@ void SceneGame::TreeCrach()
 	{
 		m_bTreeBoost = false;
 	}
+}
+
+void SceneGame::CameraSetting2D()
+{
+	// *********************************************************: 2D用のカメラ行列を計算
+	DirectX::XMFLOAT4X4 view, proj;
+	DirectX::XMMATRIX mView = DirectX::XMMatrixLookAtLH
+	(DirectX::XMVectorSet(0.0f, 0.0f, -1.0f, 0.0f),
+		DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f),
+		DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f));
+	// 真正面(-Z)の位置にカメラが配置されるビュー行列を設定
+	DirectX::XMMATRIX mProj = DirectX::XMMatrixOrthographicOffCenterLH(
+		0.0f, 1600.0f, 900.0f, 0.0f, 0.0f, 1.0f);
+	// 左上が0, 0右下が画面の大きさとなるプロジェクション行列を設定
+	DirectX::XMStoreFloat4x4(&view, DirectX::XMMatrixTranspose(mView));
+	DirectX::XMStoreFloat4x4(&proj, DirectX::XMMatrixTranspose(mProj));
+	// mView と mProj行列をそれぞれ転置して読み取り用のview, projに格納
+
+//  スプライトにカメラ行列を設定
+	Sprite::SetView(view);
+	Sprite::SetProjection(proj);
+	SetDepthTest(DEPTH_DISABLE);
 }

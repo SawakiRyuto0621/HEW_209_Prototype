@@ -9,14 +9,16 @@
 #include "Tree.h"
 #include "Prey.h"
 #include "Stone.h"
+#include "Bush.h"
 #include "DirectXMath.h"
-
 
 
 
 class Stage;
 class UI;
 class Background;
+class StartCount;
+class WindAura;
 
 class SceneGame : public Scene
 {
@@ -33,6 +35,9 @@ private:
 	Stone* m_pStone;	// 石
 	UI* m_pUI; // UI
 	Background* m_pBg; // Background
+	Bush* m_pBush; // 茂み
+	StartCount* m_pStartCount;
+	WindAura* m_pWindAura;
 
 public:
 	SceneGame();
@@ -45,6 +50,9 @@ public:
 	void TreeAcc();	//木の加速処理
 	void GetPlayerPosZToStage(); // PlayerのZ座標でStageの風の生成Z座標を指定
 	void TreeCrach(); // 木との衝突処理
+	void BushAppear(); // 茂みの出現処理
+
+	void CameraSetting2D();
 };
 
 #endif // __SCENE_GAME_H__

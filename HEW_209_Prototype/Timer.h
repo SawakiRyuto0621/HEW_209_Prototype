@@ -21,6 +21,7 @@ public:
 	void Update();
 	void Draw();
 	void SetTimer(float time); // Time Count‚Ìİ’è
+	float GetTimer(); // Time Count‚Ìæ“¾
 
 private:
 	void UpdateTimeTexcoord(); // Time‚Ì”š‚ÌTexcoord

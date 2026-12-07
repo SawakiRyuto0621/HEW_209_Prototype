@@ -49,3 +49,8 @@ void UI::SetTimer(float time)
 {
 	m_pTimer->SetTimer(time);
 }
+
+Timer* UI::GetTimer()
+{
+	return m_pTimer;
+}
