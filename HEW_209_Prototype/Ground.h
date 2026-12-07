@@ -26,6 +26,8 @@ public:
 	//Šg‘å—¦‚Ìİ’è
 	void SetScale(float x, float y, float z);
 
+	float GetPosZ();
+
 	//“–‚½‚è”»’è‚Ìæ“¾
 	const Collision::Box& GetCollisionBox();
 };

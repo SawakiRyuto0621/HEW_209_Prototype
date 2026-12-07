@@ -27,7 +27,7 @@ private:
 	
 	Player* m_pPlayer; //プレイヤー
 	Camera* m_pCamera;
-	Ground* m_pGround; //地面オブジェクト
+	Ground* m_pGround[3]; //地面オブジェクト
 	Model* m_pModel;
 	Stage* m_pStage; // ステージ
 	std::vector<Tree*> m_pTree; //木オブジェクトを管理するコンテナ
@@ -58,6 +58,8 @@ void BushAppear(); // 茂みの出現処理
 
 	void CameraSetting2D();
 	bool ChangeSceneGame();
+	void UpdateGround(); // 画面外になった地面を消して前に生成
+	void UpdateStageChips(); // 画面外のマップチップを消して前に生成
 };
 
 #endif // __SCENE_GAME_H__

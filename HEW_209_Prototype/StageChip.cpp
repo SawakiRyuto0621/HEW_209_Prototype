@@ -10,6 +10,7 @@ StageChip::StageChip()
 
 StageChip::~StageChip()
 {
+	m_tree.clear();
 }
 
 bool StageChip::LoadMap(const string& filename)
@@ -68,4 +69,33 @@ void StageChip::SetPosZ(float z)
 float StageChip::GetPosZ()
 {
 	return m_posZ;
+}
+
+void StageChip::AddTree(Tree* tree)
+{
+	if (tree != nullptr)
+	{
+		m_tree.push_back(tree); // 配列の最後に追加
+	}
+}
+
+void StageChip::MoveChip(float posZ)
+{
+	float moveZ = posZ - m_posZ;
+
+	m_posZ = posZ;
+
+	for (Tree* tree : m_tree)
+	{
+		if (tree == nullptr)
+		{
+			continue;
+		}
+
+		// 木の現在位置取得
+		DirectX::XMFLOAT3 pos = tree->GetPos();
+
+		// Z座標だけ変更
+		tree->SetPos(pos.x, pos.y, pos.z + moveZ);
+	}
 }

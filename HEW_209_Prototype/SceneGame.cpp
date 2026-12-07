@@ -31,6 +31,7 @@ constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60);
 constexpr float TreeBoostSpeed = 10.0f * 1000.0f / (FPS * 60 * 60);
 constexpr float TreeDevideSpeed = -1.0f * (METER(10.0f) * 100 / FPS); //（変更する時教えて）
 bool m_bTreeBoost = false;
+float chipLength;
 
 // テスト用
 static bool fadingOut = false;
@@ -38,13 +39,16 @@ static bool fadingIn = false;
 static bool fadedIn = false;
 
 SceneGame::SceneGame()
-	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pGround(nullptr), m_pModel(nullptr)
+	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pGround{nullptr, nullptr, nullptr}, m_pModel(nullptr)
 	, m_pStage(nullptr), m_pPrey(nullptr), m_pStone(nullptr), m_pUI(nullptr),
 	m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_pFade(nullptr)
 {
-	m_pGround = new Ground;
-	m_pGround->SetPos(0.0f, -0.4f, 280.0f);
-	m_pGround->SetScale(60.0f, 0.5f, 600.0f);
+	for (int i = 0; i < 3; i++)
+	{
+		m_pGround[i] = new Ground;
+		m_pGround[i]->SetPos(0.0f, -0.4f, i * METER(200.0f));
+		m_pGround[i]->SetScale(60.0f, 0.5f, 200.0f);
+	}
 
 	m_pCamera = new CameraDebug();
 	CameraPlayer* pCamera = new CameraPlayer();
@@ -61,7 +65,8 @@ SceneGame::SceneGame()
 	m_pStage = new Stage();
 
 	//m_pStageChip = new StageChip();
-	const float chipLength = METER(60.0f);
+	/*const float chipLength = METER(60.0f);*/
+	chipLength = METER(60.0f);
 	// 1マスの間隔
 	const float cellSize = METER(10.0f);
 
@@ -86,6 +91,7 @@ SceneGame::SceneGame()
 		}
 
 		// チップの開始Z座標
+		//chip->SetPosZ(i * chipLength);
 		chip->SetPosZ(i * chipLength);
 
 		// チップを管理配列に追加
@@ -121,40 +127,13 @@ SceneGame::SceneGame()
 
 					// 木の管理配列に追加
 					m_pTree.push_back(tree);
+
+					// チップにも木を登録
+					chip->AddTree(tree);
 				}
 			}
 		}
 	}
-	// CSVを読み込む
-	//if (m_pStageChip->LoadMap("Maps/map.csv"))
-	//{
-	//	// CSVのマップデータを取得
-	//	const auto& map = m_pStageChip->GetMap();
-
-	//
-
-	//	// CSVを順番に確認
-	//	for (int x = 0; x < static_cast<int>(map.size()); x++)
-	//	{
-	//		for (int y = 0; y < static_cast<int>(map[x].size()); y++)
-	//		{
-	//			// １なら木を生成
-	//			if (map[x][y] == 1)
-	//			{
-	//				Tree* tree = new Tree();
-	//				tree->SetScale(2.8f, 2.8f, 2.8f);
-
-	//				// CSVの位置を3D座標に変換
-	//				float posX = (y - static_cast<int>(map[x].size() - 1) / 2.0f) * cellSize;
-	//				float posZ = (map.size() - 1 - x) * cellSize + METER(10.0f); /*x * cellSize;*/
-	//				tree->SetPos(posX, 0.0f, posZ);
-
-	//				// 木の管理配列に追加
-	//				m_pTree.push_back(tree);
-	//			}
-	//		}
-	//	}
-	//}
 
 	// 木のオブジェクト
 	/*for (int i = 0; i < TreeNum; ++i) {
@@ -289,21 +268,25 @@ SceneGame::~SceneGame()
 		m_pPlayer = nullptr;
 	}
 
-	if (m_pGround) {
-		delete m_pGround;
-		m_pGround = nullptr;
+	for (int i = 0; i < 3; i++)
+	{
+		if (m_pGround) {
+			delete m_pGround[i];
+			m_pGround[i] = nullptr;
+		}
 	}
+	
 }
 
 bool SceneGame::Init()
 {
-	m_pPlayer = nullptr; m_pCamera = nullptr; m_pGround = nullptr; m_pModel = nullptr;
+	m_pPlayer = nullptr; m_pCamera = nullptr; m_pModel = nullptr;
 	m_pStage = nullptr; m_pPrey = nullptr; m_pStone = nullptr; m_pUI = nullptr;
 	m_pBg = nullptr; m_pBush = nullptr; m_pStartCount = nullptr; m_pFade = nullptr;
 
-		m_pGround = new Ground;
+	/*	m_pGround = new Ground;
 		m_pGround->SetPos(0.0f, -0.4f, 280.0f);
-		m_pGround->SetScale(60.0f, 0.5f, 600.0f);
+		m_pGround->SetScale(60.0f, 0.5f, 600.0f);*/
 
 		m_pCamera = new CameraDebug();
 		CameraPlayer* pCamera = new CameraPlayer();
@@ -450,8 +433,10 @@ void SceneGame::Update()
 		m_pStartCount->Update();
 		return; // 以降 updateしない
 	}
-	m_pGround->Update();
+	//m_pGround->Update();
+	UpdateGround();
 	m_pPlayer->Update();
+	UpdateStageChips();
 	WindtoPlayer(); // 風で加速の判定
 	m_pCamera->Update();
 	GetPlayerPosZToStage();
@@ -478,13 +463,38 @@ void SceneGame::Update()
 	// 影の位置計算
 	DirectX::XMFLOAT3 shadowPos = m_pPlayer->GetPos();
 
+	// プレイヤーのZ座標
+	float playerPosZ = m_pPlayer->GetPosZ();
+
+	// プレイヤーの真下にあるGroundを探す
+	for (int i = 0; i < 3; i++)
+	{
+		float groundZ = m_pGround[i]->GetPosZ();
+
+		// Groundの範囲内にいるか
+		if (playerPosZ >= groundZ - METER(100.0f) &&
+			playerPosZ <= groundZ + METER(100.0f))
+		{
+			// 地面の当たり判定を取得
+			Collision::Box groundCollision =
+				m_pGround[i]->GetCollisionBox();
+
+			// 地面の上面の高さを取得
+			shadowPos.y =
+				groundCollision.center.y +
+				groundCollision.size.y + 0.02f;
+
+			break;
+		}
+	}
+
 	// 地面の当たり判定を取得
-	Collision::Box groundCollision = m_pGround->GetCollisionBox();
+	//Collision::Box groundCollision = m_pGround->GetCollisionBox();
 
 
 	// 地面の上面の高さを取得
-	shadowPos.y =
-		groundCollision.center.y + groundCollision.size.y + 0.02f;
+	/*shadowPos.y =
+		groundCollision.center.y + groundCollision.size.y + 0.02f;*/
 
 	// 影の位置をプレイヤーに設定
 	m_pPlayer->SetShadowPos(shadowPos);
@@ -511,7 +521,7 @@ void SceneGame::Draw()
 	//スプライトにカメラを設定
 	Sprite::SetView(m_pCamera->GetViewMatrix());
 	Sprite::SetProjection(m_pCamera->GetProjectionMatrix());
-	m_pGround->Draw();
+	for (int i = 0; i < 3; i++) { m_pGround[i]->Draw(); }
 	m_pPlayer->Draw();
 	m_pStage->Draw();
 	for (Tree* tree : m_pTree) 
@@ -753,4 +763,86 @@ void SceneGame::CameraSetting2D()
 bool SceneGame::ChangeSceneGame()
 {
 	return false; // ********************************後で実装
+}
+
+void SceneGame::UpdateGround()
+{
+	float playerPosZ = m_pPlayer->GetPosZ(); // プレイヤーのZ座標取得
+
+	float frontZ = m_pGround[0]->GetPosZ();  // 一番前にある地面のZ座標
+
+	for (int i = 1; i < 3; i++)
+	{
+		if (m_pGround[i]->GetPosZ() > frontZ)
+		{
+			frontZ = m_pGround[i]->GetPosZ();
+		}
+	}
+
+	for (int i = 0; i < 3; i++)
+	{
+		float groundZ = m_pGround[i]->GetPosZ();
+
+		// プレイヤーがGroundを通過したら
+		if (playerPosZ > groundZ + METER(110.0f))
+		{
+			// 一番前の地面を前に移動
+			m_pGround[i]->SetPos(
+				0.0f,
+				-0.4f,
+				frontZ + METER(200.0f)
+			);
+
+			frontZ += METER(200.0f);
+		}
+
+		m_pGround[i]->Update();
+	}
+
+}
+
+void SceneGame::UpdateStageChips()
+{
+	// チップがなければ終了
+	if (m_stageChips.empty())
+		return;
+
+	// プレイヤーのZ座標取得
+	float playerPosZ = m_pPlayer->GetPosZ();
+
+	// チップが消える距離
+	float recycleLength = METER(20.0f);
+
+	// 一番奥にあるチップを取得
+	float frontZ = m_stageChips[0]->GetPosZ();
+
+	for (StageChip* chip : m_stageChips)
+	{
+		if (chip->GetPosZ() > frontZ)
+		{
+			frontZ = chip->GetPosZ();
+		}
+	}
+
+	// チップを順番に確認
+	for (StageChip* chip : m_stageChips)
+	{
+		// チップの終了Z座標
+		float endZ =
+			chip->GetPosZ() + chipLength;
+
+		// プレイヤーがチップを通過したか
+		if (playerPosZ > endZ + recycleLength)
+		{
+			// 一番奥のチップのさらに前へ
+			float newZ = frontZ + chipLength;
+
+			// チップと木をまとめて移動
+			chip->MoveChip(newZ);
+
+			// 一番奥の位置を更新
+			frontZ = newZ;
+		}
+	}
+
 }

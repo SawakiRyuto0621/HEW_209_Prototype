@@ -99,6 +99,11 @@ void Ground::SetScale(float x, float y, float z)
 	m_collision.size.z = 0.5f * z;
 }
 
+float Ground::GetPosZ()
+{
+	return m_pos[2];
+}
+
 // “–‚½‚è”»’è‚ÌŽæ“¾
 const Collision::Box& Ground::GetCollisionBox()
 {
