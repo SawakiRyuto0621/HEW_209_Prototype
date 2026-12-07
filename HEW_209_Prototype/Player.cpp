@@ -23,7 +23,7 @@ Player::Player()
 	m_collision.size = DirectX::XMFLOAT3(5.0f, 5.0f, 5.0f);
 
 	m_pShadowTex = new Texture();
-	if (FAILED(m_pShadowTex->Create("Assets/Texture/shadow.png")))
+	if (FAILED(m_pShadowTex->Create("Assets/Texture/Shadow.png")))
 	{
 		MessageBox(NULL, "shadow テクスチャの読み込みに失敗しました。", "エラー", MB_OK);
 	}
@@ -176,17 +176,25 @@ void Player::Draw()
 	DirectX::XMStoreFloat4x4(&fMat,DirectX::XMMatrixTranspose(mat));
 
 	// 影の大きさ計算
+	// 影とプレイヤーの高さの差
 	float distance = m_pos.y - m_shadowPos.y;
 
-	float rate = distance / 4.0f;
+	// 調整用の値
+	const float maxDistance = 6.0f;
+	const float minScale = 0.2f;
+	const float maxScale = 1.0f;
 
-	float scale = 1.0f - rate;
+	// 距離に応じて影を小さくする
+	float rate = distance / maxDistance;
 
-	if (scale < 0.2f)
-		scale = 0.2f;
+	float scale = maxScale - rate * (maxScale - minScale);
 
-	if (scale > 1.0f)
-		scale = 1.0f;
+	// サイズ制限
+	if (scale < minScale)
+		scale = minScale;
+
+	if (scale > maxScale)
+		scale = maxScale;
 
 	DirectX::XMMATRIX shadowS =
 		DirectX::XMMatrixScaling(scale, scale, scale);
@@ -207,14 +215,22 @@ void Player::Draw()
 		&fMat,
 		DirectX::XMMatrixTranspose(shadowMat));
 
+	// 影の描画
+	SetDepthTest(DEPTH_DISABLE);
+
 	Sprite::SetWorld(fMat);
-	Sprite::SetSize({ 1.0f, 1.0f });
+	Sprite::SetSize({ 3.0f, 3.0f });
+
+	// 影のテクスチャ全体を使用
+	Sprite::SetUVPos({ 0.0f, 0.0f });
+	Sprite::SetUVScale({ 1.0f, 1.0f });
+
+	Sprite::SetColor({ 1.0f, 1.0f, 1.0f, 1.0f });
 	Sprite::SetTexture(m_pShadowTex);
-	Sprite::SetColor({
-		1.0f, 1.0f, 1.0f, scale * 0.8f
-		});
 
 	Sprite::Draw();
+
+	SetDepthTest(DEPTH_ENABLE);
 
 	// プレイヤーの描画
 	DirectX::XMStoreFloat4x4(&fMat,DirectX::XMMatrixTranspose(mat));
@@ -295,7 +311,7 @@ const Collision::Box& Player::GetCollisionBox()
 void Player::SetShadowPos(DirectX::XMFLOAT3 pos)
 {
 	m_shadowPos = pos;
-	m_collision.rotationZ = m_turnAngle;
+	// 影の当たり判定位置を更新
 	m_shadowCollision.center = m_shadowPos;
 }
 

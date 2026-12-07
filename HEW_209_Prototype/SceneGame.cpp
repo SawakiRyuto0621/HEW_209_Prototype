@@ -187,9 +187,10 @@ void SceneGame::Update()
 	// 地面の当たり判定を取得
 	Collision::Box groundCollision = m_pGround->GetCollisionBox();
 
-	// 地面の上面の高さに影を固定
-	shadowPos.y = -0.15f;
 
+	// 地面の上面の高さを取得
+	shadowPos.y =
+		groundCollision.center.y + groundCollision.size.y + 0.02f;
 
 	// 影の位置をプレイヤーに設定
 	m_pPlayer->SetShadowPos(shadowPos);
@@ -214,7 +215,7 @@ void SceneGame::Draw()
 	Sprite::SetView(m_pCamera->GetViewMatrix());
 	Sprite::SetProjection(m_pCamera->GetProjectionMatrix());
 
-
+	
 	m_pGround->Draw();
 	m_pPlayer->Draw();
 	m_pStage->Draw();
@@ -225,11 +226,16 @@ void SceneGame::Draw()
 	m_pPrey->Draw();
 	m_pStone->Draw();
 
-	// UI用に2D設定切り替え
-	ShaderList::SetView(m_pCamera->GetViewMatrix2D());
-	ShaderList::SetProjection(m_pCamera->GetProjectionMatrix2D());
-	// UI
-	
+	// UI描画
+	SetDepthTest(DEPTH_DISABLE);
+
+	// Spriteの2Dカメラ設定
+	DirectX::XMFLOAT4X4 identity;
+	DirectX::XMStoreFloat4x4(&identity,DirectX::XMMatrixIdentity());
+
+	Sprite::SetView(identity);
+	Sprite::SetProjection(identity);
+
 	m_pUI->Draw();
 
 }
