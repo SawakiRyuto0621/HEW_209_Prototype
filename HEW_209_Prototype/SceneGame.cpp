@@ -95,7 +95,39 @@ SceneGame::SceneGame()
 	// 14
 	Tree::CreateTreePair(m_pTree, 109.8f, 13.5f, 5.8f);
 	// 15
-	Tree::CreateTreePair(m_pTree, 125.8f, -5.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 125.8f, -12.0f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 125.8f, -3.0f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 150.8f, -3.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 175.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 175.8f, 1.0f, 8.8f);
+	// 200m
+	Tree::CreateTreePair(m_pTree, 200.8f, -3.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 225.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 225.8f, 1.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 250.8f, -3.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 275.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 275.8f, 1.0f, 8.8f);
+	// 300m
+	Tree::CreateTreePair(m_pTree, 300.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 300.8f, 1.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 325.8f, -3.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 350.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 350.8f, 1.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 375.8f, -3.5f, 10.8f);
+	// 400m
+	Tree::CreateTreePair(m_pTree, 400.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 400.8f, 1.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 425.8f, 8.5f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 425.8f, -3.5f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 425.8f, -14.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 450.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 450.8f, 1.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 475.8f, -3.5f, 10.8f);
+	// 500m
+	Tree::CreateTreePair(m_pTree, 500.8f, -3.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 525.8f, 2.5f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 525.8f, -12.5f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 550.8f, -5.5f, 12.8f);
 
 	// 獲物オブジェクト
 	m_pPrey = new Prey();
