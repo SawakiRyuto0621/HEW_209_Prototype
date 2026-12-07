@@ -73,16 +73,16 @@ StartCount::~StartCount()
 
 void StartCount::Update()
 {
-	if (m_fTime <= 0) return;
+	if (m_fTime <= 0) return; // 0ˆÈ‰º‚È‚ç Update‚µ‚È‚¢
 
-	if (m_fTime < 0.0f) m_fTime = 0.0f;
-	else m_fTime -= 1.0f / FPS;
+	if (m_fTime < 0.0f) m_fTime = 0.0f; // 0ˆÈ‰º‚ª 0‚É
+	else m_fTime -= 1.0f / FPS; // •b”Count
 	UpdateTimeTexcoord();
 }
 
 void StartCount::Draw()
 {
-	if (m_fTime <= 0) return;
+	if (m_fTime <= 0) return; // 0ˆÈ‰º‚È‚ç Draw‚µ‚È‚¢
 	// Numbers
 	for (int i = 0; i < g_DigitTime; i++)
 	{

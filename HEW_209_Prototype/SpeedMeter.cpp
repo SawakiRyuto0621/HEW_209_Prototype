@@ -87,8 +87,8 @@ void SpeedMeter::Draw()
 		{
 			continue;
 		}
-		if (m_nSpeed < 100 && i == 0) continue;
-		if (m_nSpeed < 10 && i == 1) continue;
+		if (m_nSpeed < 100 && i == 0) continue; // 99なら 2桁に
+		if (m_nSpeed < 10 && i == 1) continue; // 9なら 1桁に
 
 		if (m_nAnimeCnt >= 2 * FPS)
 		{
@@ -100,6 +100,7 @@ void SpeedMeter::Draw()
 		{ 
 			if (m_nAnimeCnt < 2 * FPS)
 			{
+				// サイズを変化(大きくして徐々に小さくに)
 				Sprite::SetSize(DirectX::XMFLOAT2(100.0f + ((110.0f - 100.0f) * (2 * FPS - m_nAnimeCnt)) / (2 * FPS),
 					100.0f + ((150.0f - 100.0f) * (2 * FPS - m_nAnimeCnt)) / (2 * FPS)));// Size
 				m_nAnimeCnt++;
@@ -142,20 +143,20 @@ void SpeedMeter::Draw()
 	Sprite::SetUVPos(DirectX::XMFLOAT2(0.0f, 0.0f));
 }
 
-void SpeedMeter::SetSpeed(int speed)
+void SpeedMeter::SetSpeed(int speed)  // 速度記録の設定
 {
-	static int speedPrev = speed;
+	static int speedPrev = speed; // 初期速度、前の速度を記録
 	m_nSpeed = speed;
 
 	if (m_nSpeed > 150) m_nSpeed = 150; // 最大 150
 	UpdateSpeedTexcoord();
 
-	if (speedPrev < m_nSpeed)
+	if (speedPrev < m_nSpeed) // 加速したら
 	{
 		if (!m_bSpeedAdded) m_bSpeedAdded = true;
 		else m_nAnimeCnt = 0;
 	}
-	speedPrev = m_nSpeed;
+	speedPrev = m_nSpeed; // 更新
 }
 
 void SpeedMeter::UpdateSpeedTexcoord()

@@ -9,6 +9,9 @@
 // 2026/11/15  *****  陳  *****  風（パーティクル）が指定の向きに曲線移動
 // 2026/11/16  *****  陳  *****  強度指定、ランダムパターンで風の生成、再生成
 // 2026/11/17  *****  陳  *****  風の X座標移動速度が stageの移動速度に比例する
+// 2026/11/17  *****  陳  *****  風の X座標移動速度が stageの移動速度に比例する
+// 2026/12/7   *****  陳  *****  風が2回同じ方向なら次は逆方向になる
+
 //#ifdef _DEBUG
 //constexpr float g_testZ_Speed_Ratio = 3.0f; // テスト用、現在速度 / 最低速度の倍率
 //#endif
@@ -57,21 +60,36 @@ void Stage::Update()
 		{
 			m_bPreWindDirectionRight = m_bWindDirectionRight; // 前の風の向き更新
 			m_nPreWindStrength = m_nWindStrength; // 前の風の強度更新
+			static bool NextDirectionRight = false;
+			static bool NextDirectionSet = false;
+			if (NextDirectionSet) m_bWindDirectionRight = NextDirectionRight; // 逆方向に指定(3回同じ方向回避)
 
 			delete m_pWind; // 後片付け
 			m_pWind = nullptr;
 
 			while (!m_bCreateWind) // 完全一致の風が２回生成しないためのフラグ
 			{
-				m_bWindDirectionRight = rand() % 2 == 0; // 0か1
+				if (!NextDirectionSet) // 指定がないならランダム
+				{
+					m_bWindDirectionRight = rand() % 2 == 0; // 0か1
+				}
+				else NextDirectionSet = false;
 				m_nWindStrength = rand() % 3; // 0か1か2
 
-				// 向きが毎回違うように設定
-				if (m_bPreWindDirectionRight != m_bWindDirectionRight /*||
-					m_nPreWindStrength != m_nWindStrength*/) // どっちらが不一致なら
+				//// 向きが毎回違うように設定
+				//if (m_bPreWindDirectionRight != m_bWindDirectionRight /*||
+				//	m_nPreWindStrength != m_nWindStrength*/) // どっちらが不一致なら
+				//{
+				//	m_bCreateWind = true; // ループ脱出
+				//}
+
+				if (m_bPreWindDirectionRight == m_bWindDirectionRight) // 方向が 2回同じなら
 				{
+					NextDirectionRight = !m_bWindDirectionRight; // 次は逆方向に指定
+					NextDirectionSet = true;
 					m_bCreateWind = true; // ループ脱出
 				}
+				m_bCreateWind = true; // ループ脱出
 			}
 			m_bCreateWind = false; // フラグを戻す
 			m_pWind = new Wind(m_bWindDirectionRight, m_nWindStrength, m_fWindCreatePosZ); // 再生成

@@ -4,9 +4,12 @@
 // ********************  開発履歴  ********************
 // 2026/12/7  *****  陳  *****  作成
 
+constexpr float FadePosX = 1600.0f; // 画像の初期 X座標
+constexpr float FadeEndPosX = -2000.0f; // 終了時 X座標
+
 Fade::Fade()
 	: m_pTexture(nullptr)
-	, m_pos{ 1400.0f, 0.0f }
+	, m_pos{ FadePosX, 0.0f }
 	, m_animeFrame(0) //  現在の経過時間
 	, m_maxFrame(0) //  最大アニメーション時間
 	, m_isFadeOut(false)  //  フェードアウトフラグ
@@ -38,13 +41,13 @@ void Fade::Draw()
 	if (m_isFadeOut)
 	{
 		alpha = (float)m_animeFrame / m_maxFrame; // Fade Outで透明度を0→1(画像表示)
-		if (m_pos.x != 1400.0f) m_pos.x = 1400.0f;
+		if (m_pos.x != FadePosX) m_pos.x = FadePosX;
 	}
 	else
 	{
 		if(alpha != 1.0f) alpha = 1.0f;
-		// 座標を1400 → -1000
-		m_pos.x = 1400.0f - (1400.0f + 1000.0f) * m_animeFrame / m_maxFrame; // Fade Inで移動
+		// 座標を1600 → -2000
+		m_pos.x = FadePosX - (FadePosX + abs(FadeEndPosX)) * m_animeFrame / m_maxFrame; // Fade Inで移動
 
 		if (m_animeFrame == m_maxFrame) alpha = 0.0f; // 仮Fade finish
 	}

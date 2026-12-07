@@ -76,8 +76,8 @@ void Timer::Update()
 		m_fTime = 10.0f;
 	}
 
-	if (m_fTime < 0.0f) m_fTime = 0.0f;
-	else m_fTime -= 1.0f / FPS;
+	if (m_fTime < 0.0f) m_fTime = 0.0f; // 0ˆÈ‰º‚ª 0‚É
+	else m_fTime -= 1.0f / FPS; // •b”Count
 	UpdateTimeTexcoord();
 }
 
