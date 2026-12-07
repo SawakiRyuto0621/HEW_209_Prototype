@@ -10,6 +10,7 @@
 #include "Background.h"
 #include "StartCount.h"
 #include "WindAura.h"
+#include "Fade.h"
 
 // ********************  開発履歴  ********************
 // 2026/11/16  *****  陳  *****  風の情報取得、Playerの Z座標が範囲内かチェックする関数を作成
@@ -29,17 +30,9 @@ constexpr float TreeDevideSpeed = -1.0f * (METER(10.0f) * 100 / FPS); //（変更す
 bool m_bTreeBoost = false;
 
 SceneGame::SceneGame()
-	: m_pPlayer(nullptr)
-	, m_pCamera(nullptr)
-	, m_pGround(nullptr)
-	, m_pModel(nullptr)
-	, m_pStage(nullptr)
-	, m_pPrey(nullptr)
-	, m_pStone(nullptr)
-	, m_pUI(nullptr)
-	, m_pBg(nullptr)
-	, m_pBush(nullptr)
-	, m_pStartCount(nullptr)
+	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pGround(nullptr), m_pModel(nullptr)
+	, m_pStage(nullptr), m_pPrey(nullptr), m_pStone(nullptr), m_pUI(nullptr),
+	m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_pFade(nullptr)
 {
 	m_pGround = new Ground;
 	m_pGround->SetPos(0.0f, -0.4f, 280.0f);
@@ -125,21 +118,26 @@ SceneGame::SceneGame()
 	// WindAura
 	m_pWindAura = new WindAura();
 
+	// Fade
+	m_pFade = new Fade();
+
 	//深度テストの有効性
 	SetDepthTest(DEPTH_ENABLE);
 }
 
 SceneGame::~SceneGame()
 {
+	if (m_pFade) { delete m_pFade; m_pFade = nullptr; }
+
+	if (m_pWindAura) { delete m_pWindAura; m_pWindAura = nullptr; }
+
+	if (m_pStartCount) { delete m_pStartCount; m_pStartCount = nullptr; }
+
 	if (m_pBush)
 	{
 		delete m_pBush;
 		m_pBush = nullptr;
 	}
-
-	if (m_pWindAura) { delete m_pWindAura; m_pWindAura = nullptr; }
-
-	if (m_pStartCount) { delete m_pStartCount; m_pStartCount = nullptr; }
 
 	if (m_pBg) { delete m_pBg; m_pBg = nullptr; }
 
@@ -275,6 +273,8 @@ void SceneGame::Draw()
 	}
 	// UI
 	m_pUI->Draw();
+	m_pFade->Draw();
+	
 	SetDepthTest(DEPTH_ENABLE);
 
 	m_pBush->Draw();
