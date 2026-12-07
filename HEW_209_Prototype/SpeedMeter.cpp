@@ -126,7 +126,7 @@ void SpeedMeter::Draw()
 	// km/h
 	Sprite::SetSize(DirectX::XMFLOAT2(100.0f, 100.0f)); // Size
 	Sprite::SetUVScale(DirectX::XMFLOAT2{ 1.0f, 1.0f });
-	Sprite::SetUVPos(DirectX::XMFLOAT2{1.0f, 1.0f});
+	Sprite::SetUVPos(DirectX::XMFLOAT2{0.0f, 0.0f});
 	//  ïœä∑çsóÒÇÃåvéZ
 	DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_posWord.x, m_posWord.y, 0.0f);
 	DirectX::XMMATRIX S = DirectX::XMMatrixScaling(1.0f, -1.0f, 1.0f);

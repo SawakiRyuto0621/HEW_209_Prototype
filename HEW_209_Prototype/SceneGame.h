@@ -19,6 +19,7 @@ class UI;
 class Background;
 class StartCount;
 class WindAura;
+class Fade;
 
 class SceneGame : public Scene
 {
@@ -38,6 +39,7 @@ private:
 	Bush* m_pBush; // –Î‚Ý
 	StartCount* m_pStartCount;
 	WindAura* m_pWindAura;
+	Fade* m_pFade;
 
 public:
 	SceneGame();

@@ -10,6 +10,7 @@
 #include "Background.h"
 #include "StartCount.h"
 #include "WindAura.h"
+#include "Fade.h"
 
 // ********************  開発履歴  ********************
 // 2026/11/16  *****  陳  *****  風の情報取得、Playerの Z座標が範囲内かチェックする関数を作成
@@ -29,17 +30,9 @@ constexpr float TreeDevideSpeed = -1.0f * (METER(10.0f) * 100 / FPS); //（変更す
 bool m_bTreeBoost = false;
 
 SceneGame::SceneGame()
-	: m_pPlayer(nullptr)
-	, m_pCamera(nullptr)
-	, m_pGround(nullptr)
-	, m_pModel(nullptr)
-	, m_pStage(nullptr)
-	, m_pPrey(nullptr)
-	, m_pStone(nullptr)
-	, m_pUI(nullptr)
-	, m_pBg(nullptr)
-	, m_pBush(nullptr)
-	, m_pStartCount(nullptr)
+	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pGround(nullptr), m_pModel(nullptr)
+	, m_pStage(nullptr), m_pPrey(nullptr), m_pStone(nullptr), m_pUI(nullptr),
+	m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_pFade(nullptr)
 {
 	m_pGround = new Ground;
 	m_pGround->SetPos(0.0f, -0.4f, 280.0f);
@@ -95,7 +88,39 @@ SceneGame::SceneGame()
 	// 14
 	Tree::CreateTreePair(m_pTree, 109.8f, 13.5f, 5.8f);
 	// 15
-	Tree::CreateTreePair(m_pTree, 125.8f, -5.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 125.8f, -12.0f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 125.8f, -3.0f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 150.8f, -3.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 175.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 175.8f, 1.0f, 8.8f);
+	// 200m
+	Tree::CreateTreePair(m_pTree, 200.8f, -3.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 225.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 225.8f, 1.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 250.8f, -3.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 275.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 275.8f, 1.0f, 8.8f);
+	// 300m
+	Tree::CreateTreePair(m_pTree, 300.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 300.8f, 1.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 325.8f, -3.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 350.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 350.8f, 1.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 375.8f, -3.5f, 10.8f);
+	// 400m
+	Tree::CreateTreePair(m_pTree, 400.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 400.8f, 1.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 425.8f, 8.5f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 425.8f, -3.5f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 425.8f, -14.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 450.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 450.8f, 1.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 475.8f, -3.5f, 10.8f);
+	// 500m
+	Tree::CreateTreePair(m_pTree, 500.8f, -3.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 525.8f, 2.5f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 525.8f, -12.5f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 550.8f, -5.5f, 12.8f);
 
 	// 獲物オブジェクト
 	m_pPrey = new Prey();
@@ -125,21 +150,26 @@ SceneGame::SceneGame()
 	// WindAura
 	m_pWindAura = new WindAura();
 
+	// Fade
+	m_pFade = new Fade();
+
 	//深度テストの有効性
 	SetDepthTest(DEPTH_ENABLE);
 }
 
 SceneGame::~SceneGame()
 {
+	if (m_pFade) { delete m_pFade; m_pFade = nullptr; }
+
+	if (m_pWindAura) { delete m_pWindAura; m_pWindAura = nullptr; }
+
+	if (m_pStartCount) { delete m_pStartCount; m_pStartCount = nullptr; }
+
 	if (m_pBush)
 	{
 		delete m_pBush;
 		m_pBush = nullptr;
 	}
-
-	if (m_pWindAura) { delete m_pWindAura; m_pWindAura = nullptr; }
-
-	if (m_pStartCount) { delete m_pStartCount; m_pStartCount = nullptr; }
 
 	if (m_pBg) { delete m_pBg; m_pBg = nullptr; }
 
@@ -284,6 +314,8 @@ void SceneGame::Draw()
 	}
 	// UI
 	m_pUI->Draw();
+	m_pFade->Draw();
+	
 	SetDepthTest(DEPTH_ENABLE);
 
 	m_pBush->Draw();
