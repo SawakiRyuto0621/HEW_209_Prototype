@@ -190,20 +190,18 @@ void SceneGame::Update()
 		m_pStartCount->Update();
 		return;
 	}
-	m_bTreeBoost = false;
 	m_pGround->Update();
 	m_pPlayer->Update();
 	WindtoPlayer(); // 風で加速の判定
 	m_pCamera->Update();
-	GetPlayerPosZToStage(); // 
+	GetPlayerPosZToStage();
 	m_pStage->Update();
-
 	for (Tree* tree : m_pTree)
 	{
 		tree->Update();
 	}
 	TreeCrach(); // 木との衝突処理
-	if(!m_bTreeBoost)
+	if(!m_pPlayer->IsBlink())
 	{
 		TreeAcc(); // 木の間で加速
 	}
@@ -384,6 +382,7 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 
 void SceneGame::TreeAcc()
 {
+	
 	// Playerの現在位置を取得
 	DirectX::XMFLOAT3 player = m_pPlayer->GetPos();
 
@@ -450,11 +449,9 @@ void SceneGame::TreeCrach()
 		{
 			isHitTree = true;
 			// 木に当たった場合の処理（速度を減速）
-			if (!m_bTreeBoost)
-			{
-				m_pPlayer->AddSpeed(0.0f, 0.0f, TreeDevideSpeed);
-				m_bTreeBoost = true;
-			}
+
+			m_pPlayer->AddSpeed(0.0f, 0.0f, TreeDevideSpeed);
+			m_pPlayer->StartBlink();
 		}
 	}
 	// 木に当たっていなければフラグをリセット
