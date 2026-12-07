@@ -88,7 +88,39 @@ SceneGame::SceneGame()
 	// 14
 	Tree::CreateTreePair(m_pTree, 109.8f, 13.5f, 5.8f);
 	// 15
-	Tree::CreateTreePair(m_pTree, 125.8f, -5.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 125.8f, -12.0f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 125.8f, -3.0f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 150.8f, -3.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 175.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 175.8f, 1.0f, 8.8f);
+	// 200m
+	Tree::CreateTreePair(m_pTree, 200.8f, -3.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 225.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 225.8f, 1.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 250.8f, -3.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 275.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 275.8f, 1.0f, 8.8f);
+	// 300m
+	Tree::CreateTreePair(m_pTree, 300.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 300.8f, 1.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 325.8f, -3.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 350.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 350.8f, 1.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 375.8f, -3.5f, 10.8f);
+	// 400m
+	Tree::CreateTreePair(m_pTree, 400.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 400.8f, 1.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 425.8f, 8.5f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 425.8f, -3.5f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 425.8f, -14.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 450.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 450.8f, 1.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 475.8f, -3.5f, 10.8f);
+	// 500m
+	Tree::CreateTreePair(m_pTree, 500.8f, -3.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 525.8f, 2.5f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 525.8f, -12.5f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 550.8f, -5.5f, 12.8f);
 
 	// 獲物オブジェクト
 	m_pPrey = new Prey();
@@ -221,9 +253,10 @@ void SceneGame::Update()
 	// 地面の当たり判定を取得
 	Collision::Box groundCollision = m_pGround->GetCollisionBox();
 
-	// 地面の上面の高さに影を固定
-	shadowPos.y = -0.15f;
 
+	// 地面の上面の高さを取得
+	shadowPos.y =
+		groundCollision.center.y + groundCollision.size.y + 0.02f;
 
 	// 影の位置をプレイヤーに設定
 	m_pPlayer->SetShadowPos(shadowPos);
@@ -258,6 +291,16 @@ void SceneGame::Draw()
 	}
 	m_pPrey->Draw();
 	m_pStone->Draw();
+
+	// UI描画
+	SetDepthTest(DEPTH_DISABLE);
+
+	// Spriteの2Dカメラ設定
+	DirectX::XMFLOAT4X4 identity;
+	DirectX::XMStoreFloat4x4(&identity,DirectX::XMMatrixIdentity());
+
+	Sprite::SetView(identity);
+	Sprite::SetProjection(identity);
 
 	// ------------------------------------------------------------ 2D
 	CameraSetting2D();
