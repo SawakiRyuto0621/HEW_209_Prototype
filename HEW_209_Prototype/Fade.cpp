@@ -26,26 +26,27 @@ Fade::~Fade()
 
 void Fade::Update()
 {
-	if (!IsFinish())
-		m_animeFrame++;
+	//if (!IsFinish())
+	m_animeFrame++;
 }
-
 void Fade::Draw()
 {
 	// フェードが終了したら表示しない
 	//if (IsFinish()) return;
 	//  透明度の計算
 	float alpha = 0.0f;
-	if (m_animeFrame <= (m_maxFrame / 2))
+	if (m_isFadeOut)
 	{
-		alpha = (float)m_animeFrame / (m_maxFrame / 2); // 前半半分の時間で透明度を0→1
+		alpha = (float)m_animeFrame / m_maxFrame; // Fade Outで透明度を0→1(画像表示)
 		if (m_pos.x != 1400.0f) m_pos.x = 1400.0f;
 	}
 	else
 	{
 		if(alpha != 1.0f) alpha = 1.0f;
 		// 座標を1400 → -1000
-		m_pos.x = 1400.0f - (1400.0f + 1000.0f) * m_animeFrame / (m_maxFrame / 2); // 後半半分の時間で移動
+		m_pos.x = 1400.0f - (1400.0f + 1000.0f) * m_animeFrame / m_maxFrame; // Fade Inで移動
+
+		if (m_animeFrame == m_maxFrame) alpha = 0.0f; // 仮Fade finish
 	}
 	//alpha = 1.0f;
 	Sprite::SetSize(DirectX::XMFLOAT2(1600.0f * 2, 900.0f * 2)); // Size

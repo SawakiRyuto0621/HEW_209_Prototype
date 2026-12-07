@@ -29,6 +29,11 @@ constexpr float TreeBoostSpeed = 10.0f * 1000.0f / (FPS * 60 * 60);
 constexpr float TreeDevideSpeed = -1.0f * (METER(10.0f) * 100 / FPS); //（変更する時教えて）
 bool m_bTreeBoost = false;
 
+// テスト用
+static bool fadingOut = false;
+static bool fadingIn = false;
+static bool fadedIn = false;
+
 SceneGame::SceneGame()
 	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pGround(nullptr), m_pModel(nullptr)
 	, m_pStage(nullptr), m_pPrey(nullptr), m_pStone(nullptr), m_pUI(nullptr),
@@ -152,6 +157,9 @@ SceneGame::SceneGame()
 
 	// Fade
 	m_pFade = new Fade();
+	m_pFade->Start(2.0f, true);
+
+	fadingOut = true;
 
 	//深度テストの有効性
 	SetDepthTest(DEPTH_ENABLE);
@@ -213,12 +221,160 @@ SceneGame::~SceneGame()
 	}
 }
 
+bool SceneGame::Init()
+{
+	m_pPlayer = nullptr; m_pCamera = nullptr; m_pGround = nullptr; m_pModel = nullptr;
+	m_pStage = nullptr; m_pPrey = nullptr; m_pStone = nullptr; m_pUI = nullptr;
+	m_pBg = nullptr; m_pBush = nullptr; m_pStartCount = nullptr; m_pFade = nullptr;
+
+		m_pGround = new Ground;
+		m_pGround->SetPos(0.0f, -0.4f, 280.0f);
+		m_pGround->SetScale(60.0f, 0.5f, 600.0f);
+
+		m_pCamera = new CameraDebug();
+		CameraPlayer* pCamera = new CameraPlayer();
+
+		m_pPlayer = new Player();
+		m_pPlayer->SetPos({ 0.0f, 1.5f, 0.0f });
+		m_pPlayer->SetScale(1.5f, 0.25f, 0.5f);
+
+		// カメラにプレイヤーを設定（プレイヤーの作成後に呼び出し） 
+		pCamera->SetPlayer(m_pPlayer);
+		// カメラの情報をメンバー変数に記録 
+		m_pCamera = pCamera; // Camera クラスに格納するためCameraPlayerクラスではなくなる 
+
+		m_pStage = new Stage();
+
+		// 木のオブジェクト
+		/*for (int i = 0; i < TreeNum; ++i) {
+			Tree* tree = new Tree();
+			tree->SetScale(0.8f, 0.8f, 0.8f);
+			m_pTree.push_back(tree);
+		}*/
+		// 木のポジション決め（CreateTreePair(m_pTree,位置,始点,間隔))
+		//１
+		Tree::CreateTreePair(m_pTree, 6.8f, -3.0f, 5.8f);
+		//２
+		Tree::CreateTreePair(m_pTree, 17.8f, 5.0f, 5.8f);
+		// 3
+		Tree::CreateTreePair(m_pTree, 17.8f, -10.0f, 5.8f);
+		// 4
+		Tree::CreateTreePair(m_pTree, 30.8f, -3.0f, 5.8f);
+		// 5
+		Tree::CreateTreePair(m_pTree, 38.8f, -13.5f, 5.8f);
+		// 6
+		Tree::CreateTreePair(m_pTree, 42.8f, 8.5f, 5.8f);
+		// 7
+		Tree::CreateTreePair(m_pTree, 50.8f, -3.5f, 5.8f);
+		// 8
+		Tree::CreateTreePair(m_pTree, 68.8f, -13.5f, 5.8f);
+		// 9
+		Tree::CreateTreePair(m_pTree, 68.8f, 7.5f, 5.8f);
+		// 10
+		Tree::CreateTreePair(m_pTree, 79.8f, -3.0f, 5.8f);
+		// 11
+		Tree::CreateTreePair(m_pTree, 99.8f, 3.5f, 5.8f);
+		// 12
+		Tree::CreateTreePair(m_pTree, 99.8f, -8.5f, 5.8f);
+		// 13
+		Tree::CreateTreePair(m_pTree, 109.8f, -18.5f, 5.8f);
+		// 14
+		Tree::CreateTreePair(m_pTree, 109.8f, 13.5f, 5.8f);
+		// 15
+		Tree::CreateTreePair(m_pTree, 125.8f, -12.0f, 10.8f);
+		Tree::CreateTreePair(m_pTree, 125.8f, -3.0f, 10.8f);
+		Tree::CreateTreePair(m_pTree, 150.8f, -3.5f, 10.8f);
+		Tree::CreateTreePair(m_pTree, 175.8f, -10.0f, 8.8f);
+		Tree::CreateTreePair(m_pTree, 175.8f, 1.0f, 8.8f);
+		// 200m
+		Tree::CreateTreePair(m_pTree, 200.8f, -3.5f, 10.8f);
+		Tree::CreateTreePair(m_pTree, 225.8f, -10.0f, 8.8f);
+		Tree::CreateTreePair(m_pTree, 225.8f, 1.0f, 8.8f);
+		Tree::CreateTreePair(m_pTree, 250.8f, -3.5f, 10.8f);
+		Tree::CreateTreePair(m_pTree, 275.8f, -10.0f, 8.8f);
+		Tree::CreateTreePair(m_pTree, 275.8f, 1.0f, 8.8f);
+		// 300m
+		Tree::CreateTreePair(m_pTree, 300.8f, -10.0f, 8.8f);
+		Tree::CreateTreePair(m_pTree, 300.8f, 1.0f, 8.8f);
+		Tree::CreateTreePair(m_pTree, 325.8f, -3.5f, 10.8f);
+		Tree::CreateTreePair(m_pTree, 350.8f, -10.0f, 8.8f);
+		Tree::CreateTreePair(m_pTree, 350.8f, 1.0f, 8.8f);
+		Tree::CreateTreePair(m_pTree, 375.8f, -3.5f, 10.8f);
+		// 400m
+		Tree::CreateTreePair(m_pTree, 400.8f, -10.0f, 8.8f);
+		Tree::CreateTreePair(m_pTree, 400.8f, 1.0f, 8.8f);
+		Tree::CreateTreePair(m_pTree, 425.8f, 8.5f, 8.8f);
+		Tree::CreateTreePair(m_pTree, 425.8f, -3.5f, 8.8f);
+		Tree::CreateTreePair(m_pTree, 425.8f, -14.0f, 8.8f);
+		Tree::CreateTreePair(m_pTree, 450.8f, -10.0f, 8.8f);
+		Tree::CreateTreePair(m_pTree, 450.8f, 1.0f, 8.8f);
+		Tree::CreateTreePair(m_pTree, 475.8f, -3.5f, 10.8f);
+		// 500m
+		Tree::CreateTreePair(m_pTree, 500.8f, -3.5f, 10.8f);
+		Tree::CreateTreePair(m_pTree, 525.8f, 2.5f, 8.8f);
+		Tree::CreateTreePair(m_pTree, 525.8f, -12.5f, 8.8f);
+		Tree::CreateTreePair(m_pTree, 550.8f, -5.5f, 12.8f);
+
+		// 獲物オブジェクト
+		m_pPrey = new Prey();
+		m_pPrey->SetPos(m_pPlayer);
+		m_pPrey->SetScale(1.5f, 1.5f, 1.5f);
+
+		// 石のオブジェクト
+		m_pStone = new Stone;
+		m_pStone->SetPos(3.0f, 0.3f, 3.0f);
+		m_pStone->SetScale(0.5f, 0.5f, 0.5f);
+
+		// UI
+		m_pUI = new UI();
+
+		// Backgroung
+		m_pBg = new Background();
+
+		// 茂み
+		m_pBush = new Bush();
+		m_pBush->SetPos(0.0f, 0.0f, 0.0f);
+		m_pBush->SetScale(35.0f, 2.0f, 20.0f);
+		m_pBush->SetTimer(m_pUI->GetTimer());
+
+		// StartCount
+		m_pStartCount = new StartCount();
+
+		// WindAura
+		m_pWindAura = new WindAura();
+
+		// Fade
+		m_pFade = new Fade();
+
+		//深度テストの有効性
+		SetDepthTest(DEPTH_ENABLE);
+
+		return true;
+}
+
 void SceneGame::Update()
 {
-	if (m_pStartCount->GetStartCount() >= 0.0f)
+	// テスト用
+	m_pFade->Update();
+	if (m_pFade->IsFinish() && fadingOut)
+	{
+		fadingOut = false;
+
+		m_pFade->Start(2.0f, false);
+
+		fadingIn = true;
+	}
+	if (m_pFade->IsFinish() && fadingIn)
+	{
+		fadingIn = false;
+		fadedIn = true;
+	}
+	if (!fadedIn) return;
+
+	if (m_pStartCount->GetStartCount() >= 0.0f && fadedIn) // StartCountが 0以上なら
 	{
 		m_pStartCount->Update();
-		return;
+		return; // 以降 updateしない
 	}
 	m_bTreeBoost = false;
 	m_pGround->Update();
@@ -275,6 +431,7 @@ void SceneGame::Draw()
 
 	// ------------------------------------------------------------ 2D
 	CameraSetting2D();
+
 	m_pBg->Draw();
 	SetDepthTest(DEPTH_ENABLE);
 	// ************************************************************ 3D
@@ -308,7 +465,7 @@ void SceneGame::Draw()
 	m_pWindAura->Draw();
 
 	// StartCount
-	if (m_pStartCount->GetStartCount() >= 0.0f)
+	if (m_pStartCount->GetStartCount() >= 0.0f && fadedIn)
 	{
 		m_pStartCount->Draw();
 		//SetDepthTest(DEPTH_ENABLE);
@@ -516,4 +673,9 @@ void SceneGame::CameraSetting2D()
 	Sprite::SetView(view);
 	Sprite::SetProjection(proj);
 	SetDepthTest(DEPTH_DISABLE);
+}
+
+bool SceneGame::ChangeSceneGame()
+{
+	return false; // ********************************後で実装
 }

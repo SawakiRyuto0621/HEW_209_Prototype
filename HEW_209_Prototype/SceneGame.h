@@ -44,6 +44,7 @@ private:
 public:
 	SceneGame();
 	~SceneGame();
+	bool Init();
 	void Update() final;
 	void Draw() final;
 
@@ -55,6 +56,7 @@ public:
 	void BushAppear(); // –Î‚İ‚ÌoŒ»ˆ—
 
 	void CameraSetting2D();
+	bool ChangeSceneGame();
 };
 
 #endif // __SCENE_GAME_H__
