@@ -1,4 +1,4 @@
-//木の当たり判定
+//当たり判定
 #pragma once
 #include <DirectXMath.h>
 
@@ -10,7 +10,7 @@ public:
     struct Box {
         DirectX::XMFLOAT3 center; // 中心座標
         DirectX::XMFLOAT3 size;   // サイズ
-
+        float rotationZ = 0.0f;   // Z軸の回転角度
     };
     struct Sphere {
         DirectX::XMFLOAT3 center;  // 中心座標

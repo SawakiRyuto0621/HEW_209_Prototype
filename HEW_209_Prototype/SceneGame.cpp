@@ -7,15 +7,21 @@
 #include "CameraPlayer.h"
 #include "Defines.h"
 #include "UI.h"
+#include "Background.h"
+#include "StartCount.h"
+#include "WindAura.h"
+#include "Fade.h"
 
 // ********************  開発履歴  ********************
 // 2026/11/16  *****  陳  *****  風の情報取得、Playerの Z座標が範囲内かチェックする関数を作成
 // 2026/11/19  *****  陳  *****  風で Z軸スクロール加速(テスト待ち)
 // 2026/11/20  *****  林  *****  木に近づいた時の加速処理(テスト待ち）
 // 2026/11/22  *****  林  *****  木の処理をコンテナでの管理に変更
-// 2026/11/22  *****  陳  *****  UIで Speed Meterが表示される、速度も反映(Stageの仮速度)(最大200km/h)
+// 2026/11/22  *****  陳  *****  UIで Speed Meterが表示される、速度も反映(最大150km/h表示)
 // 2026/11/30  ***** 黒木 *****  石のオブジェクトの追加
 // 2026/12/01  *****  林  *****  木の減速処理をUpdateに追加
+// 2026/12/04  *****  陳  *****  Background2D絵で仮実装
+// 2026/12/06  *****  陳  *****  WindAuraで横に吹く風範囲内で画面に透明な青に表示
 
 constexpr float AddSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60);
 constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60);
@@ -24,24 +30,19 @@ constexpr float TreeDevideSpeed = -1.0f * (METER(10.0f) * 100 / FPS); //（変更す
 bool m_bTreeBoost = false;
 
 SceneGame::SceneGame()
-	: m_pPlayer(nullptr)
-	, m_pCamera(nullptr)
-	, m_pGround(nullptr)
-	, m_pModel(nullptr)
-	, m_pStage(nullptr)
-	, m_pPrey(nullptr)
-	, m_pStone(nullptr)
-	, m_pUI(nullptr)
+	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pGround(nullptr), m_pModel(nullptr)
+	, m_pStage(nullptr), m_pPrey(nullptr), m_pStone(nullptr), m_pUI(nullptr),
+	m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_pFade(nullptr)
 {
 	m_pGround = new Ground;
-	m_pGround->SetPos(0.0f, -0.4f, 42.0f);
-	m_pGround->SetScale(30.0f, 0.5f, 150.0f);
+	m_pGround->SetPos(0.0f, -0.4f, 280.0f);
+	m_pGround->SetScale(60.0f, 0.5f, 600.0f);
 
 	m_pCamera = new CameraDebug();
 	CameraPlayer* pCamera = new CameraPlayer();
 
 	m_pPlayer = new Player();
-	m_pPlayer->SetPos(0.0f, 1.5f, 0.0f);
+	m_pPlayer->SetPos({ 0.0f, 1.5f, 0.0f });
 	m_pPlayer->SetScale(1.5f, 0.25f, 0.5f);
 
 	// カメラにプレイヤーを設定（プレイヤーの作成後に呼び出し） 
@@ -59,31 +60,67 @@ SceneGame::SceneGame()
 	}*/
 	// 木のポジション決め（CreateTreePair(m_pTree,位置,始点,間隔))
 	//１
-	Tree::CreateTreePair(m_pTree, 3.8f, -5.0f, 2.5f);
+	Tree::CreateTreePair(m_pTree, 6.8f, -3.0f, 5.8f);
 	//２
-	Tree::CreateTreePair(m_pTree, 8.8f, 2.0f, 1.8f);
+	Tree::CreateTreePair(m_pTree, 17.8f, 5.0f, 5.8f);
 	// 3
-	Tree::CreateTreePair(m_pTree, 8.8f, -4.0f, 2.8f);
+	Tree::CreateTreePair(m_pTree, 17.8f, -10.0f, 5.8f);
 	// 4
-	Tree::CreateTreePair(m_pTree, 15.8f, -1.9f, 2.8f);
+	Tree::CreateTreePair(m_pTree, 30.8f, -3.0f, 5.8f);
 	// 5
-	Tree::CreateTreePair(m_pTree, 23.8f, -4.0f, 2.8f);
+	Tree::CreateTreePair(m_pTree, 38.8f, -13.5f, 5.8f);
 	// 6
-	Tree::CreateTreePair(m_pTree, 28.8f, 2.0f, 2.8f);
+	Tree::CreateTreePair(m_pTree, 42.8f, 8.5f, 5.8f);
 	// 7
-	Tree::CreateTreePair(m_pTree, 36.8f, -3.0f, 2.8f);
+	Tree::CreateTreePair(m_pTree, 50.8f, -3.5f, 5.8f);
 	// 8
-	Tree::CreateTreePair(m_pTree, 42.8f, 2.0f, 2.8f);
+	Tree::CreateTreePair(m_pTree, 68.8f, -13.5f, 5.8f);
 	// 9
-	Tree::CreateTreePair(m_pTree, 46.8f, -4.0f, 2.8f);
+	Tree::CreateTreePair(m_pTree, 68.8f, 7.5f, 5.8f);
 	// 10
-	Tree::CreateTreePair(m_pTree, 54.8f, -1.5f, 2.8f);
+	Tree::CreateTreePair(m_pTree, 79.8f, -3.0f, 5.8f);
 	// 11
-	Tree::CreateTreePair(m_pTree, 65.8f, 2.0f, 2.8f);
+	Tree::CreateTreePair(m_pTree, 99.8f, 3.5f, 5.8f);
 	// 12
-	Tree::CreateTreePair(m_pTree, 67.8f, -4.0f, 2.8f);
+	Tree::CreateTreePair(m_pTree, 99.8f, -8.5f, 5.8f);
 	// 13
-	Tree::CreateTreePair(m_pTree, 80.8f, -2.5f, 4.8f);
+	Tree::CreateTreePair(m_pTree, 109.8f, -18.5f, 5.8f);
+	// 14
+	Tree::CreateTreePair(m_pTree, 109.8f, 13.5f, 5.8f);
+	// 15
+	Tree::CreateTreePair(m_pTree, 125.8f, -12.0f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 125.8f, -3.0f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 150.8f, -3.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 175.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 175.8f, 1.0f, 8.8f);
+	// 200m
+	Tree::CreateTreePair(m_pTree, 200.8f, -3.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 225.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 225.8f, 1.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 250.8f, -3.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 275.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 275.8f, 1.0f, 8.8f);
+	// 300m
+	Tree::CreateTreePair(m_pTree, 300.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 300.8f, 1.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 325.8f, -3.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 350.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 350.8f, 1.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 375.8f, -3.5f, 10.8f);
+	// 400m
+	Tree::CreateTreePair(m_pTree, 400.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 400.8f, 1.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 425.8f, 8.5f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 425.8f, -3.5f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 425.8f, -14.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 450.8f, -10.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 450.8f, 1.0f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 475.8f, -3.5f, 10.8f);
+	// 500m
+	Tree::CreateTreePair(m_pTree, 500.8f, -3.5f, 10.8f);
+	Tree::CreateTreePair(m_pTree, 525.8f, 2.5f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 525.8f, -12.5f, 8.8f);
+	Tree::CreateTreePair(m_pTree, 550.8f, -5.5f, 12.8f);
 
 	// 獲物オブジェクト
 	m_pPrey = new Prey();
@@ -95,9 +132,26 @@ SceneGame::SceneGame()
 	m_pStone->SetPos(3.0f, 0.3f, 3.0f);
 	m_pStone->SetScale(0.5f, 0.5f, 0.5f);
 
+	// UI
 	m_pUI = new UI();
 
-	
+	// Backgroung
+	m_pBg = new Background();
+
+	// 茂み
+	m_pBush = new Bush();
+	m_pBush->SetPos(0.0f, 0.0f, 0.0f);
+	m_pBush->SetScale(35.0f, 2.0f, 20.0f);
+	m_pBush->SetTimer(m_pUI->GetTimer());
+
+	// StartCount
+	m_pStartCount = new StartCount();
+
+	// WindAura
+	m_pWindAura = new WindAura();
+
+	// Fade
+	m_pFade = new Fade();
 
 	//深度テストの有効性
 	SetDepthTest(DEPTH_ENABLE);
@@ -105,6 +159,19 @@ SceneGame::SceneGame()
 
 SceneGame::~SceneGame()
 {
+	if (m_pFade) { delete m_pFade; m_pFade = nullptr; }
+
+	if (m_pWindAura) { delete m_pWindAura; m_pWindAura = nullptr; }
+
+	if (m_pStartCount) { delete m_pStartCount; m_pStartCount = nullptr; }
+
+	if (m_pBush)
+	{
+		delete m_pBush;
+		m_pBush = nullptr;
+	}
+
+	if (m_pBg) { delete m_pBg; m_pBg = nullptr; }
 
 	if (m_pStone) {
 		delete m_pStone;
@@ -148,6 +215,11 @@ SceneGame::~SceneGame()
 
 void SceneGame::Update()
 {
+	if (m_pStartCount->GetStartCount() >= 0.0f)
+	{
+		m_pStartCount->Update();
+		return;
+	}
 	m_bTreeBoost = false;
 	m_pGround->Update();
 	m_pPlayer->Update();
@@ -171,6 +243,23 @@ void SceneGame::Update()
 	float speedPlayer = abs(m_pPlayer->GetPlayerSpeed().z * FPS/* / (1000 * 60 * 60)*/); // m / FPS -> km / H (今は実際はm/s)
 	m_pUI->SetSpeed(speedPlayer);
 	m_pUI->Update();
+	m_pBg->Update();
+	m_pBush->Update(m_pPlayer->GetPosZ());
+	m_pWindAura->Update();
+
+	// 影の位置計算
+	DirectX::XMFLOAT3 shadowPos = m_pPlayer->GetPos();
+
+	// 地面の当たり判定を取得
+	Collision::Box groundCollision = m_pGround->GetCollisionBox();
+
+
+	// 地面の上面の高さを取得
+	shadowPos.y =
+		groundCollision.center.y + groundCollision.size.y + 0.02f;
+
+	// 影の位置をプレイヤーに設定
+	m_pPlayer->SetShadowPos(shadowPos);
 
 }
 
@@ -184,6 +273,15 @@ void SceneGame::Draw()
 	ShaderList::SetView(m_pCamera->GetViewMatrix());
 	ShaderList::SetProjection(m_pCamera->GetProjectionMatrix());
 
+	// ------------------------------------------------------------ 2D
+	CameraSetting2D();
+	m_pBg->Draw();
+	SetDepthTest(DEPTH_ENABLE);
+	// ************************************************************ 3D
+
+	//スプライトにカメラを設定
+	Sprite::SetView(m_pCamera->GetViewMatrix());
+	Sprite::SetProjection(m_pCamera->GetProjectionMatrix());
 	m_pGround->Draw();
 	m_pPlayer->Draw();
 	m_pStage->Draw();
@@ -194,12 +292,35 @@ void SceneGame::Draw()
 	m_pPrey->Draw();
 	m_pStone->Draw();
 
-	// UI用に2D設定切り替え
-	ShaderList::SetView(m_pCamera->GetViewMatrix2D());
-	ShaderList::SetProjection(m_pCamera->GetProjectionMatrix2D());
-	//
-	m_pUI->Draw();
+	// UI描画
+	SetDepthTest(DEPTH_DISABLE);
 
+	// Spriteの2Dカメラ設定
+	DirectX::XMFLOAT4X4 identity;
+	DirectX::XMStoreFloat4x4(&identity,DirectX::XMMatrixIdentity());
+
+	Sprite::SetView(identity);
+	Sprite::SetProjection(identity);
+
+	// ------------------------------------------------------------ 2D
+	CameraSetting2D();
+	// WindAura
+	m_pWindAura->Draw();
+
+	// StartCount
+	if (m_pStartCount->GetStartCount() >= 0.0f)
+	{
+		m_pStartCount->Draw();
+		//SetDepthTest(DEPTH_ENABLE);
+		return;
+	}
+	// UI
+	m_pUI->Draw();
+	m_pFade->Draw();
+	
+	SetDepthTest(DEPTH_ENABLE);
+
+	m_pBush->Draw();
 }
 
 bool SceneGame::bInWind() // Player Z座標が風の範囲内かチェック
@@ -209,8 +330,10 @@ bool SceneGame::bInWind() // Player Z座標が風の範囲内かチェック
 	float WindWidth = m_pStage->GetWindWidth(); // 風の幅
 	if (PlayerPosZ <= WindPosZ + WindWidth / 2.0f && PlayerPosZ >= WindPosZ - WindWidth / 2.0f) // 風の範囲内
 	{
+		m_pWindAura->SetInWind(true);
 		return true;
 	}
+	m_pWindAura->SetInWind(false);
 	return false;
 }
 
@@ -226,13 +349,13 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 			int windStrength = m_pStage->GetWindStrength();
 			switch (windStrength)
 			{
-			case 0:
+			case 0: // 普通
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
-			case 1:
+			case 1: // 強
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
-			case 2:
+			case 2: // 弱
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			}
@@ -242,13 +365,13 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 			int windStrength = m_pStage->GetWindStrength();
 			switch (windStrength)
 			{
-			case 0:
+			case 0: // 普通
 				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
-			case 1:
+			case 1: // 強
 				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
-			case 2:
+			case 2: // 弱
 				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			}
@@ -316,13 +439,17 @@ void SceneGame::TreeAcc()
 			player.x > minX &&
 			player.x < maxX;
 
+		// 木の高さ付近にいるか
+		bool nearHeight =
+			player.y <= tree1.y + METER(2.5f);
+
 		// 木のZ座標付近にいるか
 		bool nearTree =
 			player.z >= tree1.z - METER(0.5f) &&
 			player.z <= tree1.z + METER(0.5f);
 
 		// 両方の条件を満たしたら加速
-		if (between && nearTree)
+		if (between && nearHeight && nearTree)
 		{
 			if (!m_bTreeBoost)
 			{
@@ -367,4 +494,26 @@ void SceneGame::TreeCrach()
 	{
 		m_bTreeBoost = false;
 	}
+}
+
+void SceneGame::CameraSetting2D()
+{
+	// *********************************************************: 2D用のカメラ行列を計算
+	DirectX::XMFLOAT4X4 view, proj;
+	DirectX::XMMATRIX mView = DirectX::XMMatrixLookAtLH
+	(DirectX::XMVectorSet(0.0f, 0.0f, -1.0f, 0.0f),
+		DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f),
+		DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f));
+	// 真正面(-Z)の位置にカメラが配置されるビュー行列を設定
+	DirectX::XMMATRIX mProj = DirectX::XMMatrixOrthographicOffCenterLH(
+		0.0f, 1600.0f, 900.0f, 0.0f, 0.0f, 1.0f);
+	// 左上が0, 0右下が画面の大きさとなるプロジェクション行列を設定
+	DirectX::XMStoreFloat4x4(&view, DirectX::XMMatrixTranspose(mView));
+	DirectX::XMStoreFloat4x4(&proj, DirectX::XMMatrixTranspose(mProj));
+	// mView と mProj行列をそれぞれ転置して読み取り用のview, projに格納
+
+//  スプライトにカメラ行列を設定
+	Sprite::SetView(view);
+	Sprite::SetProjection(proj);
+	SetDepthTest(DEPTH_DISABLE);
 }

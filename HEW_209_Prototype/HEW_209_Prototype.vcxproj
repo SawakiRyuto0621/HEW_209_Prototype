@@ -143,10 +143,13 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Background.cpp" />
+    <ClCompile Include="Bush.cpp" />
     <ClCompile Include="Camera.cpp" />
     <ClCompile Include="CameraDebug.cpp" />
     <ClCompile Include="CameraPlayer.cpp" />
     <ClCompile Include="DirectX.cpp" />
+    <ClCompile Include="Fade.cpp" />
     <ClCompile Include="Geometory.cpp" />
     <ClCompile Include="GoalCamera.cpp" />
     <ClCompile Include="Ground.cpp" />
@@ -164,6 +167,7 @@
     <ClCompile Include="SpeedMeter.cpp" />
     <ClCompile Include="Sprite.cpp" />
     <ClCompile Include="Stage.cpp" />
+    <ClCompile Include="StartCount.cpp" />
     <ClCompile Include="Startup.cpp" />
     <ClCompile Include="Stone.cpp" />
     <ClCompile Include="Texture.cpp" />
@@ -174,17 +178,21 @@
     <ClCompile Include="UI.cpp" />
     <ClCompile Include="Wind.cpp" />
     <ClCompile Include="WindArea.cpp" />
+    <ClCompile Include="WindAura.cpp" />
     <ClCompile Include="WindParticles.cpp" />
     <ClCompile Include="WindWave.cpp" />
     <ClCompile Include="_geometory.cpp" />
     <ClCompile Include="_model.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Background.h" />
+    <ClInclude Include="Bush.h" />
     <ClInclude Include="Camera.h" />
     <ClInclude Include="CameraDebug.h" />
     <ClInclude Include="CameraPlayer.h" />
     <ClInclude Include="Defines.h" />
     <ClInclude Include="DirectX.h" />
+    <ClInclude Include="Fade.h" />
     <ClInclude Include="Geometory.h" />
     <ClInclude Include="GoalCamera.h" />
     <ClInclude Include="Ground.h" />
@@ -202,6 +210,7 @@
     <ClInclude Include="SpeedMeter.h" />
     <ClInclude Include="Sprite.h" />
     <ClInclude Include="Stage.h" />
+    <ClInclude Include="StartCount.h" />
     <ClInclude Include="Stone.h" />
     <ClInclude Include="Texture.h" />
     <ClInclude Include="Timer.h" />
@@ -211,6 +220,7 @@
     <ClInclude Include="UI.h" />
     <ClInclude Include="Wind.h" />
     <ClInclude Include="WindArea.h" />
+    <ClInclude Include="WindAura.h" />
     <ClInclude Include="WindParticles.h" />
     <ClInclude Include="WindWave.h" />
   </ItemGroup>

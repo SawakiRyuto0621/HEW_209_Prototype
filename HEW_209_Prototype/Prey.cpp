@@ -3,6 +3,7 @@
 #include "Geometory.h"
 #include "ShaderList.h"
 #include "Defines.h"
+#include "Input.h"
 
 Prey::Prey()
 	:m_pos{0.0f,0.0f,0.0f}
@@ -34,11 +35,24 @@ Prey::~Prey()
 
 void Prey::Update()
 {
+	//デバック用
+	if(1)
+	if (IsKeyPress('O'))
+	{
+		m_pos[2] = m_pPlayer->GetPosZ() + METER(20.0f);
+	}
+
 	PreyAppearFlag(); // 獲物の出現判定
 
-	//PreyAppear(); // 獲物の出現処理
-	if(m_bAppear)
-	m_pos[2] += METER(11.0f) / FPS; // 獲物が前進する
+
+	if (m_bAppear)
+	{
+		float playerSpeed = m_pPlayer->GetPlayerSpeed().z; // プレイヤーの速度を取得
+
+		m_pos[2] += playerSpeed; // プレイヤーの速度に合わせて獲物が前進
+	
+	}
+	
 
 }
 

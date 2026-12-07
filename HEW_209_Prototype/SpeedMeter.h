@@ -14,7 +14,8 @@ private:
 	ID3D11ShaderResourceView* m_pNumberTex;
 	int m_nSpeed; // ë¨ìxãLò^
 	DirectX::XMFLOAT2 m_posWord; // ï∂éö(km/h)ÇÃç¿ïW
-	//bool m_bSpeedAdded; // 
+	int m_nAnimeCnt;
+	bool m_bSpeedAdded;
 
 public:
 	SpeedMeter();

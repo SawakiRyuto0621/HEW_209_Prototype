@@ -58,6 +58,11 @@ WindParticles::~WindParticles()
 {
 }
 
+void WindParticles::Init()
+{
+
+}
+
 void WindParticles::Update()
 {
 	if (bReborn())

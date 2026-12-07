@@ -2,15 +2,16 @@
 #include "Model.h"
 #include "DirectXTex/TextureLoad.h"
 #include "Defines.h"
+#include "Input.h"
 
 constexpr int g_DigitTime = 3; // 数字の数（配列の要素数）
 constexpr int g_AnimScoreSplitX = 5; // 画像の分割数(横)
 constexpr int g_AnimScoreSplitY = 2; // 画像の分割数(縦)
-constexpr float g_posX = 0.75f;
-constexpr float g_posY = 0.85f;
+constexpr float g_posX = 1400.0f;
+constexpr float g_posY = -50.0f;
 constexpr int g_indexWord = g_DigitTime;
 
-struct TSPEED {
+struct TTIMER {
 	DirectX::XMFLOAT2 m_Numberpos;
 	DirectX::XMFLOAT2 m_posTexCoord;
 	DirectX::XMFLOAT2 m_sizeTexCoord;
@@ -19,7 +20,7 @@ struct TSPEED {
 };
 
 //**********グローバル変数**********
-TSPEED			g_aTimeDigits[g_DigitTime]; // Time構造体配列
+TTIMER			g_aTimeDigits[g_DigitTime]; // Time構造体配列
 
 Timer::Timer()
 	: m_pTexture(nullptr)
@@ -44,7 +45,7 @@ Timer::Timer()
 	float basePosX = m_pos.x; float basePosY = m_pos.y;
 	for (int i = 0; i < g_DigitTime; ++i)
 	{
-		g_aTimeDigits[i].m_Numberpos.x = basePosX + 0.1f * i /*+ g_TimeSizeX * i*/;
+		g_aTimeDigits[i].m_Numberpos.x = basePosX + 80.0f * i /*+ g_TimeSizeX * i*/;
 		g_aTimeDigits[i].m_Numberpos.y = basePosY;
 
 
@@ -70,6 +71,11 @@ Timer::~Timer()
 
 void Timer::Update()
 {
+	if (IsKeyPress('0'))
+	{
+		m_fTime = 10.0f;
+	}
+
 	if (m_fTime < 0.0f) m_fTime = 0.0f;
 	else m_fTime -= 1.0f / FPS;
 	UpdateTimeTexcoord();
@@ -85,19 +91,24 @@ void Timer::Draw()
 		{
 			continue;
 		}
-		Sprite::SetSize(DirectX::XMFLOAT2(0.1f, 0.3f)); // Size
+		if (m_fTime < 100.0f && i == 0) continue;
+		if (m_fTime < 10.0f && i == 1) continue;
+		Sprite::SetSize(DirectX::XMFLOAT2(100.0f, 100.0f)); // Size
 		Sprite::SetUVScale(DirectX::XMFLOAT2(1.0f / g_AnimScoreSplitX, 1.0f / g_AnimScoreSplitY));
 		Sprite::SetUVPos(DirectX::XMFLOAT2(g_aTimeDigits[i].m_posTexCoord.x, g_aTimeDigits[i].m_posTexCoord.y));
 		//  変換行列の計算
 		DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(g_aTimeDigits[i].m_Numberpos.x, g_aTimeDigits[i].m_Numberpos.y, 0.0f);
+		DirectX::XMMATRIX S = DirectX::XMMatrixScaling(1.0f, -1.0f, 1.0f);
 		// 変換行列をGPUに渡すための前処理 
-		T = DirectX::XMMatrixTranspose(T); // 転置
 		DirectX::XMFLOAT4X4 fMat;
-		DirectX::XMStoreFloat4x4(&fMat, T);
+		DirectX::XMStoreFloat4x4(&fMat, DirectX::XMMatrixTranspose(T * S));
 		Sprite::SetWorld(fMat);
 
 		Sprite::SetTexture(m_pTexture);
 		Sprite::Draw();
+
+		Sprite::SetUVScale(DirectX::XMFLOAT2(1.0f, 1.0f));
+		Sprite::SetUVPos(DirectX::XMFLOAT2(0.0f, 0.0f));
 	}
 	// 文字
 	//Sprite::SetSize(DirectX::XMFLOAT2(0.3f, 0.3f)); // Size
@@ -123,6 +134,11 @@ void Timer::SetTimer(float time)  // Time Countの設定
 	if (m_fTime > 150.0f) m_fTime = 150.0f; // 最大 150
 	UpdateTimeTexcoord();
 	//m_bTimeAdded = true;
+}
+
+float Timer::GetTimer()
+{
+	return m_fTime;
 }
 
 void Timer::UpdateTimeTexcoord() // Timeの数字のTexcoord
