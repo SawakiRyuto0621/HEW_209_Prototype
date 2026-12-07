@@ -17,13 +17,17 @@ Player::Player()
 	, m_pShadowTex(nullptr) //影の見た目
 	, m_shadowPos(0.0f, 0.0f, 0.0f)
 	, m_shadowCollision() //影の当たり判定情報
+	, m_bBlink(false) // 点滅中かどうか
+	, m_fBlinkTimer(0.0f) // 点滅時間
+	, m_fBlinkCount(0.0f) // 点滅切り替え時間
+	, m_isVisible(true) // 表示状態
 {
 
 	// プレイヤーの当たり判定サイズ
 	m_collision.size = DirectX::XMFLOAT3(5.0f, 5.0f, 5.0f);
 
 	m_pShadowTex = new Texture();
-	if (FAILED(m_pShadowTex->Create("Assets/Texture/shadow.png")))
+	if (FAILED(m_pShadowTex->Create("Assets/Texture/Shadow.png")))
 	{
 		MessageBox(NULL, "shadow テクスチャの読み込みに失敗しました。", "エラー", MB_OK);
 	}
@@ -60,54 +64,51 @@ void Player::Update()
 
 	if (IsKeyPress('A') || IsKeyPress('D') || IsKeyPress('W') || IsKeyPress('S'))
 	{ 
-		/*if (!m_bBoost)
-		{*/
-			if (IsKeyPress('A')) // 左旋回
-			{
-				m_bTurn = true;
-				// 移動制限まで移動
-				if (m_pos.x > METER(-15.0f)) { m_pos.x -= speed; }
-				// 旋回角度
-				if (m_turnAngle < DirectX::XMConvertToRadians(25.0f))
-					m_turnAngle += DirectX::XMConvertToRadians(1.0f);
-				m_moveSpeed.x = -speed;
-			}
-			else if (IsKeyPress('D')) // 右旋回
-			{
-				m_bTurn = true;
-				// 移動制限まで移動
-				if (m_pos.x < METER(15.0f)) { m_pos.x += speed; }
-				// 旋回角度
-				if (m_turnAngle > DirectX::XMConvertToRadians(-25.0f))
-					m_turnAngle -= DirectX::XMConvertToRadians(1.0f);
-				m_moveSpeed.x = speed;
-			}
+	
+		if (IsKeyPress('A')) // 左旋回
+		{
+			m_bTurn = true;
+			// 移動制限まで移動
+			if (m_pos.x > METER(-15.0f)) { m_pos.x -= speed; }
+			// 旋回角度
+			if (m_turnAngle < DirectX::XMConvertToRadians(25.0f))
+				m_turnAngle += DirectX::XMConvertToRadians(1.0f);
+			m_moveSpeed.x = -speed;
+		}
+		else if (IsKeyPress('D')) // 右旋回
+		{
+			m_bTurn = true;
+			// 移動制限まで移動
+			if (m_pos.x < METER(15.0f)) { m_pos.x += speed; }
+			// 旋回角度
+			if (m_turnAngle > DirectX::XMConvertToRadians(-25.0f))
+				m_turnAngle -= DirectX::XMConvertToRadians(1.0f);
+			m_moveSpeed.x = speed;
+		}
 			
+		if (IsKeyPress('W'))
+		{
+			m_bUpDown = true;
+			if (m_upAngle > DirectX::XMConvertToRadians(-25.0f))
+				m_upAngle -= DirectX::XMConvertToRadians(1.0f);
 			if (IsKeyPress('W'))
-			{
-				m_bUpDown = true;
-				if (m_upAngle > DirectX::XMConvertToRadians(-25.0f))
-					m_upAngle -= DirectX::XMConvertToRadians(1.0f);
-				if (IsKeyPress('W'))
-					if (m_pos.y < METER(6.0f)) { m_pos.y += speed; }
+				if (m_pos.y < METER(6.0f)) { m_pos.y += speed; }
 
-			}
-			else if (IsKeyPress('S'))
-			{
-				m_bUpDown = true;
-				if (m_upAngle < DirectX::XMConvertToRadians(25.0f))
-					m_upAngle += DirectX::XMConvertToRadians(1.0f);
-				if (IsKeyPress('S'))
-					if (m_pos.y > METER(0.5f))
-					{
-						m_bBoost = true;
-						m_pos.y -= speed;
-					}
+		}
+		else if (IsKeyPress('S'))
+		{
+			m_bUpDown = true;
+			if (m_upAngle < DirectX::XMConvertToRadians(25.0f))
+				m_upAngle += DirectX::XMConvertToRadians(1.0f);
+			if (IsKeyPress('S'))
+				if (m_pos.y > METER(0.5f))
+				{
+					m_bBoost = true;
+					m_pos.y -= speed;
+				}
 
-			}
+		}
 
-		//}
-		
 		
 		m_bKeyPress = true;
 	
@@ -142,6 +143,8 @@ void Player::Update()
 
 	// 影の当たり判定
 	m_shadowCollision.center = m_shadowPos;
+
+	Blink();
 }
 
 void Player::Draw()
@@ -176,17 +179,25 @@ void Player::Draw()
 	DirectX::XMStoreFloat4x4(&fMat,DirectX::XMMatrixTranspose(mat));
 
 	// 影の大きさ計算
+	// 影とプレイヤーの高さの差
 	float distance = m_pos.y - m_shadowPos.y;
 
-	float rate = distance / 4.0f;
+	// 調整用の値
+	const float maxDistance = 6.0f;
+	const float minScale = 0.2f;
+	const float maxScale = 1.0f;
 
-	float scale = 1.0f - rate;
+	// 距離に応じて影を小さくする
+	float rate = distance / maxDistance;
 
-	if (scale < 0.2f)
-		scale = 0.2f;
+	float scale = maxScale - rate * (maxScale - minScale);
 
-	if (scale > 1.0f)
-		scale = 1.0f;
+	// サイズ制限
+	if (scale < minScale)
+		scale = minScale;
+
+	if (scale > maxScale)
+		scale = maxScale;
 
 	DirectX::XMMATRIX shadowS =
 		DirectX::XMMatrixScaling(scale, scale, scale);
@@ -207,24 +218,34 @@ void Player::Draw()
 		&fMat,
 		DirectX::XMMatrixTranspose(shadowMat));
 
+	// 影の描画
+	SetDepthTest(DEPTH_DISABLE);
+
 	Sprite::SetWorld(fMat);
-	Sprite::SetSize({ 1.0f, 1.0f });
+	Sprite::SetSize({ 3.0f, 3.0f });
+
+	// 影のテクスチャ全体を使用
+	Sprite::SetUVPos({ 0.0f, 0.0f });
+	Sprite::SetUVScale({ 1.0f, 1.0f });
+
+	Sprite::SetColor({ 1.0f, 1.0f, 1.0f, 1.0f });
 	Sprite::SetTexture(m_pShadowTex);
-	Sprite::SetColor({
-		1.0f, 1.0f, 1.0f, scale * 0.8f
-		});
 
 	Sprite::Draw();
 
-	// プレイヤーの描画
-	DirectX::XMStoreFloat4x4(&fMat,DirectX::XMMatrixTranspose(mat));
+	SetDepthTest(DEPTH_ENABLE);
+	if (m_isVisible)
+	{
+		// プレイヤーの描画
+		DirectX::XMStoreFloat4x4(&fMat, DirectX::XMMatrixTranspose(mat));
 
-	Geometory::SetWorld(fMat);
-	Geometory::DrawBox();
+		Geometory::SetWorld(fMat);
+		Geometory::DrawBox();
 
-	Sprite::SetColor({
-	1.0f, 1.0f, 1.0f, 1.0f
-		}); // 透明度を元に戻す
+		Sprite::SetColor({
+		1.0f, 1.0f, 1.0f, 1.0f
+			}); // 透明度を元に戻す
+	}
 
 #if _DEBUG
 	// 当たり判定のデバッグ表示
@@ -299,7 +320,7 @@ const Collision::Box& Player::GetCollisionBox()
 void Player::SetShadowPos(DirectX::XMFLOAT3 pos)
 {
 	m_shadowPos = pos;
-	m_collision.rotationZ = m_turnAngle;
+	// 影の当たり判定位置を更新
 	m_shadowCollision.center = m_shadowPos;
 }
 
@@ -307,3 +328,53 @@ Collision::Box Player::GetShadowCollision()
 {
 	return  m_shadowCollision;
 }
+
+void Player::Blink()
+{
+	if (m_bBlink)
+	{
+		float deltaTime = 1.0f / 60.0f;
+		m_fBlinkTimer += deltaTime;
+		m_fBlinkCount += deltaTime;
+
+		// 0.1秒ごとに表示を切り替える
+		if (m_fBlinkCount >= 0.1f)
+		{
+			m_isVisible = !m_isVisible;
+			m_fBlinkCount = 0.0f;
+		}
+		// 赤色と白色を切り替える(ステージ事変わるので一旦保留）
+		if (m_isVisible)
+		{
+			//Sprite::SetColor({1.0f, 0.0f, 0.0f, 1.0f});
+		}
+		else
+		{
+			Sprite::SetColor({1.0f, 1.0f, 1.0f, 1.0f});
+		}
+
+		// 1秒経過したら点滅終了
+		if (m_fBlinkTimer >= 1.0f)
+		{
+			m_bBlink = false;
+			m_isVisible = true;
+
+			Sprite::SetColor({1.0f, 1.0f, 1.0f, 1.0f});
+		}
+	}
+}
+
+void Player::StartBlink()
+{
+	
+	m_fBlinkTimer = 0.0f;
+	m_fBlinkCount = 0.0f;
+	m_isVisible = true;
+	m_bBlink = true;
+}
+
+bool Player::IsBlink()
+{
+	return m_bBlink;
+}
+

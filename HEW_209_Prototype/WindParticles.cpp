@@ -1,12 +1,15 @@
 #include "WindParticles.h"
 #include "Geometory.h"
 #include "Defines.h"
+#include <cstdlib>
+#include <ctime>
 
 // ********************  開発履歴  ********************
 // 2026/11/14  *****  陳  *****  クラス作成
 // 2026/11/15  *****  陳  *****  風（パーティクル）が指定の向きに曲線移動
 // 2026/11/16  *****  陳  *****  強度指定、ランダムパターンで風の生成、再生成
 // 2026/11/17  *****  陳  *****  風の X座標移動速度が stageの移動速度に比例する
+// 2026/12/7   *****  陳  *****  WaveCountの初期値をランダムにして位置をばらす
 
 constexpr float g_fParticleSpeedX_Normal = METER(12.0f) / FPS; // ****** 一旦x座標移動速度の設定(1フレイムの移動量)(普通)
 constexpr float g_fParticleSpeedX_Strong = METER(18.0f) / FPS; // ****** 一旦x座標移動速度の設定(1フレイムの移動量)(強)
@@ -51,11 +54,16 @@ WindParticles::WindParticles(float posZ, bool directionRight,float width,
 	default:
 		break;
 	}
-
+	m_fWaveCnt = 1.0f / ((rand() % 5 + 1) * 2); // 1.0f / ((1～5) * 2) // 曲線の初期 Countで位置をばらす
 }
 
 WindParticles::~WindParticles()
 {
+}
+
+void WindParticles::Init()
+{
+
 }
 
 void WindParticles::Update()

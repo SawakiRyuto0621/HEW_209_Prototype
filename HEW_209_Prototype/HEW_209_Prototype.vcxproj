@@ -149,6 +149,7 @@
     <ClCompile Include="CameraDebug.cpp" />
     <ClCompile Include="CameraPlayer.cpp" />
     <ClCompile Include="DirectX.cpp" />
+    <ClCompile Include="Fade.cpp" />
     <ClCompile Include="Geometory.cpp" />
     <ClCompile Include="GoalCamera.cpp" />
     <ClCompile Include="Ground.cpp" />
@@ -158,8 +159,10 @@
     <ClCompile Include="Model.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="Prey.cpp" />
+    <ClCompile Include="SceneTitle.cpp" />
     <ClCompile Include="Scene.cpp" />
     <ClCompile Include="SceneGame.cpp" />
+    <ClCompile Include="SceneManager.cpp" />
     <ClCompile Include="Shader.cpp" />
     <ClCompile Include="ShaderList.cpp" />
     <ClCompile Include="SpeedMeter.cpp" />
@@ -191,6 +194,7 @@
     <ClInclude Include="CameraPlayer.h" />
     <ClInclude Include="Defines.h" />
     <ClInclude Include="DirectX.h" />
+    <ClInclude Include="Fade.h" />
     <ClInclude Include="Geometory.h" />
     <ClInclude Include="GoalCamera.h" />
     <ClInclude Include="Ground.h" />
@@ -200,8 +204,10 @@
     <ClInclude Include="Model.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="Prey.h" />
+    <ClInclude Include="SceneTitle.h" />
     <ClInclude Include="Scene.h" />
     <ClInclude Include="SceneGame.h" />
+    <ClInclude Include="SceneManager.h" />
     <ClInclude Include="Shader.h" />
     <ClInclude Include="ShaderList.h" />
     <ClInclude Include="SpeedMeter.h" />

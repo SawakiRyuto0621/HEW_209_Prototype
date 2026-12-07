@@ -30,7 +30,7 @@ void WindAura::Draw()
 
 	Sprite::SetSize(DirectX::XMFLOAT2(1600.0f * 2, 900.0f * 2)); // Size
 	Sprite::SetUVScale(DirectX::XMFLOAT2(2.0f, 2.0f));
-	Sprite::SetUVPos(DirectX::XMFLOAT2(1.0f, 0.0f));
+	Sprite::SetUVPos(DirectX::XMFLOAT2(0.0f, 0.0f));
 	//  ïœä∑çsóÒÇÃåvéZ
 	DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos.x, m_pos.y, 0.0f);
 	DirectX::XMMATRIX S = DirectX::XMMatrixScaling(1.0f, -1.0f, 1.0f);

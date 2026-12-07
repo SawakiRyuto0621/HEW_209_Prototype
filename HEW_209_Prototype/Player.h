@@ -16,6 +16,10 @@ private:
 	bool m_bTurn;      // 左右旋回フラグ
 	bool m_bUpDown;    // 上下フラグ
 	bool m_bBoost;     // 加速フラグ
+	bool m_bBlink;       // 点滅中かどうか
+	float m_fBlinkTimer; // 点滅時間
+	float m_fBlinkCount; // 点滅切り替え時間
+	bool m_isVisible;    // 表示状態
 	//DirectX::XMFLOAT3 m_fSpeed;		// Playerの速度を取得(現在は主にX)
 	Collision::Box m_collision;			//ボックスの当たり判定情報
 	Texture* m_pShadowTex;				//影の見た目
@@ -35,8 +39,10 @@ public:
 	bool GetKeyPress(); // キーが押されたかを取得
 	DirectX::XMFLOAT3 GetPlayerSpeed(); // Playerの速度を取得(現在は主にX)
 	void AddSpeed(float x, float y, float z); //Playerに対する速度の変更
-
-	const Collision::Box& GetCollisionBox();
+	const Collision::Box& GetCollisionBox();  //Box当たり判定
 	void SetShadowPos(DirectX::XMFLOAT3 pos);
 	Collision::Box GetShadowCollision();
+	void Blink();		// 点滅処理
+	void StartBlink();	// 点滅開始
+	bool IsBlink();		//点滅中フラグ
 };
