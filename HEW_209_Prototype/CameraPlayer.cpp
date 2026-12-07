@@ -6,7 +6,7 @@
 
 CameraPlayer::CameraPlayer()
     : m_radXZ(0.0f), m_radY(0.0f), m_radius(6.5f)
-    , m_pPlayer(nullptr)
+	, m_pPlayer(nullptr), m_pPrey(nullptr)
 {
 }
 
@@ -38,4 +38,14 @@ void CameraPlayer::Update()
 void CameraPlayer::SetPlayer(Player* player)
 {
     m_pPlayer = player;
+}
+
+void CameraPlayer::SetEscape()
+{
+    // プレイヤーの位置を注視点として設定 
+  /*  m_look = m_pPrey->GetPos();
+
+    m_pos.x = cos(m_radY) * -sin(m_radXZ) * m_radius + m_look.x;
+    m_pos.y = sin(m_radY) * m_radius + m_look.y;
+    m_pos.z = cos(m_radY) * -cos(m_radXZ) * m_radius + m_look.z;*/
 }

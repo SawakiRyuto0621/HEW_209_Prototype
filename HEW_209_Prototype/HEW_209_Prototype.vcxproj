@@ -165,6 +165,7 @@
     <ClCompile Include="SpeedMeter.cpp" />
     <ClCompile Include="Sprite.cpp" />
     <ClCompile Include="Stage.cpp" />
+    <ClCompile Include="StageChip.cpp" />
     <ClCompile Include="StartCount.cpp" />
     <ClCompile Include="Startup.cpp" />
     <ClCompile Include="Stone.cpp" />
@@ -206,6 +207,7 @@
     <ClInclude Include="SpeedMeter.h" />
     <ClInclude Include="Sprite.h" />
     <ClInclude Include="Stage.h" />
+    <ClInclude Include="StageChip.h" />
     <ClInclude Include="StartCount.h" />
     <ClInclude Include="Stone.h" />
     <ClInclude Include="Texture.h" />

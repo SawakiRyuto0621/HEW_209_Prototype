@@ -11,8 +11,7 @@
 #include "Stone.h"
 #include "Bush.h"
 #include "DirectXMath.h"
-
-
+#include "StageChip.h" 
 
 class Stage;
 class UI;
@@ -24,35 +23,37 @@ class SceneGame : public Scene
 {
 
 private:
-	
-	Player* m_pPlayer; //プレイヤー
-	Camera* m_pCamera;
-	Ground* m_pGround; //地面オブジェクト
-	Model* m_pModel;
-	Stage* m_pStage; // ステージ
-	std::vector<Tree*> m_pTree; //木オブジェクトを管理するコンテナ
-	Prey* m_pPrey; //獲物
-	Stone* m_pStone;	// 石
-	UI* m_pUI; // UI
-	Background* m_pBg; // Background
-	Bush* m_pBush; // 茂み
-	StartCount* m_pStartCount;
-	WindAura* m_pWindAura;
+
+Player* m_pPlayer; //プレイヤー
+Camera* m_pCamera;
+Ground* m_pGround; //地面オブジェクト
+Model* m_pModel;
+Stage* m_pStage; // ステージ
+std::vector<Tree*> m_pTree; //木オブジェクトを管理するコンテナ
+Prey* m_pPrey; //獲物
+Stone* m_pStone;	// 石
+UI* m_pUI; // UI
+Background* m_pBg; // Background
+Bush* m_pBush; // 茂み
+StartCount* m_pStartCount;
+WindAura* m_pWindAura;
+//StageChip* m_pStageChip;
+vector<StageChip*> m_stageChips;
 
 public:
-	SceneGame();
-	~SceneGame();
-	void Update() final;
-	void Draw() final;
+SceneGame();
+~SceneGame();
+void Update() final;
+void Draw() final;
 
-	bool bInWind(); // Player Z座標が風の範囲内かチェック
-	void WindtoPlayer(); // 風と同じ向きで加速
-	void TreeAcc();	//木の加速処理
-	void GetPlayerPosZToStage(); // PlayerのZ座標でStageの風の生成Z座標を指定
-	void TreeCrach(); // 木との衝突処理
-	void BushAppear(); // 茂みの出現処理
+bool bInWind(); // Player Z座標が風の範囲内かチェック
+void WindtoPlayer(); // 風と同じ向きで加速
+void TreeAcc();	//木の加速処理
+void GetPlayerPosZToStage(); // PlayerのZ座標でStageの風の生成Z座標を指定
+void TreeCrach(); // 木との衝突処理
+void BushAppear(); // 茂みの出現処理
 
-	void CameraSetting2D();
+void CameraSetting2D();
 };
 
 #endif // __SCENE_GAME_H__

@@ -2,6 +2,7 @@
 #include "Camera.h"
 
 class Player;
+class Prey;
 
 class CameraPlayer : public Camera {
 private:
@@ -11,6 +12,7 @@ private:
 	float m_radius; //  カメラと注視点の距離
 
 	Player* m_pPlayer; // 追いかけるプレイヤー 
+	Prey* m_pPrey; // 追いかける獲物
 
 public:
 	// 基本の処理 
@@ -22,4 +24,6 @@ public:
 
 	// カメラが追いかけるプレイヤーを設定 
 	void SetPlayer(Player* player);
+
+	void SetEscape();
 };

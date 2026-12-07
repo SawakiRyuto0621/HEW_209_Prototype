@@ -165,6 +165,9 @@
     <ClCompile Include="StartCount.cpp">
       <Filter>ソース ファイル\System\UI</Filter>
     </ClCompile>
+    <ClCompile Include="StageChip.cpp">
+      <Filter>ソース ファイル\Stage</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Defines.h">
@@ -277,6 +280,9 @@
     </ClInclude>
     <ClInclude Include="StartCount.h">
       <Filter>ヘッダー ファイル\System\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="StageChip.h">
+      <Filter>ヘッダー ファイル\Stage</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

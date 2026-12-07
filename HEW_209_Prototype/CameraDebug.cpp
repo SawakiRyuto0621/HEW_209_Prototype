@@ -22,10 +22,10 @@ void CameraDebug::Update()
 {
 	// 確認用でJ-key
 	// ゴールカメラ開始
-	if (IsKeyPress('J') && !m_pGoalCamera->GetGoalflag())
+	/*if (IsKeyPress('J') && !m_pGoalCamera->GetGoalflag())
 	{
 		m_pGoalCamera->Start(m_pos, m_look);
-	}
+	}*/
 	m_pGoalCamera->Update();
 
 	if (m_pGoalCamera->GetGoalflag())

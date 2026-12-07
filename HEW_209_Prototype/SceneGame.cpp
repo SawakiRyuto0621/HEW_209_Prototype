@@ -1,3 +1,5 @@
+#include <iostream>
+using namespace std;
 #include "SceneGame.h"
 #include "CameraDebug.h"
 #include "Geometory.h"
@@ -10,6 +12,7 @@
 #include "Background.h"
 #include "StartCount.h"
 #include "WindAura.h"
+
 
 // ********************  開発履歴  ********************
 // 2026/11/16  *****  陳  *****  風の情報取得、Playerの Z座標が範囲内かチェックする関数を作成
@@ -28,6 +31,7 @@ constexpr float TreeBoostSpeed = 10.0f * 1000.0f / (FPS * 60 * 60);
 constexpr float TreeDevideSpeed = -1.0f * (METER(10.0f) * 100 / FPS); //（変更する時教えて）
 bool m_bTreeBoost = false;
 
+
 SceneGame::SceneGame()
 	: m_pPlayer(nullptr)
 	, m_pCamera(nullptr)
@@ -40,6 +44,7 @@ SceneGame::SceneGame()
 	, m_pBg(nullptr)
 	, m_pBush(nullptr)
 	, m_pStartCount(nullptr)
+	//, m_stageChip(nullptr)
 {
 	m_pGround = new Ground;
 	m_pGround->SetPos(0.0f, -0.4f, 280.0f);
@@ -59,6 +64,102 @@ SceneGame::SceneGame()
 
 	m_pStage = new Stage();
 
+	//m_pStageChip = new StageChip();
+	const float chipLength = METER(60.0f);
+	// 1マスの間隔
+	const float cellSize = METER(10.0f);
+
+	// 読み込むCSVファイル
+	const char* mapFiles[] =
+	{
+		"Maps/map.csv",
+		"Maps/map2.csv",
+		"Maps/map3.csv",
+	};
+
+	// チップを３枚生成
+	for (int i = 0; i < 3; i++)
+	{
+		StageChip* chip = new StageChip();
+
+		// CSVを読み込む
+		if (!chip->LoadMap(mapFiles[i]))
+		{
+			delete chip;
+			continue;
+		}
+
+		// チップの開始Z座標
+		chip->SetPosZ(i * chipLength);
+
+		// チップを管理配列に追加
+		m_stageChips.push_back(chip);
+
+		// CSVのマップデータを取得
+		const auto& map = chip->GetMap();
+
+		// CSVを順番に確認
+		for (int x = 0; x < static_cast<int>(map.size()); x++)
+		{
+			for (int y = 0; y < static_cast<int>(map[x].size()); y++)
+			{
+				// 1なら木を生成
+				if (map[x][y] == 1)
+				{
+					Tree* tree = new Tree();
+
+					tree->SetScale(2.8f, 2.8f, 2.8f);
+
+					// X座標：マップの中央を0にする
+					float posX =
+						(y - (map[x].size() - 1) / 2.0f)
+						* cellSize;
+
+					// Z座標：Excelの上側が奥
+					float posZ =
+						chip->GetPosZ()
+						+ (map.size() - 1 - x) * cellSize
+						+ METER(10.0f);
+
+					tree->SetPos(posX, 0.0f, posZ);
+
+					// 木の管理配列に追加
+					m_pTree.push_back(tree);
+				}
+			}
+		}
+	}
+	// CSVを読み込む
+	//if (m_pStageChip->LoadMap("Maps/map.csv"))
+	//{
+	//	// CSVのマップデータを取得
+	//	const auto& map = m_pStageChip->GetMap();
+
+	//
+
+	//	// CSVを順番に確認
+	//	for (int x = 0; x < static_cast<int>(map.size()); x++)
+	//	{
+	//		for (int y = 0; y < static_cast<int>(map[x].size()); y++)
+	//		{
+	//			// １なら木を生成
+	//			if (map[x][y] == 1)
+	//			{
+	//				Tree* tree = new Tree();
+	//				tree->SetScale(2.8f, 2.8f, 2.8f);
+
+	//				// CSVの位置を3D座標に変換
+	//				float posX = (y - static_cast<int>(map[x].size() - 1) / 2.0f) * cellSize;
+	//				float posZ = (map.size() - 1 - x) * cellSize + METER(10.0f); /*x * cellSize;*/
+	//				tree->SetPos(posX, 0.0f, posZ);
+
+	//				// 木の管理配列に追加
+	//				m_pTree.push_back(tree);
+	//			}
+	//		}
+	//	}
+	//}
+
 	// 木のオブジェクト
 	/*for (int i = 0; i < TreeNum; ++i) {
 		Tree* tree = new Tree();
@@ -67,35 +168,35 @@ SceneGame::SceneGame()
 	}*/
 	// 木のポジション決め（CreateTreePair(m_pTree,位置,始点,間隔))
 	//１
-	Tree::CreateTreePair(m_pTree, 6.8f, -3.0f, 5.8f);
-	//２
-	Tree::CreateTreePair(m_pTree, 17.8f, 5.0f, 5.8f);
-	// 3
-	Tree::CreateTreePair(m_pTree, 17.8f, -10.0f, 5.8f);
-	// 4
-	Tree::CreateTreePair(m_pTree, 30.8f, -3.0f, 5.8f);
-	// 5
-	Tree::CreateTreePair(m_pTree, 38.8f, -13.5f, 5.8f);
-	// 6
-	Tree::CreateTreePair(m_pTree, 42.8f, 8.5f, 5.8f);
-	// 7
-	Tree::CreateTreePair(m_pTree, 50.8f, -3.5f, 5.8f);
-	// 8
-	Tree::CreateTreePair(m_pTree, 68.8f, -13.5f, 5.8f);
-	// 9
-	Tree::CreateTreePair(m_pTree, 68.8f, 7.5f, 5.8f);
-	// 10
-	Tree::CreateTreePair(m_pTree, 79.8f, -3.0f, 5.8f);
-	// 11
-	Tree::CreateTreePair(m_pTree, 99.8f, 3.5f, 5.8f);
-	// 12
-	Tree::CreateTreePair(m_pTree, 99.8f, -8.5f, 5.8f);
-	// 13
-	Tree::CreateTreePair(m_pTree, 109.8f, -18.5f, 5.8f);
-	// 14
-	Tree::CreateTreePair(m_pTree, 109.8f, 13.5f, 5.8f);
-	// 15
-	Tree::CreateTreePair(m_pTree, 125.8f, -5.5f, 10.8f);
+	//Tree::CreateTreePair(m_pTree, 6.8f, -3.0f, 5.8f);
+	////２
+	//Tree::CreateTreePair(m_pTree, 17.8f, 5.0f, 5.8f);
+	//// 3
+	//Tree::CreateTreePair(m_pTree, 17.8f, -10.0f, 5.8f);
+	//// 4
+	//Tree::CreateTreePair(m_pTree, 30.8f, -3.0f, 5.8f);
+	//// 5
+	//Tree::CreateTreePair(m_pTree, 38.8f, -13.5f, 5.8f);
+	//// 6
+	//Tree::CreateTreePair(m_pTree, 42.8f, 8.5f, 5.8f);
+	//// 7
+	//Tree::CreateTreePair(m_pTree, 50.8f, -3.5f, 5.8f);
+	//// 8
+	//Tree::CreateTreePair(m_pTree, 68.8f, -13.5f, 5.8f);
+	//// 9
+	//Tree::CreateTreePair(m_pTree, 68.8f, 7.5f, 5.8f);
+	//// 10
+	//Tree::CreateTreePair(m_pTree, 79.8f, -3.0f, 5.8f);
+	//// 11
+	//Tree::CreateTreePair(m_pTree, 99.8f, 3.5f, 5.8f);
+	//// 12
+	//Tree::CreateTreePair(m_pTree, 99.8f, -8.5f, 5.8f);
+	//// 13
+	//Tree::CreateTreePair(m_pTree, 109.8f, -18.5f, 5.8f);
+	//// 14
+	//Tree::CreateTreePair(m_pTree, 109.8f, 13.5f, 5.8f);
+	//// 15
+	//Tree::CreateTreePair(m_pTree, 125.8f, -5.5f, 10.8f);
 
 	// 獲物オブジェクト
 	m_pPrey = new Prey();
@@ -162,6 +263,13 @@ SceneGame::~SceneGame()
 	}
 		m_pTree.clear();
 	
+	for (StageChip* chip : m_stageChips)
+	{
+		delete chip;
+	}
+
+	m_stageChips.clear();
+
 	if (m_pStage) {
 		delete m_pStage;
 		m_pStage = nullptr;
@@ -451,6 +559,10 @@ void SceneGame::TreeCrach()
 	{
 		m_bTreeBoost = false;
 	}
+}
+
+void SceneGame::BushAppear()
+{
 }
 
 void SceneGame::CameraSetting2D()
