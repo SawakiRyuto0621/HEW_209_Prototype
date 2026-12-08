@@ -8,6 +8,7 @@ PlayerParticle::PlayerParticle()
     , m_particleSpeed(METER(0.1f))
     , m_sideOffset(1.5f)
     , m_particleSize(0.2f)
+    , m_isActive(false)
 {
     // パーティクル生成
     for (int i = 0; i < m_particleCount; ++i)
@@ -85,6 +86,11 @@ void PlayerParticle::Update(
 
 void PlayerParticle::Draw()
 {
+
+    // エフェクトが無効なら描画しない
+    if (!m_isActive)
+        return;
+
     for (const Particle& particle : m_particles)
     {
         DirectX::XMMATRIX S =
@@ -110,4 +116,9 @@ void PlayerParticle::Draw()
         Geometory::SetWorld(fMat);
         Geometory::DrawBox();
     }
+}
+
+void PlayerParticle::SetActive(bool active)
+{
+    m_isActive = active;
 }

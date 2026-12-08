@@ -25,6 +25,9 @@ private:
     float m_sideOffset;
     float m_particleSize;
 
+    // エフェクト表示状態
+    bool m_isActive;
+
 public:
     PlayerParticle();
     ~PlayerParticle();
@@ -35,6 +38,9 @@ public:
         float upAngle);
 
     void Draw();
+
+    // 表示状態の変更
+    void SetActive(bool active);
 };
 
 #endif
