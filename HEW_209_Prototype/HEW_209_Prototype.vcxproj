@@ -158,6 +158,7 @@
     <ClCompile Include="MeshBuffer.cpp" />
     <ClCompile Include="Model.cpp" />
     <ClCompile Include="Player.cpp" />
+    <ClCompile Include="PlayerPaticle.cpp" />
     <ClCompile Include="Prey.cpp" />
     <ClCompile Include="SceneTitle.cpp" />
     <ClCompile Include="Scene.cpp" />
@@ -203,6 +204,7 @@
     <ClInclude Include="MeshBuffer.h" />
     <ClInclude Include="Model.h" />
     <ClInclude Include="Player.h" />
+    <ClInclude Include="PlayerPaticle.h" />
     <ClInclude Include="Prey.h" />
     <ClInclude Include="SceneTitle.h" />
     <ClInclude Include="Scene.h" />

@@ -21,6 +21,7 @@ Player::Player()
 	, m_fBlinkTimer(0.0f) // 点滅時間
 	, m_fBlinkCount(0.0f) // 点滅切り替え時間
 	, m_isVisible(true) // 表示状態
+	, m_playerParticle() // プレイヤーパーティクル
 {
 
 	// プレイヤーの当たり判定サイズ
@@ -144,6 +145,12 @@ void Player::Update()
 	// 影の当たり判定
 	m_shadowCollision.center = m_shadowPos;
 
+	// パーティクル更新
+	m_playerParticle.Update(
+		m_pos,
+		m_turnAngle,
+		m_upAngle);
+
 	Blink();
 }
 
@@ -246,6 +253,9 @@ void Player::Draw()
 		1.0f, 1.0f, 1.0f, 1.0f
 			}); // 透明度を元に戻す
 	}
+
+	// パーティクル描画
+	m_playerParticle.Draw();
 
 #if _DEBUG
 	// 当たり判定のデバッグ表示
