@@ -18,5 +18,11 @@ public:
 
 	void SetPos(float x, float y, float z);
 	void SetScale(float x, float y, float z);
+	DirectX::XMFLOAT3 GetPos();
+
+	// 指定された座標リストから複数個のStoneを生成する
+	static void CreateStones(
+		std::vector<Stone*>& stones,
+		const std::vector<DirectX::XMFLOAT3>& posList);
 
 };
