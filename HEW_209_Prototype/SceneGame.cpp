@@ -39,9 +39,10 @@ static bool fadingIn = false;
 static bool fadedIn = false;
 
 SceneGame::SceneGame()
-	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pGround{nullptr, nullptr, nullptr}, m_pModel(nullptr)
+	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pGround{ nullptr, nullptr, nullptr }, m_pModel(nullptr)
 	, m_pStage(nullptr), m_pPrey(nullptr), m_pStone(nullptr), m_pUI(nullptr),
-	m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_pFade(nullptr)
+	m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_pFade(nullptr),
+	m_state(SceneGame::State::GAME)
 {
 	for (int i = 0; i < 3; i++)
 	{
@@ -554,7 +555,7 @@ void SceneGame::Draw()
 		return;
 	}
 	// UI
-	m_pUI->Draw();
+	if(fadedIn) m_pUI->Draw();
 	m_pFade->Draw();
 	
 	SetDepthTest(DEPTH_ENABLE);
@@ -762,7 +763,7 @@ void SceneGame::CameraSetting2D()
 
 bool SceneGame::ChangeSceneGame()
 {
-	return false; // ********************************Œã‚ÅŽÀ‘•
+	return (m_state == SceneGame::State::GAMEOVER || m_state == SceneGame::State::CLEAR);
 }
 
 void SceneGame::UpdateGround()
@@ -845,4 +846,9 @@ void SceneGame::UpdateStageChips()
 		}
 	}
 
+}
+
+SceneGame::State SceneGame::GetState()
+{
+	return m_state;
 }

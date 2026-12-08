@@ -7,6 +7,7 @@
 #include "SceneGame.h"
 #include "Defines.h"
 #include "ShaderList.h"
+#include "SceneManager.h"
 
 //--- グローバル変数
 Scene* g_pScene;
@@ -25,6 +26,7 @@ HRESULT Init(HWND hWnd, UINT width, UINT height)
 	ShaderList::Init();
 
 	// シーン
+	//InitSceneManager();
 	g_pScene = new SceneGame();
 
 	return hr;
@@ -32,6 +34,7 @@ HRESULT Init(HWND hWnd, UINT width, UINT height)
 
 void Uninit()
 {
+	//UninitSceneManager();
 	if (g_pScene) delete g_pScene;
 
 	ShaderList::Uninit();

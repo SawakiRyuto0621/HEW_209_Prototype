@@ -33,7 +33,7 @@ void Background::Draw()
 	DirectX::XMMATRIX S = DirectX::XMMatrixScaling(1.0f, -1.0f, 1.0f);
 	// •ÏŠ·s—ñ‚ğGPU‚É“n‚·‚½‚ß‚Ì‘Oˆ— 
 	DirectX::XMFLOAT4X4 fMat;
-	DirectX::XMStoreFloat4x4(&fMat, DirectX::XMMatrixTranspose(T * S));
+	DirectX::XMStoreFloat4x4(&fMat, DirectX::XMMatrixTranspose(S * T));
 	Sprite::SetWorld(fMat);
 
 	Sprite::SetTexture(m_pTexture);

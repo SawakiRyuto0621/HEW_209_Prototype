@@ -22,6 +22,12 @@ class Fade;
 
 class SceneGame : public Scene
 {
+public:
+	enum State {
+		GAME,
+		CLEAR,
+		GAMEOVER
+	};
 
 private:
 	
@@ -41,6 +47,7 @@ private:
 	Fade* m_pFade;
 	//StageChip* m_pStageChip;
 	vector<StageChip*> m_stageChips;
+	State m_state;
 
 public:
 	SceneGame();
@@ -60,6 +67,7 @@ void BushAppear(); // 茂みの出現処理
 	bool ChangeSceneGame();
 	void UpdateGround(); // 画面外になった地面を消して前に生成
 	void UpdateStageChips(); // 画面外のマップチップを消して前に生成
+	State GetState();
 };
 
 #endif // __SCENE_GAME_H__
