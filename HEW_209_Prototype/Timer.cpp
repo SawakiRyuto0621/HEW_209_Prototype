@@ -8,7 +8,7 @@ constexpr int g_DigitTime = 3; // 数字の数（配列の要素数）
 constexpr int g_AnimScoreSplitX = 5; // 画像の分割数(横)
 constexpr int g_AnimScoreSplitY = 2; // 画像の分割数(縦)
 constexpr float g_posX = 1400.0f;
-constexpr float g_posY = -50.0f;
+constexpr float g_posY = 50.0f;
 constexpr int g_indexWord = g_DigitTime;
 
 struct TTIMER {
@@ -101,7 +101,7 @@ void Timer::Draw()
 		DirectX::XMMATRIX S = DirectX::XMMatrixScaling(1.0f, -1.0f, 1.0f);
 		// 変換行列をGPUに渡すための前処理 
 		DirectX::XMFLOAT4X4 fMat;
-		DirectX::XMStoreFloat4x4(&fMat, DirectX::XMMatrixTranspose(T * S));
+		DirectX::XMStoreFloat4x4(&fMat, DirectX::XMMatrixTranspose(S * T));
 		Sprite::SetWorld(fMat);
 
 		Sprite::SetTexture(m_pTexture);

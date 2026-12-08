@@ -79,3 +79,29 @@ void Stone::SetScale(float x, float y, float z)
 	m_scale[1] = y;
 	m_scale[2] = z;
 }
+
+DirectX::XMFLOAT3 Stone::GetPos()
+{
+	// 現在の座標をXMFLOAT3形式で返す
+	return DirectX::XMFLOAT3(
+		m_pos[0],
+		m_pos[1],
+		m_pos[2]
+	);
+}
+
+void Stone::CreateStones(
+	std::vector<Stone*>& stones,
+	const std::vector<DirectX::XMFLOAT3>& posList)
+{
+	// 追加する個数ぶんのメモリを事前に確保
+	stones.reserve(stones.size() + posList.size());
+	// 座標リストを1つずつ取り出してStoneを生成・配置し、コンテナへ追加
+	for (const DirectX::XMFLOAT3& pos : posList)
+	{
+		Stone* stone = new Stone();
+		stone->SetScale(0.5f, 0.5f, 0.5f);	// 石の共通サイズを設定
+		stone->SetPos(pos.x, pos.y, pos.z);	// 指定された座標へ配置
+		stones.push_back(stone);			// 管理用コンテナに追加
+	}
+}
