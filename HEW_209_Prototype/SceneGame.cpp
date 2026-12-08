@@ -674,14 +674,19 @@ void SceneGame::TreeAcc()
 		float minX = min(tree1.x, tree2.x);
 		float maxX = max(tree1.x, tree2.x);
 
+		float centerX = (tree1.x + tree2.x) / 2.0f;
 		// ñÿÇÃä‘Ç…Ç¢ÇÈÇ©
 		bool between =
+			abs(player.x - centerX) <= METER(3.0f);
+
+		// ñÿÇÃä‘Ç…Ç¢ÇÈÇ©
+		/*bool between =
 			player.x > minX &&
-			player.x < maxX;
+			player.x < maxX;*/
 
 		// ñÿÇÃçÇÇ≥ïtãﬂÇ…Ç¢ÇÈÇ©
 		bool nearHeight =
-			player.y <= tree1.y + METER(2.5f);
+			player.y <= tree1.y + m_pTree[index]->GetScale();
 
 		// ñÿÇÃZç¿ïWïtãﬂÇ…Ç¢ÇÈÇ©
 		bool nearTree =

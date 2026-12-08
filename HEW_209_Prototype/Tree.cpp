@@ -171,3 +171,7 @@ const Collision::Box& Tree::GetCollisionBox()
 	return m_collision;
 }
 
+float Tree::GetScale()
+{
+	return m_collision.size.y;
+}

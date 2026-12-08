@@ -31,4 +31,5 @@ public:
 	
 	//“–‚½‚è”»’è‚ÌŽæ“¾
 	const Collision::Box& GetCollisionBox();
+    float GetScale();
 };
