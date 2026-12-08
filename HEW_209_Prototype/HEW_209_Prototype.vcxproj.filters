@@ -52,6 +52,12 @@
     <Filter Include="ヘッダー ファイル\System\Tree">
       <UniqueIdentifier>{e3801e4d-758c-45fd-9569-4b4a51283ec7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ヘッダー ファイル\System\Fade">
+      <UniqueIdentifier>{35dc1e28-0c37-415b-b645-5ca71907f34e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\System\Fade">
+      <UniqueIdentifier>{a1fab70c-d061-4645-bff1-c27c8ed16374}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Startup.cpp">
@@ -167,9 +173,6 @@
     </ClCompile>
     <ClCompile Include="WindAura.cpp">
       <Filter>ソース ファイル\System</Filter>
-    </ClCompile>
-    <ClCompile Include="Fade.cpp">
-      <Filter>ソース ファイル\Work</Filter>
     </ClCompile>
     <ClCompile Include="SceneManager.cpp">
       <Filter>ソース ファイル\System</Filter>
@@ -316,9 +319,6 @@
     </ClInclude>
     <ClInclude Include="StageChip.h">
       <Filter>ヘッダー ファイル\Stage</Filter>
-    </ClInclude>
-    <ClInclude Include="Fade.h">
-      <Filter>ヘッダー ファイル\System</Filter>
     </ClInclude>
     <ClInclude Include="SceneManager.h">
       <Filter>ヘッダー ファイル\System</Filter>

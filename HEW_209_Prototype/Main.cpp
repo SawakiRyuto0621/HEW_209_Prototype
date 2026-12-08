@@ -7,7 +7,7 @@
 #include "SceneGame.h"
 #include "Defines.h"
 #include "ShaderList.h"
-#include "SceneManager.h"
+#include "Sound.h"
 
 //--- グローバル変数
 Scene* g_pScene;
@@ -24,6 +24,12 @@ HRESULT Init(HWND hWnd, UINT width, UINT height)
 	Sprite::Init();
 	InitInput();
 	ShaderList::Init();
+
+	// Soundの初期化
+	if (FAILED(InitSound()))
+	{
+		MessageBox(NULL, "Soundの初期化に失敗", "Error", MB_OK);
+	}
 
 	// シーン
 	//InitSceneManager();

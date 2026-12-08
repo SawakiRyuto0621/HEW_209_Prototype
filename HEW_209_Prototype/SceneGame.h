@@ -12,6 +12,7 @@
 #include "DirectXMath.h"
 #include "StageChip.h" 
 #include "TreeManager.h"
+#include "Sound.h"
 
 
 class Stage;
@@ -19,18 +20,11 @@ class UI;
 class Background;
 class StartCount;
 class WindAura;
-class Fade;
+class FadeOld;
 class ScreenBlur;
 
 class SceneGame : public Scene
 {
-public:
-	enum State {
-		GAME,
-		CLEAR,
-		GAMEOVER
-	};
-
 private:
 	
 	Player* m_pPlayer; //プレイヤー
@@ -47,16 +41,18 @@ private:
 	Bush* m_pBush; // 茂み
 	StartCount* m_pStartCount;
 	WindAura* m_pWindAura;
-	Fade* m_pFade;
-	//StageChip* m_pStageChip;
+	FadeOld* m_pFadeOld;
+	StageChip* m_pStageChip;
 	vector<StageChip*> m_stageChips;
-	State m_state;
 	ScreenBlur* m_ScreenBlur;	// 画面ブラー
 	TreeManager m_treeManager;			// 木の共有モデル・処理管理
 	DirectX::XMFLOAT3 m_prevPlayerPos{};// 移動前のプレイヤー衝突判定中心
 	bool m_hitTreeThisFrame = false;	// 木への衝突状態
 
-	
+	IXAudio2SourceVoice* m_pSpeaker;
+	//XAUDIO2_BUFFER* m_TitleBGM;
+	XAUDIO2_BUFFER* m_GameBGM;
+	XAUDIO2_BUFFER* m_WindSE;
 
 public:
 	SceneGame();
@@ -74,10 +70,8 @@ void BushAppear(); // 茂みの出現処理
 void AccBlur(); // 加速時画面ブラー
 
 	void CameraSetting2D();
-	bool ChangeSceneGame();
 	void UpdateGround(); // 画面外になった地面を消して前に生成
 	void UpdateStageChips(); // 画面外のマップチップを消して前に生成
-	State GetState();
 
 
 private:

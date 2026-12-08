@@ -149,6 +149,8 @@
     <ClCompile Include="CameraDebug.cpp" />
     <ClCompile Include="CameraPlayer.cpp" />
     <ClCompile Include="DirectX.cpp" />
+    <ClCompile Include="FadeBlack.cpp" />
+    <ClCompile Include="FadeOld.cpp" />
     <ClCompile Include="Fade.cpp" />
     <ClCompile Include="Geometory.cpp" />
     <ClCompile Include="GoalCamera.cpp" />
@@ -200,6 +202,8 @@
     <ClInclude Include="CameraPlayer.h" />
     <ClInclude Include="Defines.h" />
     <ClInclude Include="DirectX.h" />
+    <ClInclude Include="FadeOld.h" />
+    <ClInclude Include="FadeBlack.h" />
     <ClInclude Include="Fade.h" />
     <ClInclude Include="Geometory.h" />
     <ClInclude Include="GoalCamera.h" />

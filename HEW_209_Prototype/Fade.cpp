@@ -1,97 +1,85 @@
 #include "Fade.h"
-#include "Defines.h"
-
-// ********************  開発履歴  ********************
-// 2026/12/7  *****  陳  *****  作成
-
-constexpr float FadePosX = 1600.0f; // 画像の初期 X座標
-constexpr float FadeEndPosX = -2000.0f; // 終了時 X座標
 
 Fade::Fade()
-	: m_pTexture(nullptr)
-	, m_pos{ FadePosX, 0.0f }
-	, m_animeFrame(0) //  現在の経過時間
-	, m_maxFrame(0) //  最大アニメーション時間
-	, m_isFadeOut(false)  //  フェードアウトフラグ
-	, m_nFadeTime(0)
+	: m_isFadeIn(false)
+	, m_time(0.0f)
+	, m_maxTime(1.0f)
 {
-	m_pTexture = new Texture();
-	if (FAILED(m_pTexture->Create("Assets/Model/Fade.tga")))
-	{
-		MessageBox(NULL, "Fade.cpp, Texture Load, Fade.tga", "Error", MB_OK);
-	}
 }
 
 Fade::~Fade()
 {
-	if (m_pTexture) { delete m_pTexture; m_pTexture = nullptr; }
 }
 
 void Fade::Update()
 {
-	//if (!IsFinish())
-	m_animeFrame++;
+	// フェードが終了していたら、以降は処理しない 
+	if (m_time <= 0.0f) return;
+
+	// タイマーのカウントダウン 
+	m_time -= 1.0f / 60.0f;
+	if (m_time < 0.0f)
+		m_time = 0.0f;
 }
+
 void Fade::Draw()
 {
-	// フェードが終了したら表示しない
-	//if (IsFinish()) return;
-	//  透明度の計算
-	float alpha = 0.0f;
-	if (m_isFadeOut)
-	{
-		alpha = (float)m_animeFrame / m_maxFrame; // Fade Outで透明度を0→1(画像表示)
-		if (m_pos.x != FadePosX) m_pos.x = FadePosX;
-	}
+	// フェードの種類に応じて処理 
+	if (IsFadeIn())
+		DrawFadeIn(GetAlpha());
 	else
-	{
-		if(alpha != 1.0f) alpha = 1.0f;
-		// 座標を1600 → -2000
-		m_pos.x = FadePosX - (FadePosX + abs(FadeEndPosX)) * m_animeFrame / m_maxFrame; // Fade Inで移動
-
-		if (m_animeFrame == m_maxFrame) alpha = 0.0f; // 仮Fade finish
-	}
-	//alpha = 1.0f;
-	Sprite::SetSize(DirectX::XMFLOAT2(1600.0f * 2, 900.0f * 2)); // Size
-	Sprite::SetColor({ 1.0f, 1.0f, 1.0f, alpha });
-	Sprite::SetUVScale(DirectX::XMFLOAT2(1.0f, 2.0f));
-	Sprite::SetUVPos(DirectX::XMFLOAT2(0.0f, 0.0f));
-	//  変換行列の計算
-	DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos.x, m_pos.y, 0.0f);
-	DirectX::XMMATRIX S = DirectX::XMMatrixScaling(1.0f, -1.0f, 1.0f);
-	// 変換行列をGPUに渡すための前処理 
-	DirectX::XMFLOAT4X4 fMat;
-	DirectX::XMStoreFloat4x4(&fMat, DirectX::XMMatrixTranspose(T * S));
-	Sprite::SetWorld(fMat);
-
-	Sprite::SetTexture(m_pTexture);
-	Sprite::Draw();
-
-	Sprite::SetUVScale(DirectX::XMFLOAT2(1.0f, 1.0f));
-	Sprite::SetUVPos(DirectX::XMFLOAT2(0.0f, 0.0f));
-	Sprite::SetColor({ 1.0f, 1.0f, 1.0f, 1.0f });
+		DrawFadeOut(GetAlpha());
 }
-
-void Fade::Start(float time, bool isOut)
+// フェードの初期設定 
+void Fade::SetFade(float time, bool isIn)
 {
-	m_animeFrame = 0; // 経過時間のリセット
-	m_maxFrame = FPS * time; //  秒数からフレームに変換
-	m_isFadeOut = isOut;
-	m_nFadeTime = time;
+	m_isFadeIn = isIn;
+	m_time = time;
+	m_maxTime = time;
 }
-
+// 設定内容のまま再スタート 
+void Fade::Start(bool isIn)
+{
+	m_isFadeIn = isIn;
+	m_time = m_maxTime;
+}
+// フェード終了判定 
 bool Fade::IsFinish()
 {
-	return m_animeFrame >= m_maxFrame;
+	return m_time <= 0.0f;
 }
-
+// フェードイン判定 
+bool Fade::IsFadeIn()
+{
+	return m_isFadeIn;
+}
+// フェードアウト判定 
 bool Fade::IsFadeOut()
 {
-	return m_isFadeOut;
+	return !m_isFadeIn;
 }
-
-int Fade::GetFadeTime()
+// フェードの経過割合を取得（開始時点で１、終了時点で0） 
+float Fade::GetRate()
 {
-	return m_nFadeTime;
+	if (m_maxTime == 0.0f) return 0.0f; // 0除算回避 
+	return m_time / m_maxTime;
+}
+// フェードの透明度を取得 
+float Fade::GetAlpha()
+{
+	float alpha = GetRate();
+
+	// フェードアウトの時だけ開始時点で0、終了時点で1（Rateと逆の関係 
+	if (IsFadeOut())
+		alpha = 1.0f - alpha;
+
+	return alpha;
 }
 
+void Fade::DrawFadeIn(float alpha)
+{
+}
+
+void Fade::DrawFadeOut(float alpha)
+{
+}

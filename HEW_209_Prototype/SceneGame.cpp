@@ -12,8 +12,9 @@ using namespace std;
 #include "Background.h"
 #include "StartCount.h"
 #include "WindAura.h"
-#include "Fade.h"
+#include "FadeOld.h"
 #include "ScreenBlur.h"
+#include "Sound.h"
 
 // ********************  開発履歴  ********************
 // 2026/11/16  *****  陳  *****  風の情報取得、Playerの Z座標が範囲内かチェックする関数を作成
@@ -44,6 +45,8 @@ SceneGame::SceneGame()
 	, m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_pFade(nullptr), m_ScreenBlur(nullptr)
 	, m_blurPower(0.0f), m_isBoostBlur(false), m_prevPlayerPos{ 0.0f, 0.0f, 0.0f }, m_hitTreeThisFrame(false)
 	, m_treeManager()
+	, m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_pFadeOld(nullptr), m_ScreenBlur(nullptr)
+	, m_blurPower(0.0f), m_isBoostBlur(false), m_pSpeaker(nullptr), m_GameBGM(nullptr), m_WindSE(nullptr)
 {
 	for (int i = 0; i < 3; i++)
 	{
@@ -170,8 +173,8 @@ SceneGame::SceneGame()
 	m_pWindAura = new WindAura();
 
 	// Fade
-	m_pFade = new Fade();
-	m_pFade->Start(2.0f, true);
+	m_pFadeOld = new FadeOld();
+	m_pFadeOld->Start(2.0f, true);
 
 	fadingOut = true;
 
@@ -186,12 +189,20 @@ SceneGame::SceneGame()
 
 	//深度テストの有効性
 	SetDepthTest(DEPTH_ENABLE);
+
+	// Sound
+	// BGM
+	m_GameBGM = LoadSound("Assets/Sound/maou_bgm_orchestra_sinfonia01.mp3", true);
+	// SE
+	m_WindSE = LoadSound("Assets/Sound/windSE.mp3", false);
 }
 
 SceneGame::~SceneGame()
 {
 
-	if (m_pFade) { delete m_pFade; m_pFade = nullptr; }
+	if (m_pFadeOld) { delete m_pFadeOld; m_pFadeOld = nullptr; }
+
+	if (m_pFadeOld) { delete m_pFadeOld; m_pFadeOld = nullptr; }
 
 	if (m_pWindAura) { delete m_pWindAura; m_pWindAura = nullptr; }
 
@@ -261,7 +272,7 @@ bool SceneGame::Init()
 {
 	m_pPlayer = nullptr; m_pCamera = nullptr; m_pModel = nullptr;
 	m_pStage = nullptr; m_pPrey = nullptr; /*m_pStone = nullptr; */ m_pUI = nullptr;
-	m_pBg = nullptr; m_pBush = nullptr; m_pStartCount = nullptr; m_pFade = nullptr;
+	m_pBg = nullptr; m_pBush = nullptr; m_pStartCount = nullptr; m_pFadeOld = nullptr;
 
 	/*	m_pGround = new Ground;
 		m_pGround->SetPos(0.0f, -0.4f, 280.0f);
@@ -367,7 +378,7 @@ bool SceneGame::Init()
 		// UI
 		m_pUI = new UI();
 
-		// Backgroung
+		// Background
 		m_pBg = new Background();
 
 		// 茂み
@@ -383,7 +394,7 @@ bool SceneGame::Init()
 		m_pWindAura = new WindAura();
 
 		// Fade
-		m_pFade = new Fade();
+		m_pFadeOld = new FadeOld();
 
 		//深度テストの有効性
 		SetDepthTest(DEPTH_ENABLE);
@@ -395,16 +406,16 @@ void SceneGame::Update()
 {
 
 	// テスト用
-	m_pFade->Update();
-	if (m_pFade->IsFinish() && fadingOut)
+	m_pFadeOld->Update();
+	if (m_pFadeOld->IsFinish() && fadingOut)
 	{
 		fadingOut = false;
 
-		m_pFade->Start(2.0f, false);
+		m_pFadeOld->Start(2.0f, false);
 
 		fadingIn = true;
 	}
-	if (m_pFade->IsFinish() && fadingIn)
+	if (m_pFadeOld->IsFinish() && fadingIn)
 	{
 		fadingIn = false;
 		fadedIn = true;
@@ -415,6 +426,14 @@ void SceneGame::Update()
 	{
 		m_pStartCount->Update();
 		return; // 以降 updateしない
+	}
+	// BGM
+	static bool GameBGM = false;
+	if(!GameBGM)
+	{
+		m_pSpeaker = PlaySound(m_GameBGM);
+		m_pSpeaker->SetVolume(1.0f);
+		GameBGM = true;
 	}
 	//m_pGround->Update();
 	UpdateGround();
@@ -556,7 +575,7 @@ void SceneGame::Draw()
 	}
 	// UI
 	if(fadedIn) m_pUI->Draw();
-	m_pFade->Draw();
+	m_pFadeOld->Draw();
 	
 	SetDepthTest(DEPTH_ENABLE);
 
@@ -580,6 +599,8 @@ bool SceneGame::bInWind() // Player Z座標が風の範囲内かチェック
 void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 {
 	if (!bInWind()) return; // 風の範囲外
+	PlaySound(m_WindSE); // 風のSE
+
 	if (!m_pPlayer->GetKeyPress()) return; // キーを押していない
 	DirectX::XMFLOAT3 playerSpeed = m_pPlayer->GetPlayerSpeed(); // 速度取得
 	if (m_pStage->GetWindDirectionRight()) // 風が右向き
@@ -782,11 +803,6 @@ void SceneGame::CameraSetting2D()
 	SetDepthTest(DEPTH_DISABLE);
 }
 
-bool SceneGame::ChangeSceneGame()
-{
-	return (m_state == SceneGame::State::GAMEOVER || m_state == SceneGame::State::CLEAR);
-}
-
 void SceneGame::UpdateGround()
 {
 	float playerPosZ = m_pPlayer->GetPosZ(); // プレイヤーのZ座標取得
@@ -867,9 +883,4 @@ void SceneGame::UpdateStageChips()
 		}
 	}
 
-}
-
-SceneGame::State SceneGame::GetState()
-{
-	return m_state;
 }

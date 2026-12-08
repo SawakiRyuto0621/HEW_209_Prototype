@@ -1,38 +1,43 @@
 #pragma once
-#include <DirectXMath.h>
-#include "Sprite.h"
-
-class Model;
 
 class Fade
 {
 private:
-	Texture* m_pTexture; // 数字のTexture
-	DirectX::XMFLOAT2 m_pos; // 数字の2D座標
-	//  アニメーション用のデータ
-	int  m_animeFrame; //  現在の経過時間
-	int  m_maxFrame;  //  最大アニメーション時間
-	bool  m_isFadeOut;  //  フェードアウトフラグ
-	int m_nFadeTime;
-	//int m_nSpeed; // 速度記録
+	bool  m_isFadeIn; // フェードインフラグ 
+	float m_time;  // 現在のフェードの経過時間 
+	float m_maxTime; // フェードの最大時間 
 
 public:
 	Fade();
-	~Fade();
+	virtual ~Fade();
+	// 更新処理 
 	void Update();
+	// 描画処理 
 	void Draw();
 
-	//  フェード処理のスタート
-	void Start(float time, bool isOut);
+	// フェードの初期設定 
+	void SetFade(float time, bool isIn);
 
-	//  フェードが終了したか
+	// 設定内容のまま再スタート 
+	void Start(bool isIn);
+
+	// フェード終了判定 
 	bool IsFinish();
 
-	//  フェードアウトかどうか(Fade out / Fade in)
+	// フェードイン判定 
+	bool IsFadeIn();
+
+	// フェードアウト判定 
 	bool IsFadeOut();
-	int GetFadeTime();
-	//void SetSpeed(int speed); // 速度記録の設定
 
-private:
+	// フェードの経過割合を取得（開始時点で１、終了時点で0） 
+	float GetRate();
+
+	// フェードの透明度を取得 
+	float GetAlpha();
+
+protected:
+	// フェードイン/アウトはそれぞれ継承先で実装 
+	virtual void DrawFadeIn(float alpha);
+	virtual void DrawFadeOut(float alpha);
 };
-
