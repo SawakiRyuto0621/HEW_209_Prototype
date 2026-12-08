@@ -12,23 +12,17 @@
 #include "Bush.h"
 #include "DirectXMath.h"
 #include "StageChip.h" 
+#include "Sound.h"
 
 class Stage;
 class UI;
 class Background;
 class StartCount;
 class WindAura;
-class Fade;
+class FadeOld;
 
 class SceneGame : public Scene
 {
-public:
-	enum State {
-		GAME,
-		CLEAR,
-		GAMEOVER
-	};
-
 private:
 	
 	Player* m_pPlayer; //プレイヤー
@@ -45,10 +39,15 @@ private:
 	Bush* m_pBush; // 茂み
 	StartCount* m_pStartCount;
 	WindAura* m_pWindAura;
-	Fade* m_pFade;
-	//StageChip* m_pStageChip;
+	FadeOld* m_pFadeOld;
+	StageChip* m_pStageChip;
 	vector<StageChip*> m_stageChips;
-	State m_state;
+
+	// Sound
+	IXAudio2SourceVoice* pSpeaker;
+	//XAUDIO2_BUFFER* g_TitleBGM;
+	XAUDIO2_BUFFER* m_GameBGM;
+	XAUDIO2_BUFFER* m_WindSE;
 
 public:
 	SceneGame();
@@ -65,10 +64,8 @@ void TreeCrach(); // 木との衝突処理
 void BushAppear(); // 茂みの出現処理
 
 	void CameraSetting2D();
-	bool ChangeSceneGame();
 	void UpdateGround(); // 画面外になった地面を消して前に生成
 	void UpdateStageChips(); // 画面外のマップチップを消して前に生成
-	State GetState();
 };
 
 #endif // __SCENE_GAME_H__
