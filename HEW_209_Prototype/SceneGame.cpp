@@ -25,13 +25,13 @@ using namespace std;
 // 2026/12/01  *****  —Ñ  *****  –Ø‚ÌŒ¸‘¬ˆ—‚ğUpdate‚É’Ç‰Á
 // 2026/12/04  *****  ’Â  *****  Background2DŠG‚Å‰¼À‘•
 // 2026/12/06  *****  ’Â  *****  WindAura‚Å‰¡‚É‚­•—”ÍˆÍ“à‚Å‰æ–Ê‚É“§–¾‚ÈÂ‚É•\¦
+// 2026/12/09  *****  —Ñ  *****  –Ø‚ğƒ}ƒbƒvƒ`ƒbƒv‚ÅŠÇ—‚·‚é‚æ‚¤‚É•ÏXA–Ø‚ÌƒyƒA‚ğCSV‚ÅŠÇ—‚·‚é‚æ‚¤‚É•ÏX
 
 constexpr float AddSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60);
 constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60);
-constexpr float TreeBoostSpeed = 10.0f * 1000.0f / (FPS * 60 * 60);
+constexpr float TreeBoostSpeed = 50.0f * 1000.0f / (FPS * 60 * 60);
 constexpr float TreeDevideSpeed = -1.0f * (METER(10.0f) * 100 / FPS); //i•ÏX‚·‚é‹³‚¦‚Äj
-bool m_bTreeBoost = false;
-float chipLength;
+constexpr float chipLength = METER(60.0f);	// ƒ}ƒbƒvƒ`ƒbƒv‚Ì’·‚³iZ•ûŒüj
 
 // ƒeƒXƒg—p
 static bool fadingOut = false;
@@ -42,7 +42,8 @@ SceneGame::SceneGame()
 	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pGround{nullptr, nullptr, nullptr}, m_pModel(nullptr)
 	, m_pStage(nullptr), m_pPrey(nullptr),/* m_pStone(nullptr), */ m_pUI(nullptr)
 	, m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_pFade(nullptr), m_ScreenBlur(nullptr)
-	, m_blurPower(0.0f), m_isBoostBlur(false)
+	, m_blurPower(0.0f), m_isBoostBlur(false), m_prevPlayerPos{ 0.0f, 0.0f, 0.0f }, m_hitTreeThisFrame(false)
+	, m_treeManager()
 {
 	for (int i = 0; i < 3; i++)
 	{
@@ -65,114 +66,73 @@ SceneGame::SceneGame()
 
 	m_pStage = new Stage();
 
-	//m_pStageChip = new StageChip();
-	/*const float chipLength = METER(60.0f);*/
-	chipLength = METER(60.0f);
-	// 1ƒ}ƒX‚ÌŠÔŠu
-	const float cellSize = METER(10.0f);
 
-	// “Ç‚İ‚ŞCSVƒtƒ@ƒCƒ‹
-	const char* mapFiles[] =
+	// –Ø
+	// ƒvƒŒƒCƒ„[‚Ì“–‚½‚è”»’è•‚ğæ“¾
+	// –Ø‚ÌƒyƒAŠÔŠu‚ğŒvZ‚·‚é‚½‚ß‚Ég—p‚·‚é
+	const float playerWidth = m_pPlayer->GetCollisionBox().size.x;
+
+	// –Ø‚Ì‹¤—Lƒ‚ƒfƒ‹‚ğ‰Šú‰»‚·‚é
+	if (!m_treeManager.Initialize())
 	{
-		"Maps/map.csv",
-		"Maps/map2.csv",
-		"Maps/map3.csv",
+		MessageBoxA(nullptr,"Tree Manager Initialization Failed","Error",MB_OK);
+	}
+
+	//========ƒ}ƒbƒvƒ`ƒbƒv‚Ì¶¬=======
+	// –Ø‚Ì”z’uCSV‚ÆƒyƒACSV‚ğƒZƒbƒg‚ÅŠÇ—‚·‚é
+	struct MapFile
+	{
+		const char* treeMap;
+		const char* pairMap;
 	};
 
-	// ƒ`ƒbƒv‚ğ‚R–‡¶¬
-	for (int i = 0; i < 3; i++)
+	// g—p‚·‚éƒ}ƒbƒvƒ`ƒbƒv‚Ìˆê——
+	// ƒ}ƒbƒv‚ğ‘‚â‚·ê‡‚Í‚±‚±‚É’Ç‹L‚·‚é
+	const MapFile mapFiles[] =
 	{
+		{ "Maps/map.csv",  "Maps/map_pair.csv" },
+		{ "Maps/map2.csv", "Maps/map2_pair.csv" },
+		{ "Maps/map3.csv", "Maps/map3_pair.csv" },
+	};
+
+	// “o˜^‚³‚ê‚Ä‚¢‚éƒ}ƒbƒv‚ğ‡”Ô‚É¶¬‚·‚é
+	for (const auto& file : mapFiles)
+	{
+		// ƒ}ƒbƒvƒ`ƒbƒv‚ğ¶¬
 		StageChip* chip = new StageChip();
 
-		// CSV‚ğ“Ç‚İ‚Ş
-		if (!chip->LoadMap(mapFiles[i]))
+		// –Ø‚Ìí—Ş‚Æ”z’u‚ğ“Ç‚İ‚Ş
+		if (!chip->LoadMap(file.treeMap))
 		{
+			// “Ç‚İ‚İ‚É¸”s‚µ‚½ê‡‚Í”jŠü‚·‚é
 			delete chip;
 			continue;
 		}
 
-		// ƒ`ƒbƒv‚ÌŠJnZÀ•W
-		//chip->SetPosZ(i * chipLength);
-		chip->SetPosZ(i * chipLength);
+		// “Ç‚İ‚İ‚É¬Œ÷‚µ‚½ƒ`ƒbƒv‚ğ
+		// 60mŠÔŠu‚Å”z’u‚·‚é
+		chip->SetPosZ(
+			static_cast<float>(m_stageChips.size())
+			* chipLength
+		);
 
-		// ƒ`ƒbƒv‚ğŠÇ—”z—ñ‚É’Ç‰Á
-		m_stageChips.push_back(chip);
-
-		// CSV‚Ìƒ}ƒbƒvƒf[ƒ^‚ğæ“¾
-		const auto& map = chip->GetMap();
-
-		// CSV‚ğ‡”Ô‚ÉŠm”F
-		for (int x = 0; x < static_cast<int>(map.size()); x++)
+		// ƒyƒAw’èCSV‚ğ“Ç‚İ‚Ş
+		if (chip->LoadPairMap(file.pairMap))
 		{
-			for (int y = 0; y < static_cast<int>(map[x].size()); y++)
-			{
-				// 1‚È‚ç–Ø‚ğ¶¬
-				if (map[x][y] == 1)
-				{
-					Tree* tree = new Tree();
-
-					tree->SetScale(2.8f, 2.8f, 2.8f);
-
-					// XÀ•WFƒ}ƒbƒv‚Ì’†‰›‚ğ0‚É‚·‚é
-					float posX =
-						(y - (map[x].size() - 1) / 2.0f)
-						* cellSize;
-
-					// ZÀ•WFExcel‚Ìã‘¤‚ª‰œ
-					float posZ =
-						chip->GetPosZ()
-						+ (map.size() - 1 - x) * cellSize
-						+ METER(10.0f);
-
-					tree->SetPos(posX, 0.0f, posZ);
-
-					// –Ø‚ÌŠÇ—”z—ñ‚É’Ç‰Á
-					m_pTree.push_back(tree);
-
-					// ƒ`ƒbƒv‚É‚à–Ø‚ğ“o˜^
-					chip->AddTree(tree);
-				}
-			}
+			// –Ø‚Æ—LŒø‚È‰Á‘¬ƒGƒŠƒA‚ğ¶¬‚·‚é
+			chip->BuildPairs(playerWidth);
 		}
-	}
+		else
+		{
+			// ƒyƒACSV‚ª“Ç‚İ‚ß‚È‚¢ê‡‚Í
+			// ’P‘Ì‚Ì–Ø‚¾‚¯‚ğ¶¬‚·‚é
+			chip->BuildTrees();
+		}
 
-	// –Ø‚ÌƒIƒuƒWƒFƒNƒg
-	/*for (int i = 0; i < TreeNum; ++i) {
-		Tree* tree = new Tree();
-		tree->SetScale(0.8f, 0.8f, 0.8f);
-		m_pTree.push_back(tree);
-	}*/
-	// –Ø‚Ìƒ|ƒWƒVƒ‡ƒ“Œˆ‚ßiCreateTreePair(m_pTree,ˆÊ’u,n“_,ŠÔŠu))
-	//‚P
-	//Tree::CreateTreePair(m_pTree, 6.8f, -3.0f, 5.8f);
-	////‚Q
-	//Tree::CreateTreePair(m_pTree, 17.8f, 5.0f, 5.8f);
-	//// 3
-	//Tree::CreateTreePair(m_pTree, 17.8f, -10.0f, 5.8f);
-	//// 4
-	//Tree::CreateTreePair(m_pTree, 30.8f, -3.0f, 5.8f);
-	//// 5
-	//Tree::CreateTreePair(m_pTree, 38.8f, -13.5f, 5.8f);
-	//// 6
-	//Tree::CreateTreePair(m_pTree, 42.8f, 8.5f, 5.8f);
-	//// 7
-	//Tree::CreateTreePair(m_pTree, 50.8f, -3.5f, 5.8f);
-	//// 8
-	//Tree::CreateTreePair(m_pTree, 68.8f, -13.5f, 5.8f);
-	//// 9
-	//Tree::CreateTreePair(m_pTree, 68.8f, 7.5f, 5.8f);
-	//// 10
-	//Tree::CreateTreePair(m_pTree, 79.8f, -3.0f, 5.8f);
-	//// 11
-	//Tree::CreateTreePair(m_pTree, 99.8f, 3.5f, 5.8f);
-	//// 12
-	//Tree::CreateTreePair(m_pTree, 99.8f, -8.5f, 5.8f);
-	//// 13
-	//Tree::CreateTreePair(m_pTree, 109.8f, -18.5f, 5.8f);
-	//// 14
-	//Tree::CreateTreePair(m_pTree, 109.8f, 13.5f, 5.8f);
-	//// 15
-	//Tree::CreateTreePair(m_pTree, 125.8f, -5.5f, 10.8f);
+		// ¶¬‚µ‚½ƒ`ƒbƒv‚ğŠÇ—”z—ñ‚É“o˜^‚·‚é
+		m_stageChips.push_back(chip);
+	}
+	//===============================
 
 	// Šl•¨ƒIƒuƒWƒFƒNƒg
 	m_pPrey = new Prey();
@@ -263,14 +223,8 @@ SceneGame::~SceneGame()
 	}
 
 	if (m_pUI) { delete m_pUI; m_pUI = nullptr; }
-
-	//–Ø‚ÌƒIƒuƒWƒFƒNƒg‚ğíœ
-	for (Tree* tree : m_pTree)
-	{
-		delete tree;
-	}
-		m_pTree.clear();
 	
+
 	for (StageChip* chip : m_stageChips)
 	{
 		delete chip;
@@ -328,74 +282,70 @@ bool SceneGame::Init()
 		m_pStage = new Stage();
 
 		// –Ø‚ÌƒIƒuƒWƒFƒNƒg
-		/*for (int i = 0; i < TreeNum; ++i) {
-			Tree* tree = new Tree();
-			tree->SetScale(0.8f, 0.8f, 0.8f);
-			m_pTree.push_back(tree);
-		}*/
+	
 		// –Ø‚Ìƒ|ƒWƒVƒ‡ƒ“Œˆ‚ßiCreateTreePair(m_pTree,ˆÊ’u,n“_,ŠÔŠu))
-		//‚P
-		Tree::CreateTreePair(m_pTree, 6.8f, -3.0f, 5.8f);
-		//‚Q
-		Tree::CreateTreePair(m_pTree, 17.8f, 5.0f, 5.8f);
-		// 3
-		Tree::CreateTreePair(m_pTree, 17.8f, -10.0f, 5.8f);
-		// 4
-		Tree::CreateTreePair(m_pTree, 30.8f, -3.0f, 5.8f);
-		// 5
-		Tree::CreateTreePair(m_pTree, 38.8f, -13.5f, 5.8f);
-		// 6
-		Tree::CreateTreePair(m_pTree, 42.8f, 8.5f, 5.8f);
-		// 7
-		Tree::CreateTreePair(m_pTree, 50.8f, -3.5f, 5.8f);
-		// 8
-		Tree::CreateTreePair(m_pTree, 68.8f, -13.5f, 5.8f);
-		// 9
-		Tree::CreateTreePair(m_pTree, 68.8f, 7.5f, 5.8f);
-		// 10
-		Tree::CreateTreePair(m_pTree, 79.8f, -3.0f, 5.8f);
-		// 11
-		Tree::CreateTreePair(m_pTree, 99.8f, 3.5f, 5.8f);
-		// 12
-		Tree::CreateTreePair(m_pTree, 99.8f, -8.5f, 5.8f);
-		// 13
-		Tree::CreateTreePair(m_pTree, 109.8f, -18.5f, 5.8f);
-		// 14
-		Tree::CreateTreePair(m_pTree, 109.8f, 13.5f, 5.8f);
-		// 15
-		Tree::CreateTreePair(m_pTree, 125.8f, -12.0f, 10.8f);
-		Tree::CreateTreePair(m_pTree, 125.8f, -3.0f, 10.8f);
-		Tree::CreateTreePair(m_pTree, 150.8f, -3.5f, 10.8f);
-		Tree::CreateTreePair(m_pTree, 175.8f, -10.0f, 8.8f);
-		Tree::CreateTreePair(m_pTree, 175.8f, 1.0f, 8.8f);
-		// 200m
-		Tree::CreateTreePair(m_pTree, 200.8f, -3.5f, 10.8f);
-		Tree::CreateTreePair(m_pTree, 225.8f, -10.0f, 8.8f);
-		Tree::CreateTreePair(m_pTree, 225.8f, 1.0f, 8.8f);
-		Tree::CreateTreePair(m_pTree, 250.8f, -3.5f, 10.8f);
-		Tree::CreateTreePair(m_pTree, 275.8f, -10.0f, 8.8f);
-		Tree::CreateTreePair(m_pTree, 275.8f, 1.0f, 8.8f);
-		// 300m
-		Tree::CreateTreePair(m_pTree, 300.8f, -10.0f, 8.8f);
-		Tree::CreateTreePair(m_pTree, 300.8f, 1.0f, 8.8f);
-		Tree::CreateTreePair(m_pTree, 325.8f, -3.5f, 10.8f);
-		Tree::CreateTreePair(m_pTree, 350.8f, -10.0f, 8.8f);
-		Tree::CreateTreePair(m_pTree, 350.8f, 1.0f, 8.8f);
-		Tree::CreateTreePair(m_pTree, 375.8f, -3.5f, 10.8f);
-		// 400m
-		Tree::CreateTreePair(m_pTree, 400.8f, -10.0f, 8.8f);
-		Tree::CreateTreePair(m_pTree, 400.8f, 1.0f, 8.8f);
-		Tree::CreateTreePair(m_pTree, 425.8f, 8.5f, 8.8f);
-		Tree::CreateTreePair(m_pTree, 425.8f, -3.5f, 8.8f);
-		Tree::CreateTreePair(m_pTree, 425.8f, -14.0f, 8.8f);
-		Tree::CreateTreePair(m_pTree, 450.8f, -10.0f, 8.8f);
-		Tree::CreateTreePair(m_pTree, 450.8f, 1.0f, 8.8f);
-		Tree::CreateTreePair(m_pTree, 475.8f, -3.5f, 10.8f);
-		// 500m
-		Tree::CreateTreePair(m_pTree, 500.8f, -3.5f, 10.8f);
-		Tree::CreateTreePair(m_pTree, 525.8f, 2.5f, 8.8f);
-		Tree::CreateTreePair(m_pTree, 525.8f, -12.5f, 8.8f);
-		Tree::CreateTreePair(m_pTree, 550.8f, -5.5f, 12.8f);
+		////‚P
+		//Tree::CreateTreePair(m_pTree, 6.8f, -3.0f, 5.8f);
+		////‚Q
+		//Tree::CreateTreePair(m_pTree, 17.8f, 5.0f, 5.8f);
+		//// 3
+		//Tree::CreateTreePair(m_pTree, 17.8f, -10.0f, 5.8f);
+		//// 4
+		//Tree::CreateTreePair(m_pTree, 30.8f, -3.0f, 5.8f);
+		//// 5
+		//Tree::CreateTreePair(m_pTree, 38.8f, -13.5f, 5.8f);
+		//// 6
+		//Tree::CreateTreePair(m_pTree, 42.8f, 8.5f, 5.8f);
+		//// 7
+		//Tree::CreateTreePair(m_pTree, 50.8f, -3.5f, 5.8f);
+		//// 8
+		//Tree::CreateTreePair(m_pTree, 68.8f, -13.5f, 5.8f);
+		//// 9
+		//Tree::CreateTreePair(m_pTree, 68.8f, 7.5f, 5.8f);
+		//// 10
+		//Tree::CreateTreePair(m_pTree, 79.8f, -3.0f, 5.8f);
+		//// 11
+		//Tree::CreateTreePair(m_pTree, 99.8f, 3.5f, 5.8f);
+		//// 12
+		//Tree::CreateTreePair(m_pTree, 99.8f, -8.5f, 5.8f);
+		//// 13
+		//Tree::CreateTreePair(m_pTree, 109.8f, -18.5f, 5.8f);
+		//// 14
+		//Tree::CreateTreePair(m_pTree, 109.8f, 13.5f, 5.8f);
+		//// 15
+		//Tree::CreateTreePair(m_pTree, 125.8f, -12.0f, 10.8f);
+		//Tree::CreateTreePair(m_pTree, 125.8f, -3.0f, 10.8f);
+		//Tree::CreateTreePair(m_pTree, 150.8f, -3.5f, 10.8f);
+		//Tree::CreateTreePair(m_pTree, 175.8f, -10.0f, 8.8f);
+		//Tree::CreateTreePair(m_pTree, 175.8f, 1.0f, 8.8f);
+		//// 200m
+		//Tree::CreateTreePair(m_pTree, 200.8f, -3.5f, 10.8f);
+		//Tree::CreateTreePair(m_pTree, 225.8f, -10.0f, 8.8f);
+		//Tree::CreateTreePair(m_pTree, 225.8f, 1.0f, 8.8f);
+		//Tree::CreateTreePair(m_pTree, 250.8f, -3.5f, 10.8f);
+		//Tree::CreateTreePair(m_pTree, 275.8f, -10.0f, 8.8f);
+		//Tree::CreateTreePair(m_pTree, 275.8f, 1.0f, 8.8f);
+		//// 300m
+		//Tree::CreateTreePair(m_pTree, 300.8f, -10.0f, 8.8f);
+		//Tree::CreateTreePair(m_pTree, 300.8f, 1.0f, 8.8f);
+		//Tree::CreateTreePair(m_pTree, 325.8f, -3.5f, 10.8f);
+		//Tree::CreateTreePair(m_pTree, 350.8f, -10.0f, 8.8f);
+		//Tree::CreateTreePair(m_pTree, 350.8f, 1.0f, 8.8f);
+		//Tree::CreateTreePair(m_pTree, 375.8f, -3.5f, 10.8f);
+		//// 400m
+		//Tree::CreateTreePair(m_pTree, 400.8f, -10.0f, 8.8f);
+		//Tree::CreateTreePair(m_pTree, 400.8f, 1.0f, 8.8f);
+		//Tree::CreateTreePair(m_pTree, 425.8f, 8.5f, 8.8f);
+		//Tree::CreateTreePair(m_pTree, 425.8f, -3.5f, 8.8f);
+		//Tree::CreateTreePair(m_pTree, 425.8f, -14.0f, 8.8f);
+		//Tree::CreateTreePair(m_pTree, 450.8f, -10.0f, 8.8f);
+		//Tree::CreateTreePair(m_pTree, 450.8f, 1.0f, 8.8f);
+		//Tree::CreateTreePair(m_pTree, 475.8f, -3.5f, 10.8f);
+		//// 500m
+		//Tree::CreateTreePair(m_pTree, 500.8f, -3.5f, 10.8f);
+		//Tree::CreateTreePair(m_pTree, 525.8f, 2.5f, 8.8f);
+		//Tree::CreateTreePair(m_pTree, 525.8f, -12.5f, 8.8f);
+		//Tree::CreateTreePair(m_pTree, 550.8f, -5.5f, 12.8f);
 
 		// Šl•¨ƒIƒuƒWƒFƒNƒg
 		m_pPrey = new Prey();
@@ -443,6 +393,7 @@ bool SceneGame::Init()
 
 void SceneGame::Update()
 {
+
 	// ƒeƒXƒg—p
 	m_pFade->Update();
 	if (m_pFade->IsFinish() && fadingOut)
@@ -467,18 +418,20 @@ void SceneGame::Update()
 	}
 	//m_pGround->Update();
 	UpdateGround();
+
+	// ‘O‰ñ‚ÌƒvƒŒƒCƒ„[‚ÌÕ“Ë”»’è’†S‚ğ‹L˜^
+	m_prevPlayerPos = m_pPlayer->GetCollisionBox().center;
+	m_hitTreeThisFrame = false;
+
 	m_pPlayer->Update();
 	UpdateStageChips();
 	WindtoPlayer(); // •—‚Å‰Á‘¬‚Ì”»’è
 	m_pCamera->Update();
 	GetPlayerPosZToStage();
 	m_pStage->Update();
-	for (Tree* tree : m_pTree)
-	{
-		tree->Update();
-	}
+
 	TreeCrach(); // –Ø‚Æ‚ÌÕ“Ëˆ—
-	if(!m_pPlayer->IsBlink())
+	if(!m_hitTreeThisFrame)
 	{
 		TreeAcc(); // –Ø‚ÌŠÔ‚Å‰Á‘¬
 	}
@@ -566,17 +519,14 @@ void SceneGame::Draw()
 	for (int i = 0; i < 3; i++) { m_pGround[i]->Draw(); }
 	m_pPlayer->Draw();
 	m_pStage->Draw();
-	for (Tree* tree : m_pTree) 
-	{
-		tree->Draw();
-	}
+	m_treeManager.Draw(m_stageChips);//–Ø‚Ì•`‰æ
 	m_pPrey->Draw();
 	//m_pStone->Draw();
 	for (Stone* stone : m_pStones)
 	{
 		stone->Draw();
 	}
-	// ’Ç‰ÁFƒuƒ‰[—p‚Ì•`‰æI—¹
+	// ƒuƒ‰[—p‚Ì•`‰æI—¹
 	if (m_ScreenBlur)
 	{
 		m_ScreenBlur->End();
@@ -710,54 +660,32 @@ void SceneGame::WindtoPlayer() // •—‚Æ“¯‚¶Œü‚«‚Å‰Á‘¬
 
 void SceneGame::TreeAcc()
 {
-	
-	// Player‚ÌŒ»İˆÊ’u‚ğæ“¾
-	DirectX::XMFLOAT3 player = m_pPlayer->GetPos();
+	// ƒvƒŒƒCƒ„[‚ÌÕ“Ë”»’è‚ğæ“¾
+	const auto& box =
+		m_pPlayer->GetCollisionBox();
 
-	// 2‘g‚Ì–Ø‚ğ‡”Ô‚É’²‚×‚é
-	for (int i = 0; i < m_pTree.size() / 2; i++)
+	// –Ø‚ÌÕ“Ë”»’è‚ğæ“¾
+	const DirectX::XMFLOAT3 halfSize = {
+		box.size.x * 0.5f,
+		box.size.y * 0.5f,
+		box.size.z * 0.5f
+	};
+
+	// ˆÚ“®‘O‚ÆˆÚ“®Œã‚ÌÀ•W‚ğg—p‚µ‚Ä
+	// –Ø‚Ì‰Á‘¬ƒGƒŠƒA‚ğ’Ê‰ß‚µ‚½‚©”»’è
+	if (m_treeManager.CheckBoost(
+		m_stageChips,
+		m_prevPlayerPos,
+		box.center,
+		halfSize))
 	{
-		// 1‘g–Ú‚È‚ç0”Ô‚Æ1”Ô
-    	// 2‘g–Ú‚È‚ç2”Ô‚Æ3”Ô
-		int index = i * 2;
+		m_pPlayer->AddSpeed(0.0f,0.0f,TreeBoostSpeed);
 
-		// –Ø‚ÌˆÊ’u‚ğæ“¾
-		DirectX::XMFLOAT3 tree1 = m_pTree[index]->GetPos();
-		DirectX::XMFLOAT3 tree2 = m_pTree[index + 1]->GetPos();
+		// –Ø‚ÌŒ„ŠÔ’Ê‰ß‚É‹­‚¢ƒuƒ‰[‚ğ”­¶‚³‚¹‚é
+		m_blurPower = 1.0f;
 
-		// –Ø‚ÌŠÔ‚Ì”ÍˆÍ
-		float minX = min(tree1.x, tree2.x);
-		float maxX = max(tree1.x, tree2.x);
-
-		float centerX = (tree1.x + tree2.x) / 2.0f;
-		// –Ø‚ÌŠÔ‚É‚¢‚é‚©
-		bool between =
-			abs(player.x - centerX) <= METER(3.0f);
-
-		// –Ø‚ÌŠÔ‚É‚¢‚é‚©
-		/*bool between =
-			player.x > minX &&
-			player.x < maxX;*/
-
-		// –Ø‚Ì‚‚³•t‹ß‚É‚¢‚é‚©
-		bool nearHeight =
-			player.y <= tree1.y + m_pTree[index]->GetScale();
-
-		// –Ø‚ÌZÀ•W•t‹ß‚É‚¢‚é‚©
-		bool nearTree =
-			player.z >= tree1.z - METER(0.5f) &&
-			player.z <= tree1.z + METER(0.5f);
-
-		// —¼•û‚ÌğŒ‚ğ–‚½‚µ‚½‚ç‰Á‘¬
-		if (between && nearHeight && nearTree)
-		{
-			if (!m_bTreeBoost)
-			{
-				m_pPlayer->AddSpeed(0.0f, 0.0f, TreeBoostSpeed);
-				m_bTreeBoost = true;
-				m_isBoostBlur = true;
-			}
-		}
+		// ‰Á‘¬ƒuƒ‰[‚ğ—LŒø‚É‚·‚é
+		m_isBoostBlur = true;
 	}
 }
 
@@ -769,29 +697,28 @@ void SceneGame::GetPlayerPosZToStage() // Player‚ÌZÀ•W‚ÅStage‚Ì•—‚Ì¶¬ZÀ•W‚ğ
 
 void SceneGame::TreeCrach()
 {
-	// ƒvƒŒƒCƒ„[‚Ì“–‚½‚è”»’è‚ğæ“¾
-	Collision::Box playerCollision = m_pPlayer->GetCollisionBox();
-	bool isHitTree = false;
+	// ƒvƒŒƒCƒ„[‚ÌÕ“Ë”»’è‚ğæ“¾
+	const auto& playerBox =
+		m_pPlayer->GetCollisionBox();
 
-	for (Tree* tree : m_pTree)
-	{
-		Collision::Box treeCollision = tree->GetCollisionBox();
-		// “–‚½‚è”»’è
-		Collision::Result result =
-			Collision::Hit(playerCollision, treeCollision);
-		if (result.isHit)
-		{
-			isHitTree = true;
-			// –Ø‚É“–‚½‚Á‚½ê‡‚Ìˆ—i‘¬“x‚ğŒ¸‘¬j
+	// –Ø‚ÌÕ“Ë”»’è‚ğæ“¾
+	m_hitTreeThisFrame =
+		m_treeManager.CheckCollision(
+			m_stageChips,
+			playerBox
+		);
 
-			m_pPlayer->AddSpeed(0.0f, 0.0f, TreeDevideSpeed);
-			m_pPlayer->StartBlink();
-		}
-	}
-	// –Ø‚É“–‚½‚Á‚Ä‚¢‚È‚¯‚ê‚Îƒtƒ‰ƒO‚ğƒŠƒZƒbƒg
-	if (!isHitTree)
+	// –Ø‚ÉÕ“Ë‚µ‚½ê‡‚Ìˆ—
+	if (m_hitTreeThisFrame)
 	{
-		m_bTreeBoost = false;
+		m_pPlayer->AddSpeed(
+			0.0f,
+			0.0f,
+			TreeDevideSpeed
+		);
+
+		// –Ø‚ÉÕ“Ë‚µ‚½‚±‚Æ‚ğ¦‚·“_–Å‰‰o‚ğŠJn‚·‚é
+		m_pPlayer->StartBlink();
 	}
 }
 

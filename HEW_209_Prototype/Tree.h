@@ -1,35 +1,34 @@
 //ñÿ
 #pragma once
-#include "Model.h"
-#include "Collision.h"
 
-//ëOï˚êÈåæ
-class TreeWind;
+#include "TreeDefinition.h"
+#include "Collision.h"
 
 class Tree
 {
 private:
-	float m_pos[3];
-	float m_scale[3];
-
-	Model* m_pModel;
-	Collision::Box m_collision;
-	TreeWind* m_pTreeWind;
-
+    TreeType m_type;
+    DirectX::XMFLOAT3 m_localPos;
+    Collision::Box m_collision;
 
 public:
-	Tree();
-	~Tree();
-	void Update();
-	void Draw();
+    Tree(
+        TreeType type,
+        const DirectX::XMFLOAT3& pos
+    );
 
-	void SetPos(float x, float y, float z);
-	void SetScale(float x, float y, float z);
-	DirectX::XMFLOAT3 GetPos();
-	// ñÿÇÉyÉAÇ≈ê∂ê¨Ç∑ÇÈ
-	static void CreateTreePair(std::vector<Tree*>& tree,float z, float strating,float distance);
-	
-	//ìñÇΩÇËîªíËÇÃéÊìæ
-	const Collision::Box& GetCollisionBox();
-    float GetScale();
+    TreeType GetType() const;
+
+    const DirectX::XMFLOAT3&
+        GetLocalPos() const;
+
+    void SetLocalPos(
+        const DirectX::XMFLOAT3& pos
+    );
+
+    DirectX::XMFLOAT3
+        GetWorldPos(float chipZ) const;
+
+    Collision::Box
+        GetCollisionBox(float chipZ) const;
 };

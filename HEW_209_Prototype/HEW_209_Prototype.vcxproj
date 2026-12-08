@@ -179,6 +179,9 @@
     <ClCompile Include="Timer.cpp" />
     <ClCompile Include="Tree.cpp" />
     <ClCompile Include="Collision.cpp" />
+    <ClCompile Include="TreeDefinition.cpp" />
+    <ClCompile Include="TreeManager.cpp" />
+    <ClCompile Include="TreePair.cpp" />
     <ClCompile Include="TreeWind.cpp" />
     <ClCompile Include="UI.cpp" />
     <ClCompile Include="Wind.cpp" />
@@ -226,6 +229,10 @@
     <ClInclude Include="Timer.h" />
     <ClInclude Include="Tree.h" />
     <ClInclude Include="Collision.h" />
+    <ClInclude Include="TreeBoostConfig.h" />
+    <ClInclude Include="TreeDefinition.h" />
+    <ClInclude Include="TreeManager.h" />
+    <ClInclude Include="TreePair.h" />
     <ClInclude Include="TreeWind.h" />
     <ClInclude Include="UI.h" />
     <ClInclude Include="Wind.h" />

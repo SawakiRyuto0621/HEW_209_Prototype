@@ -46,6 +46,12 @@
     <Filter Include="ヘッダー ファイル\System\UI">
       <UniqueIdentifier>{9c64f261-3640-4ab5-af41-6d46e6e786ed}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\Work\Tree">
+      <UniqueIdentifier>{066b146e-9616-4474-bc73-321c9fadaf2a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ヘッダー ファイル\System\Tree">
+      <UniqueIdentifier>{e3801e4d-758c-45fd-9569-4b4a51283ec7}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Startup.cpp">
@@ -108,9 +114,6 @@
     <ClCompile Include="GoalCamera.cpp">
       <Filter>ソース ファイル\System</Filter>
     </ClCompile>
-    <ClCompile Include="Tree.cpp">
-      <Filter>ソース ファイル\Work</Filter>
-    </ClCompile>
     <ClCompile Include="Prey.cpp">
       <Filter>ソース ファイル\Work</Filter>
     </ClCompile>
@@ -150,9 +153,6 @@
     <ClCompile Include="Timer.cpp">
       <Filter>ソース ファイル\System\UI</Filter>
     </ClCompile>
-    <ClCompile Include="TreeWind.cpp">
-      <Filter>ソース ファイル\Work</Filter>
-    </ClCompile>
     <ClCompile Include="SceneTitle.cpp">
       <Filter>ソース ファイル\Application</Filter>
     </ClCompile>
@@ -185,6 +185,21 @@
     </ClCompile>
     <ClCompile Include="ScreenBlur.cpp">
       <Filter>ソース ファイル\System\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="TreeDefinition.cpp">
+      <Filter>ソース ファイル\Work\Tree</Filter>
+    </ClCompile>
+    <ClCompile Include="TreeManager.cpp">
+      <Filter>ソース ファイル\Work\Tree</Filter>
+    </ClCompile>
+    <ClCompile Include="Tree.cpp">
+      <Filter>ソース ファイル\Work\Tree</Filter>
+    </ClCompile>
+    <ClCompile Include="TreePair.cpp">
+      <Filter>ソース ファイル\Work\Tree</Filter>
+    </ClCompile>
+    <ClCompile Include="TreeWind.cpp">
+      <Filter>ソース ファイル\Work\Tree</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -240,9 +255,6 @@
       <Filter>ヘッダー ファイル\System</Filter>
     </ClInclude>
     <ClInclude Include="GoalCamera.h">
-      <Filter>ヘッダー ファイル\System</Filter>
-    </ClInclude>
-    <ClInclude Include="Tree.h">
       <Filter>ヘッダー ファイル\System</Filter>
     </ClInclude>
     <ClInclude Include="Prey.h">
@@ -319,6 +331,21 @@
     </ClInclude>
     <ClInclude Include="ScreenBlur.h">
       <Filter>ヘッダー ファイル\System\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Tree.h">
+      <Filter>ヘッダー ファイル\System\Tree</Filter>
+    </ClInclude>
+    <ClInclude Include="TreeBoostConfig.h">
+      <Filter>ヘッダー ファイル\System\Tree</Filter>
+    </ClInclude>
+    <ClInclude Include="TreeDefinition.h">
+      <Filter>ヘッダー ファイル\System\Tree</Filter>
+    </ClInclude>
+    <ClInclude Include="TreeManager.h">
+      <Filter>ヘッダー ファイル\System\Tree</Filter>
+    </ClInclude>
+    <ClInclude Include="TreePair.h">
+      <Filter>ヘッダー ファイル\System\Tree</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -6,12 +6,12 @@
 #include "Camera.h"
 #include "Ground.h"
 #include "Model.h"
-#include "Tree.h"
 #include "Prey.h"
 #include "Stone.h"
 #include "Bush.h"
 #include "DirectXMath.h"
 #include "StageChip.h" 
+#include "TreeManager.h"
 
 
 class Stage;
@@ -38,7 +38,7 @@ private:
 	Ground* m_pGround[3]; //地面オブジェクト
 	Model* m_pModel;
 	Stage* m_pStage; // ステージ
-	std::vector<Tree*> m_pTree; //木オブジェクトを管理するコンテナ
+	//std::vector<Tree*> m_pTree; //木オブジェクトを管理するコンテナ
 	Prey* m_pPrey; //獲物
 	//Stone* m_pStone;	// 石
 	std::vector<Stone*> m_pStones; //石オブジェクトを管理するコンテナ
@@ -52,6 +52,9 @@ private:
 	vector<StageChip*> m_stageChips;
 	State m_state;
 	ScreenBlur* m_ScreenBlur;	// 画面ブラー
+	TreeManager m_treeManager;			// 木の共有モデル・処理管理
+	DirectX::XMFLOAT3 m_prevPlayerPos{};// 移動前のプレイヤー衝突判定中心
+	bool m_hitTreeThisFrame = false;	// 木への衝突状態
 
 	
 
