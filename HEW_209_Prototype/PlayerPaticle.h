@@ -19,11 +19,12 @@ private:
     std::vector<Particle> m_particles;
 
     // 調整用の設定
-    int m_particleCount;
-    float m_particleLength;
-    float m_particleSpeed;
-    float m_sideOffset;
-    float m_particleSize;
+    int m_particleCount;     // 個数
+	float m_particleLength;  // 長さ
+	float m_particleSpeed;   // 移動速度
+	float m_sideOffset;      // 左右のオフセット
+    float m_particleWidth;   // 横幅
+    float m_particleHeight;  // 高さ
 
     // エフェクト表示状態
     bool m_isActive;
