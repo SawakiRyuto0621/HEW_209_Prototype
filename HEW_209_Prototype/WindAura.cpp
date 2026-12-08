@@ -2,6 +2,7 @@
 
 // ********************  開発履歴  ********************
 // 2026/12/6  *****  陳  *****  作成
+// 2026/12/8  *****  林  *****  ScreenBlurテストのためDrawコメントアウト
 
 WindAura::WindAura()
 	: m_pTexture(nullptr)
@@ -28,6 +29,8 @@ void WindAura::Draw()
 {
 	if (!m_bInWind) return;
 
+	//ScreenBlurテストのため一旦コメントアウト
+	/* 
 	Sprite::SetSize(DirectX::XMFLOAT2(1600.0f * 2, 900.0f * 2)); // Size
 	Sprite::SetUVScale(DirectX::XMFLOAT2(2.0f, 2.0f));
 	Sprite::SetUVPos(DirectX::XMFLOAT2(0.0f, 0.0f));
@@ -46,6 +49,7 @@ void WindAura::Draw()
 	Sprite::SetUVScale(DirectX::XMFLOAT2(1.0f, 1.0f));
 	Sprite::SetUVPos(DirectX::XMFLOAT2(0.0f, 0.0f));	
 	Sprite::SetColor({ 1.0f, 1.0f, 1.0f, 1.0f });
+	*/
 }
 
 void WindAura::SetInWind(bool b)

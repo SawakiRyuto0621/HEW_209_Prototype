@@ -180,6 +180,12 @@
     <ClCompile Include="Sound.cpp">
       <Filter>ソース ファイル\System</Filter>
     </ClCompile>
+    <ClCompile Include="PlayerPaticle.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="ScreenBlur.cpp">
+      <Filter>ソース ファイル\System\UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Defines.h">
@@ -307,6 +313,12 @@
     </ClInclude>
     <ClInclude Include="Sound.h">
       <Filter>ヘッダー ファイル\System</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayerPaticle.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="ScreenBlur.h">
+      <Filter>ヘッダー ファイル\System\UI</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

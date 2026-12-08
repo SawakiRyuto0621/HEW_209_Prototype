@@ -13,7 +13,7 @@ using namespace std;
 #include "StartCount.h"
 #include "WindAura.h"
 #include "Fade.h"
-
+#include "ScreenBlur.h"
 
 // ********************  開発履歴  ********************
 // 2026/11/16  *****  陳  *****  風の情報取得、Playerの Z座標が範囲内かチェックする関数を作成
@@ -40,8 +40,9 @@ static bool fadedIn = false;
 
 SceneGame::SceneGame()
 	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pGround{nullptr, nullptr, nullptr}, m_pModel(nullptr)
-	, m_pStage(nullptr), m_pPrey(nullptr),/* m_pStone(nullptr), */ m_pUI(nullptr),
-	m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_pFade(nullptr)
+	, m_pStage(nullptr), m_pPrey(nullptr),/* m_pStone(nullptr), */ m_pUI(nullptr)
+	, m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_pFade(nullptr), m_ScreenBlur(nullptr)
+	, m_blurPower(0.0f), m_isBoostBlur(false)
 {
 	for (int i = 0; i < 3; i++)
 	{
@@ -214,17 +215,29 @@ SceneGame::SceneGame()
 
 	fadingOut = true;
 
+	// 画面ブラー
+	m_ScreenBlur = new ScreenBlur();
+
+	if (!m_ScreenBlur->Init())
+	{
+		delete m_ScreenBlur;
+		m_ScreenBlur = nullptr;
+	}
+
 	//深度テストの有効性
 	SetDepthTest(DEPTH_ENABLE);
 }
 
 SceneGame::~SceneGame()
 {
+
 	if (m_pFade) { delete m_pFade; m_pFade = nullptr; }
 
 	if (m_pWindAura) { delete m_pWindAura; m_pWindAura = nullptr; }
 
 	if (m_pStartCount) { delete m_pStartCount; m_pStartCount = nullptr; }
+
+	if (m_ScreenBlur) { delete m_ScreenBlur; m_ScreenBlur = nullptr; }
 
 	if (m_pBush)
 	{
@@ -469,7 +482,8 @@ void SceneGame::Update()
 	{
 		TreeAcc(); // 木の間で加速
 	}
-	
+	AccBlur(); // 画面ブラー
+
 	m_pPrey->Update();
 	//m_pStone->Update();
 	for (Stone* stone : m_pStones)
@@ -526,6 +540,11 @@ void SceneGame::Update()
 
 void SceneGame::Draw()
 {
+
+	if (m_ScreenBlur)
+	{
+		m_ScreenBlur->Begin();
+	}
 	//仮置きしているボックスにカメラを設定
 	Geometory::SetView(m_pCamera->GetViewMatrix());
 	Geometory::SetProjection(m_pCamera->GetProjectionMatrix());
@@ -557,7 +576,12 @@ void SceneGame::Draw()
 	{
 		stone->Draw();
 	}
-
+	// 追加：ブラー用の描画終了
+	if (m_ScreenBlur)
+	{
+		m_ScreenBlur->End();
+		m_ScreenBlur->Draw();
+	}
 	// UI描画
 	SetDepthTest(DEPTH_DISABLE);
 
@@ -625,6 +649,8 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			}
+			// 風による加速時にブラーを有効にする
+			m_isBoostBlur = true;
 		}
 		else // 左旋回
 		{
@@ -660,6 +686,8 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			}
+			// 風による加速時にブラーを有効にする
+			m_isBoostBlur = true;
 		}
 		if (playerSpeed.x > 0) // 右旋回
 		{
@@ -727,6 +755,7 @@ void SceneGame::TreeAcc()
 			{
 				m_pPlayer->AddSpeed(0.0f, 0.0f, TreeBoostSpeed);
 				m_bTreeBoost = true;
+				m_isBoostBlur = true;
 			}
 		}
 	}
@@ -768,6 +797,40 @@ void SceneGame::TreeCrach()
 
 void SceneGame::BushAppear()
 {
+}
+
+void SceneGame::AccBlur()
+{
+	// 加速している場合
+	if (m_isBoostBlur)
+	{
+		m_blurPower += 0.25f;
+	}
+	else
+	{
+		// 加速していない場合は徐々に解除
+		m_blurPower -= 0.0125f;
+	}
+
+	// ブラーの強さを制限
+	if (m_blurPower < 0.0f)
+	{
+		m_blurPower = 0.0f;
+	}
+
+	if (m_blurPower > 1.0f)
+	{
+		m_blurPower = 1.0f;
+	}
+
+	// ブラーの強度を反映
+	if (m_ScreenBlur)
+	{
+		m_ScreenBlur->SetPower(m_blurPower);
+	}
+
+	// 毎フレームの判定を終えたらリセット
+	m_isBoostBlur = false;
 }
 
 void SceneGame::CameraSetting2D()

@@ -13,12 +13,14 @@
 #include "DirectXMath.h"
 #include "StageChip.h" 
 
+
 class Stage;
 class UI;
 class Background;
 class StartCount;
 class WindAura;
 class Fade;
+class ScreenBlur;
 
 class SceneGame : public Scene
 {
@@ -49,6 +51,9 @@ private:
 	//StageChip* m_pStageChip;
 	vector<StageChip*> m_stageChips;
 	State m_state;
+	ScreenBlur* m_ScreenBlur;	// 画面ブラー
+
+	
 
 public:
 	SceneGame();
@@ -63,12 +68,19 @@ void TreeAcc();	//木の加速処理
 void GetPlayerPosZToStage(); // PlayerのZ座標でStageの風の生成Z座標を指定
 void TreeCrach(); // 木との衝突処理
 void BushAppear(); // 茂みの出現処理
+void AccBlur(); // 加速時画面ブラー
 
 	void CameraSetting2D();
 	bool ChangeSceneGame();
 	void UpdateGround(); // 画面外になった地面を消して前に生成
 	void UpdateStageChips(); // 画面外のマップチップを消して前に生成
 	State GetState();
+
+
+private:
+	float m_blurPower;
+	bool m_isBoostBlur;
+
 };
 
 #endif // __SCENE_GAME_H__
