@@ -38,7 +38,8 @@ private:
 	Stage* m_pStage; // ステージ
 	std::vector<Tree*> m_pTree; //木オブジェクトを管理するコンテナ
 	Prey* m_pPrey; //獲物
-	Stone* m_pStone;	// 石
+	//Stone* m_pStone;	// 石
+	std::vector<Stone*> m_pStones; //石オブジェクトを管理するコンテナ
 	UI* m_pUI; // UI
 	Background* m_pBg; // Background
 	Bush* m_pBush; // 茂み

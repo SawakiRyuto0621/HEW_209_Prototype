@@ -39,10 +39,9 @@ static bool fadingIn = false;
 static bool fadedIn = false;
 
 SceneGame::SceneGame()
-	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pGround{ nullptr, nullptr, nullptr }, m_pModel(nullptr)
-	, m_pStage(nullptr), m_pPrey(nullptr), m_pStone(nullptr), m_pUI(nullptr),
-	m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_pFade(nullptr),
-	m_state(SceneGame::State::GAME)
+	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pGround{nullptr, nullptr, nullptr}, m_pModel(nullptr)
+	, m_pStage(nullptr), m_pPrey(nullptr),/* m_pStone(nullptr), */ m_pUI(nullptr),
+	m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_pFade(nullptr)
 {
 	for (int i = 0; i < 3; i++)
 	{
@@ -179,10 +178,17 @@ SceneGame::SceneGame()
 	m_pPrey->SetPos(m_pPlayer);
 	m_pPrey->SetScale(1.5f, 1.5f, 1.5f);
 
-	// 石のオブジェクト
-	m_pStone = new Stone;
-	m_pStone->SetPos(3.0f, 0.3f, 3.0f);
-	m_pStone->SetScale(0.5f, 0.5f, 0.5f);
+	//// 石のオブジェクト
+	//m_pStone = new Stone;
+	//m_pStone->SetPos(3.0f, 0.3f, 3.0f);
+	//m_pStone->SetScale(0.5f, 0.5f, 0.5f);
+	const std::vector<DirectX::XMFLOAT3> stonePosList = {
+		{  3.0f, 0.3f,  3.0f },
+		{ -4.0f, 0.3f, 15.0f },
+		{  5.5f, 0.3f, 32.0f },
+		{ -2.5f, 0.3f, 55.0f },
+	};
+	Stone::CreateStones(m_pStones, stonePosList);
 
 	// UI
 	m_pUI = new UI();
@@ -228,10 +234,15 @@ SceneGame::~SceneGame()
 
 	if (m_pBg) { delete m_pBg; m_pBg = nullptr; }
 
-	if (m_pStone) {
+	/*if (m_pStone) {
 		delete m_pStone;
 		m_pStone = nullptr;
+	}*/
+	for (Stone* stone : m_pStones)
+	{
+		delete stone;
 	}
+	m_pStones.clear();
 
 	if (m_pPrey) {
 		delete m_pPrey;
@@ -282,7 +293,7 @@ SceneGame::~SceneGame()
 bool SceneGame::Init()
 {
 	m_pPlayer = nullptr; m_pCamera = nullptr; m_pModel = nullptr;
-	m_pStage = nullptr; m_pPrey = nullptr; m_pStone = nullptr; m_pUI = nullptr;
+	m_pStage = nullptr; m_pPrey = nullptr; /*m_pStone = nullptr; */ m_pUI = nullptr;
 	m_pBg = nullptr; m_pBush = nullptr; m_pStartCount = nullptr; m_pFade = nullptr;
 
 	/*	m_pGround = new Ground;
@@ -378,10 +389,17 @@ bool SceneGame::Init()
 		m_pPrey->SetPos(m_pPlayer);
 		m_pPrey->SetScale(1.5f, 1.5f, 1.5f);
 
-		// 石のオブジェクト
-		m_pStone = new Stone;
-		m_pStone->SetPos(3.0f, 0.3f, 3.0f);
-		m_pStone->SetScale(0.5f, 0.5f, 0.5f);
+		//// 石のオブジェクト
+		//m_pStone = new Stone;
+		//m_pStone->SetPos(3.0f, 0.3f, 3.0f);
+		//m_pStone->SetScale(0.5f, 0.5f, 0.5f);
+		const std::vector<DirectX::XMFLOAT3> stonePosList = {
+			{  3.0f, 0.3f,  3.0f },
+			{ -4.0f, 0.3f, 15.0f },
+			{  5.5f, 0.3f, 32.0f },
+			{ -2.5f, 0.3f, 55.0f },
+		};
+		Stone::CreateStones(m_pStones, stonePosList);
 
 		// UI
 		m_pUI = new UI();
@@ -453,7 +471,11 @@ void SceneGame::Update()
 	}
 	
 	m_pPrey->Update();
-	m_pStone->Update();
+	//m_pStone->Update();
+	for (Stone* stone : m_pStones)
+	{
+		stone->Update();
+	}
 	float speedPlayer = abs(m_pPlayer->GetPlayerSpeed().z * FPS/* / (1000 * 60 * 60)*/); // m / FPS -> km / H (今は実際はm/s)
 	m_pUI->SetSpeed(speedPlayer);
 	m_pUI->Update();
@@ -530,7 +552,11 @@ void SceneGame::Draw()
 		tree->Draw();
 	}
 	m_pPrey->Draw();
-	m_pStone->Draw();
+	//m_pStone->Draw();
+	for (Stone* stone : m_pStones)
+	{
+		stone->Draw();
+	}
 
 	// UI描画
 	SetDepthTest(DEPTH_DISABLE);
@@ -675,14 +701,19 @@ void SceneGame::TreeAcc()
 		float minX = min(tree1.x, tree2.x);
 		float maxX = max(tree1.x, tree2.x);
 
+		float centerX = (tree1.x + tree2.x) / 2.0f;
 		// 木の間にいるか
 		bool between =
+			abs(player.x - centerX) <= METER(3.0f);
+
+		// 木の間にいるか
+		/*bool between =
 			player.x > minX &&
-			player.x < maxX;
+			player.x < maxX;*/
 
 		// 木の高さ付近にいるか
 		bool nearHeight =
-			player.y <= tree1.y + METER(2.5f);
+			player.y <= tree1.y + m_pTree[index]->GetScale();
 
 		// 木のZ座標付近にいるか
 		bool nearTree =
