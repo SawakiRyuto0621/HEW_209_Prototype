@@ -3,6 +3,7 @@
 #include "Collision.h"
 #include "Texture.h" 
 #include "Sprite.h" 
+#include "PlayerPaticle.h"
 
 class Player
 {
@@ -21,10 +22,12 @@ private:
 	float m_fBlinkCount; // 点滅切り替え時間
 	bool m_isVisible;    // 表示状態
 	//DirectX::XMFLOAT3 m_fSpeed;		// Playerの速度を取得(現在は主にX)
+	PlayerParticle m_playerParticle; // プレイヤーパーティクル
 	Collision::Box m_collision;			//ボックスの当たり判定情報
 	Texture* m_pShadowTex;				//影の見た目
 	DirectX::XMFLOAT3 m_shadowPos;		//影の位置
 	Collision::Box m_shadowCollision;	//影の当たり判定情報
+
 
 public:
 	Player();

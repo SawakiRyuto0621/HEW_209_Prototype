@@ -3,10 +3,13 @@
 #include "Input.h"
 #include "Defines.h"
 
+constexpr float g_MinimumSpeed = METER(3.0f) / FPS; //最低限速度
+
+
 Player::Player()
 	: m_pos(0.0f, 0.0f, 0.0f)
 	, m_scale{1.0f, 1.0f, 1.0f}
-	, m_moveSpeed(0.0f, 0.0f, METER(3.0f) / FPS) // 移動スピード
+	, m_moveSpeed(0.0f, 0.0f, g_MinimumSpeed) // 移動スピード
 	, m_turnAngle(0.0f) // 旋回角度
 	, m_upAngle(0.0f) // 上下角度
 	, m_bTurn(false) // 左右旋回フラグ
@@ -21,6 +24,7 @@ Player::Player()
 	, m_fBlinkTimer(0.0f) // 点滅時間
 	, m_fBlinkCount(0.0f) // 点滅切り替え時間
 	, m_isVisible(true) // 表示状態
+	, m_playerParticle() // プレイヤーパーティクル
 {
 
 	// プレイヤーの当たり判定サイズ
@@ -47,7 +51,7 @@ void Player::Update()
 	// プレイヤー前進（仮）
 	m_pos.z += m_moveSpeed.z;
 	// スピードが上がっていたら徐々に減速
-	if (m_moveSpeed.z > METER(3.0f) / FPS)
+	if (m_moveSpeed.z > g_MinimumSpeed)
 	{
 		m_moveSpeed.z -= METER(0.1f) / FPS;
 	}
@@ -56,7 +60,7 @@ void Player::Update()
 	if(1)
 	if (IsKeyPress('O')) { 
 		m_pos.z = 0.0f; 
-		m_moveSpeed.z = METER(3.0f) / FPS;
+		m_moveSpeed.z = g_MinimumSpeed;
 	}
 
 
@@ -143,6 +147,20 @@ void Player::Update()
 
 	// 影の当たり判定
 	m_shadowCollision.center = m_shadowPos;
+
+	// 加速中か判定
+	bool isAccele =
+		m_moveSpeed.z > g_MinimumSpeed;
+
+	// パーティクルの表示切り替え
+	m_playerParticle.SetActive(isAccele);
+	// パーティクル更新
+	if (isAccele){
+		m_playerParticle.Update(
+			m_pos,
+			m_turnAngle,
+			m_upAngle);
+	}
 
 	Blink();
 }
@@ -246,6 +264,9 @@ void Player::Draw()
 		1.0f, 1.0f, 1.0f, 1.0f
 			}); // 透明度を元に戻す
 	}
+
+	// パーティクル描画
+	m_playerParticle.Draw();
 
 #if _DEBUG
 	// 当たり判定のデバッグ表示
