@@ -10,6 +10,7 @@
 #include "Model.h"
 #include "Tree.h"
 #include "TreePair.h"
+#include "TreeWind.h"
 
 // 前方宣言
 class StageChip;
@@ -51,10 +52,12 @@ public:
     // 木の共有モデルを解放する
     void Release();
 
+    void UpdateWind( const std::vector<StageChip*>& chips,float playerZ);
+
+    void DrawWind(const std::vector<StageChip*>& chips, float playerZ);
+
     // StageChipに配置されている木を描画する
-    void Draw(
-        const std::vector<StageChip*>& chips
-    );
+    void Draw(const std::vector<StageChip*>& chips);
 
     // プレイヤーと木の衝突判定
     bool CheckCollision(

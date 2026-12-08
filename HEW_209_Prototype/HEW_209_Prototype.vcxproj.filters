@@ -204,6 +204,15 @@
     <ClCompile Include="TreeWind.cpp">
       <Filter>ソース ファイル\Work\Tree</Filter>
     </ClCompile>
+    <ClCompile Include="FadeBlack.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="FadeOld.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Fade.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Defines.h">
@@ -299,9 +308,6 @@
     <ClInclude Include="Timer.h">
       <Filter>ヘッダー ファイル\System\UI</Filter>
     </ClInclude>
-    <ClInclude Include="TreeWind.h">
-      <Filter>ヘッダー ファイル\Stage</Filter>
-    </ClInclude>
     <ClInclude Include="SceneTitle.h">
       <Filter>ヘッダー ファイル\Application</Filter>
     </ClInclude>
@@ -345,6 +351,18 @@
       <Filter>ヘッダー ファイル\System\Tree</Filter>
     </ClInclude>
     <ClInclude Include="TreePair.h">
+      <Filter>ヘッダー ファイル\System\Tree</Filter>
+    </ClInclude>
+    <ClInclude Include="FadeOld.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="FadeBlack.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Fade.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="TreeWind.h">
       <Filter>ヘッダー ファイル\System\Tree</Filter>
     </ClInclude>
   </ItemGroup>

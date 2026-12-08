@@ -8,6 +8,11 @@
 
 #include <cmath>    //距離計算・絶対値計算
 #include <utility>  //モデル配列の移動
+namespace
+{
+    // パーティクルを処理する距離
+    constexpr float WindVisibleDistance = 80.0f;
+}
 
 // 木の共有モデルの初期化
 bool TreeManager::Initialize()
@@ -77,6 +82,66 @@ void TreeManager::Release()
     {
         // unique_ptrが所有するModelを破棄
         model.reset();
+    }
+}
+
+void TreeManager::UpdateWind(const std::vector<StageChip*>& chips, float playerZ)
+{
+    for (StageChip* chip : chips)
+    {
+        if (!chip)
+        {
+            continue;
+        }
+
+        // チップのワールド座標
+        const float chipZ = chip->GetPosZ();
+
+        for (auto& pair : chip->GetPairs())
+        {
+            // ペアのワールドZ座標
+            const float worldZ =
+                chipZ + pair.boostArea.center.z;
+
+            // 遠くのパーティクルは処理しない
+            if (std::abs(worldZ - playerZ) > WindVisibleDistance)
+            {
+                continue;
+            }
+
+            // パーティクルの更新
+            pair.wind.Update();
+        }
+    }
+}
+
+void TreeManager::DrawWind(const std::vector<StageChip*>& chips, float playerZ)
+{
+    for (const StageChip* chip : chips)
+    {
+        if (!chip)
+        {
+            continue;
+        }
+
+        // チップのワールド座標
+        const float chipZ = chip->GetPosZ();
+
+        for (const auto& pair : chip->GetPairs())
+        {
+            // ペアのワールドZ座標
+            const float worldZ =
+                chipZ + pair.boostArea.center.z;
+
+            // 遠くのパーティクルは描画しない
+            if (std::abs(worldZ - playerZ)> WindVisibleDistance)
+            {
+                continue;
+            }
+
+            // パーティクルの描画
+            pair.wind.Draw(chipZ);
+        }
     }
 }
 

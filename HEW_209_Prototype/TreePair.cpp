@@ -5,6 +5,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <Defines.h>
+
 
 bool TryCreateTreePair(
     const Tree& treeA,
@@ -88,6 +90,7 @@ bool TryCreateTreePair(
     // 加速エリア生成
     result = {};
 
+    // 加速エリアの中心座標
     result.boostArea.center = {
         (minX + maxX) * 0.5f,
         minY + height * 0.5f,
@@ -95,6 +98,7 @@ bool TryCreateTreePair(
             * 0.5f
     };
 
+	// 加速エリアの大きさ
     result.boostArea.size = {
         gap,
         height,
@@ -104,5 +108,33 @@ bool TryCreateTreePair(
     result.boostArea.rotationZ = 0.0f;
     result.used = false;
 
+    // 加速エリアの情報を取得
+    const auto& area = result.boostArea;
+
+    // 風の長さ
+    const float windLength = METER(6.0f);
+
+    // 風のパーティクルを初期化
+    result.wind.Initialize(
+
+        // 木と木の中心座標
+        area.center.x,
+
+        // パーティクルの発生高さ
+        area.center.y - area.size.y * 0.5f
+        + METER(1.0f),
+
+        // パーティクルの開始Z座標
+        area.center.z - windLength * 0.5f,
+
+        // 木の隙間の横幅
+        area.size.x,
+
+        // 風の奥行き
+        windLength
+    );
+
     return true;
 }
+
+

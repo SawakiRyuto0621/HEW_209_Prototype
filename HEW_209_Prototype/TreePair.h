@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Collision.h"
+#include "TreeWind.h"
 
 // 前方宣言
 class Tree;
@@ -8,16 +9,23 @@ class Tree;
 // 木の隙間加速エリア
 struct TreePair
 {
-    // チップ内の相対座標で管理する
+    // 加速判定エリア
     Collision::Box boostArea{};
 
     // 加速済みフラグ
     bool used = false;
 
-    // チップ再利用時に初期化する
+    // 風のパーティクル
+    TreeWind wind;
+
+    // チップ再利用時の初期化
     void Reset()
     {
+        // 再び加速できるようにする
         used = false;
+
+        // パーティクルの位置を戻す
+        wind.Reset();
     }
 };
 
@@ -28,3 +36,4 @@ bool TryCreateTreePair(
     float playerWidth,
     TreePair& result
 );
+

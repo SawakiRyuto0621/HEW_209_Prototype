@@ -4,11 +4,10 @@
 
 namespace
 {
-    const std::array<TreeDefinition, 3>
-        g_treeDefinitions =
-    { {
+    const std::array<TreeDefinition, 3> g_treeDefinitions =
+    {
         // スギ
-        {
+        TreeDefinition {
             "Assets/Model/tree_forest.fbx",
             { 2.8f, 2.8f, 2.8f },
             { 1.4f, 14.0f, 1.4f },
@@ -17,7 +16,7 @@ namespace
         },
 
         // セコイア
-        {
+         TreeDefinition{
             "Assets/Model/tree_forest.fbx",
             { 4.0f, 4.0f, 4.0f },
             { 3.0f, 20.0f, 3.0f },
@@ -26,14 +25,14 @@ namespace
         },
 
         // トウヒ
-        {
+        TreeDefinition {
             "Assets/Model/tree_forest.fbx",
             { 3.5f, 2.0f, 3.5f },
             { 6.0f, 6.0f, 5.0f },
             { 0.0f, 3.0f, 0.0f },
             false
         }
-    } };
+    };
 }
 
 const TreeDefinition& GetTreeDefinition(

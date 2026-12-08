@@ -30,7 +30,7 @@ using namespace std;
 
 constexpr float AddSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60);
 constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60);
-constexpr float TreeBoostSpeed = 50.0f * 1000.0f / (FPS * 60 * 60);
+constexpr float TreeBoostSpeed = 80.0f * 1000.0f / (FPS * 60 * 60);
 constexpr float TreeDevideSpeed = -1.0f * (METER(10.0f) * 100 / FPS); //（変更する時教えて）
 constexpr float chipLength = METER(60.0f);	// マップチップの長さ（Z方向）
 
@@ -42,11 +42,9 @@ static bool fadedIn = false;
 SceneGame::SceneGame()
 	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pGround{nullptr, nullptr, nullptr}, m_pModel(nullptr)
 	, m_pStage(nullptr), m_pPrey(nullptr),/* m_pStone(nullptr), */ m_pUI(nullptr)
-	, m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_pFade(nullptr), m_ScreenBlur(nullptr)
+	, m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_ScreenBlur(nullptr)
 	, m_blurPower(0.0f), m_isBoostBlur(false), m_prevPlayerPos{ 0.0f, 0.0f, 0.0f }, m_hitTreeThisFrame(false)
-	, m_treeManager()
-	, m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_pFadeOld(nullptr), m_ScreenBlur(nullptr)
-	, m_blurPower(0.0f), m_isBoostBlur(false), m_pSpeaker(nullptr), m_GameBGM(nullptr), m_WindSE(nullptr)
+	, m_treeManager(), m_pFadeOld(nullptr), m_pSpeaker(nullptr), m_GameBGM(nullptr), m_WindSE(nullptr)
 {
 	for (int i = 0; i < 3; i++)
 	{
@@ -292,71 +290,6 @@ bool SceneGame::Init()
 
 		m_pStage = new Stage();
 
-		// 木のオブジェクト
-	
-		// 木のポジション決め（CreateTreePair(m_pTree,位置,始点,間隔))
-		////１
-		//Tree::CreateTreePair(m_pTree, 6.8f, -3.0f, 5.8f);
-		////２
-		//Tree::CreateTreePair(m_pTree, 17.8f, 5.0f, 5.8f);
-		//// 3
-		//Tree::CreateTreePair(m_pTree, 17.8f, -10.0f, 5.8f);
-		//// 4
-		//Tree::CreateTreePair(m_pTree, 30.8f, -3.0f, 5.8f);
-		//// 5
-		//Tree::CreateTreePair(m_pTree, 38.8f, -13.5f, 5.8f);
-		//// 6
-		//Tree::CreateTreePair(m_pTree, 42.8f, 8.5f, 5.8f);
-		//// 7
-		//Tree::CreateTreePair(m_pTree, 50.8f, -3.5f, 5.8f);
-		//// 8
-		//Tree::CreateTreePair(m_pTree, 68.8f, -13.5f, 5.8f);
-		//// 9
-		//Tree::CreateTreePair(m_pTree, 68.8f, 7.5f, 5.8f);
-		//// 10
-		//Tree::CreateTreePair(m_pTree, 79.8f, -3.0f, 5.8f);
-		//// 11
-		//Tree::CreateTreePair(m_pTree, 99.8f, 3.5f, 5.8f);
-		//// 12
-		//Tree::CreateTreePair(m_pTree, 99.8f, -8.5f, 5.8f);
-		//// 13
-		//Tree::CreateTreePair(m_pTree, 109.8f, -18.5f, 5.8f);
-		//// 14
-		//Tree::CreateTreePair(m_pTree, 109.8f, 13.5f, 5.8f);
-		//// 15
-		//Tree::CreateTreePair(m_pTree, 125.8f, -12.0f, 10.8f);
-		//Tree::CreateTreePair(m_pTree, 125.8f, -3.0f, 10.8f);
-		//Tree::CreateTreePair(m_pTree, 150.8f, -3.5f, 10.8f);
-		//Tree::CreateTreePair(m_pTree, 175.8f, -10.0f, 8.8f);
-		//Tree::CreateTreePair(m_pTree, 175.8f, 1.0f, 8.8f);
-		//// 200m
-		//Tree::CreateTreePair(m_pTree, 200.8f, -3.5f, 10.8f);
-		//Tree::CreateTreePair(m_pTree, 225.8f, -10.0f, 8.8f);
-		//Tree::CreateTreePair(m_pTree, 225.8f, 1.0f, 8.8f);
-		//Tree::CreateTreePair(m_pTree, 250.8f, -3.5f, 10.8f);
-		//Tree::CreateTreePair(m_pTree, 275.8f, -10.0f, 8.8f);
-		//Tree::CreateTreePair(m_pTree, 275.8f, 1.0f, 8.8f);
-		//// 300m
-		//Tree::CreateTreePair(m_pTree, 300.8f, -10.0f, 8.8f);
-		//Tree::CreateTreePair(m_pTree, 300.8f, 1.0f, 8.8f);
-		//Tree::CreateTreePair(m_pTree, 325.8f, -3.5f, 10.8f);
-		//Tree::CreateTreePair(m_pTree, 350.8f, -10.0f, 8.8f);
-		//Tree::CreateTreePair(m_pTree, 350.8f, 1.0f, 8.8f);
-		//Tree::CreateTreePair(m_pTree, 375.8f, -3.5f, 10.8f);
-		//// 400m
-		//Tree::CreateTreePair(m_pTree, 400.8f, -10.0f, 8.8f);
-		//Tree::CreateTreePair(m_pTree, 400.8f, 1.0f, 8.8f);
-		//Tree::CreateTreePair(m_pTree, 425.8f, 8.5f, 8.8f);
-		//Tree::CreateTreePair(m_pTree, 425.8f, -3.5f, 8.8f);
-		//Tree::CreateTreePair(m_pTree, 425.8f, -14.0f, 8.8f);
-		//Tree::CreateTreePair(m_pTree, 450.8f, -10.0f, 8.8f);
-		//Tree::CreateTreePair(m_pTree, 450.8f, 1.0f, 8.8f);
-		//Tree::CreateTreePair(m_pTree, 475.8f, -3.5f, 10.8f);
-		//// 500m
-		//Tree::CreateTreePair(m_pTree, 500.8f, -3.5f, 10.8f);
-		//Tree::CreateTreePair(m_pTree, 525.8f, 2.5f, 8.8f);
-		//Tree::CreateTreePair(m_pTree, 525.8f, -12.5f, 8.8f);
-		//Tree::CreateTreePair(m_pTree, 550.8f, -5.5f, 12.8f);
 
 		// 獲物オブジェクト
 		m_pPrey = new Prey();
@@ -443,7 +376,8 @@ void SceneGame::Update()
 	m_hitTreeThisFrame = false;
 
 	m_pPlayer->Update();
-	UpdateStageChips();
+	UpdateStageChips();// マップチップの更新
+	m_treeManager.UpdateWind(m_stageChips, m_pPlayer->GetCollisionBox().center.z);// 木の風パーティクルの更新
 	WindtoPlayer(); // 風で加速の判定
 	m_pCamera->Update();
 	GetPlayerPosZToStage();
@@ -539,6 +473,7 @@ void SceneGame::Draw()
 	m_pPlayer->Draw();
 	m_pStage->Draw();
 	m_treeManager.Draw(m_stageChips);//木の描画
+	 m_treeManager.DrawWind(m_stageChips,m_pPlayer->GetCollisionBox().center.z);// 木の風パーティクルの描画
 	m_pPrey->Draw();
 	//m_pStone->Draw();
 	for (Stone* stone : m_pStones)
