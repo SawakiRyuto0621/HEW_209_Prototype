@@ -12,8 +12,9 @@ using namespace std;
 #include "Background.h"
 #include "StartCount.h"
 #include "WindAura.h"
-#include "Fade.h"
+#include "FadeOld.h"
 #include "ScreenBlur.h"
+#include "Sound.h"
 
 // ********************  開発履歴  ********************
 // 2026/11/16  *****  陳  *****  風の情報取得、Playerの Z座標が範囲内かチェックする関数を作成
@@ -41,8 +42,8 @@ static bool fadedIn = false;
 SceneGame::SceneGame()
 	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pGround{nullptr, nullptr, nullptr}, m_pModel(nullptr)
 	, m_pStage(nullptr), m_pPrey(nullptr),/* m_pStone(nullptr), */ m_pUI(nullptr)
-	, m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_pFade(nullptr), m_ScreenBlur(nullptr)
-	, m_blurPower(0.0f), m_isBoostBlur(false)
+	, m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_pFadeOld(nullptr), m_ScreenBlur(nullptr)
+	, m_blurPower(0.0f), m_isBoostBlur(false), m_pSpeaker(nullptr), m_GameBGM(nullptr), m_WindSE(nullptr)
 {
 	for (int i = 0; i < 3; i++)
 	{
@@ -237,7 +238,7 @@ SceneGame::SceneGame()
 SceneGame::~SceneGame()
 {
 
-	if (m_pFade) { delete m_pFade; m_pFade = nullptr; }
+	if (m_pFadeOld) { delete m_pFadeOld; m_pFadeOld = nullptr; }
 
 	if (m_pFadeOld) { delete m_pFadeOld; m_pFadeOld = nullptr; }
 
@@ -477,8 +478,8 @@ void SceneGame::Update()
 	static bool GameBGM = false;
 	if(!GameBGM)
 	{
-		pSpeaker = PlaySound(m_GameBGM);
-		pSpeaker->SetVolume(1.0f);
+		m_pSpeaker = PlaySound(m_GameBGM);
+		m_pSpeaker->SetVolume(1.0f);
 		GameBGM = true;
 	}
 	//m_pGround->Update();

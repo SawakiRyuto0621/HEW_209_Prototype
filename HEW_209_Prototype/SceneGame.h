@@ -20,7 +20,7 @@ class UI;
 class Background;
 class StartCount;
 class WindAura;
-class Fade;
+class FadeOld;
 class ScreenBlur;
 
 class SceneGame : public Scene
@@ -44,10 +44,12 @@ private:
 	FadeOld* m_pFadeOld;
 	StageChip* m_pStageChip;
 	vector<StageChip*> m_stageChips;
-	State m_state;
 	ScreenBlur* m_ScreenBlur;	// 画面ブラー
 
-	
+	IXAudio2SourceVoice* m_pSpeaker;
+	//XAUDIO2_BUFFER* m_TitleBGM;
+	XAUDIO2_BUFFER* m_GameBGM;
+	XAUDIO2_BUFFER* m_WindSE;
 
 public:
 	SceneGame();
@@ -67,7 +69,6 @@ void AccBlur(); // 加速時画面ブラー
 	void CameraSetting2D();
 	void UpdateGround(); // 画面外になった地面を消して前に生成
 	void UpdateStageChips(); // 画面外のマップチップを消して前に生成
-	State GetState();
 
 
 private:
