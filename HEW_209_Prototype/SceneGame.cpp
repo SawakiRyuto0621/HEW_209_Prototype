@@ -549,7 +549,6 @@ bool SceneGame::bInWind() // Player Z座標が風の範囲内かチェック
 void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 {
 	if (!bInWind()) return; // 風の範囲外
-	PlaySound(m_WindSE); // 風のSE
 
 	if (!m_pPlayer->GetKeyPress()) return; // キーを押していない
 	DirectX::XMFLOAT3 playerSpeed = m_pPlayer->GetPlayerSpeed(); // 速度取得
@@ -572,6 +571,7 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 			}
 			// 風による加速時にブラーを有効にする
 			m_isBoostBlur = true;
+			PlaySound(m_WindSE); // 風のSE
 		}
 		else // 左旋回
 		{
@@ -609,6 +609,7 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 			}
 			// 風による加速時にブラーを有効にする
 			m_isBoostBlur = true;
+			PlaySound(m_WindSE); // 風のSE
 		}
 		if (playerSpeed.x > 0) // 右旋回
 		{
