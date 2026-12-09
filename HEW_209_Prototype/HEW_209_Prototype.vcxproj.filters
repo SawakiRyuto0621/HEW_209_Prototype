@@ -46,6 +46,18 @@
     <Filter Include="ヘッダー ファイル\System\UI">
       <UniqueIdentifier>{9c64f261-3640-4ab5-af41-6d46e6e786ed}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\Work\Tree">
+      <UniqueIdentifier>{066b146e-9616-4474-bc73-321c9fadaf2a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ヘッダー ファイル\System\Tree">
+      <UniqueIdentifier>{e3801e4d-758c-45fd-9569-4b4a51283ec7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ヘッダー ファイル\System\Fade">
+      <UniqueIdentifier>{35dc1e28-0c37-415b-b645-5ca71907f34e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\System\Fade">
+      <UniqueIdentifier>{a1fab70c-d061-4645-bff1-c27c8ed16374}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Startup.cpp">
@@ -108,9 +120,6 @@
     <ClCompile Include="GoalCamera.cpp">
       <Filter>ソース ファイル\System</Filter>
     </ClCompile>
-    <ClCompile Include="Tree.cpp">
-      <Filter>ソース ファイル\Work</Filter>
-    </ClCompile>
     <ClCompile Include="Prey.cpp">
       <Filter>ソース ファイル\Work</Filter>
     </ClCompile>
@@ -150,9 +159,6 @@
     <ClCompile Include="Timer.cpp">
       <Filter>ソース ファイル\System\UI</Filter>
     </ClCompile>
-    <ClCompile Include="TreeWind.cpp">
-      <Filter>ソース ファイル\Work</Filter>
-    </ClCompile>
     <ClCompile Include="SceneTitle.cpp">
       <Filter>ソース ファイル\Application</Filter>
     </ClCompile>
@@ -168,9 +174,6 @@
     <ClCompile Include="WindAura.cpp">
       <Filter>ソース ファイル\System</Filter>
     </ClCompile>
-    <ClCompile Include="Fade.cpp">
-      <Filter>ソース ファイル\Work</Filter>
-    </ClCompile>
     <ClCompile Include="SceneManager.cpp">
       <Filter>ソース ファイル\System</Filter>
     </ClCompile>
@@ -179,6 +182,42 @@
     </ClCompile>
     <ClCompile Include="Sound.cpp">
       <Filter>ソース ファイル\System</Filter>
+    </ClCompile>
+    <ClCompile Include="PlayerPaticle.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="ScreenBlur.cpp">
+      <Filter>ソース ファイル\System\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="TreeDefinition.cpp">
+      <Filter>ソース ファイル\Work\Tree</Filter>
+    </ClCompile>
+    <ClCompile Include="TreeManager.cpp">
+      <Filter>ソース ファイル\Work\Tree</Filter>
+    </ClCompile>
+    <ClCompile Include="Tree.cpp">
+      <Filter>ソース ファイル\Work\Tree</Filter>
+    </ClCompile>
+    <ClCompile Include="TreePair.cpp">
+      <Filter>ソース ファイル\Work\Tree</Filter>
+    </ClCompile>
+    <ClCompile Include="TreeWind.cpp">
+      <Filter>ソース ファイル\Work\Tree</Filter>
+    </ClCompile>
+    <ClCompile Include="FadeBlack.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="FadeOld.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Fade.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="StoneDefinition.cpp">
+      <Filter>ソース ファイル\Work</Filter>
+    </ClCompile>
+    <ClCompile Include="StoneManager.cpp">
+      <Filter>ソース ファイル\Work</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -236,9 +275,6 @@
     <ClInclude Include="GoalCamera.h">
       <Filter>ヘッダー ファイル\System</Filter>
     </ClInclude>
-    <ClInclude Include="Tree.h">
-      <Filter>ヘッダー ファイル\System</Filter>
-    </ClInclude>
     <ClInclude Include="Prey.h">
       <Filter>ヘッダー ファイル\System</Filter>
     </ClInclude>
@@ -278,9 +314,6 @@
     <ClInclude Include="Timer.h">
       <Filter>ヘッダー ファイル\System\UI</Filter>
     </ClInclude>
-    <ClInclude Include="TreeWind.h">
-      <Filter>ヘッダー ファイル\Stage</Filter>
-    </ClInclude>
     <ClInclude Include="SceneTitle.h">
       <Filter>ヘッダー ファイル\Application</Filter>
     </ClInclude>
@@ -299,13 +332,49 @@
     <ClInclude Include="StageChip.h">
       <Filter>ヘッダー ファイル\Stage</Filter>
     </ClInclude>
-    <ClInclude Include="Fade.h">
-      <Filter>ヘッダー ファイル\System</Filter>
-    </ClInclude>
     <ClInclude Include="SceneManager.h">
       <Filter>ヘッダー ファイル\System</Filter>
     </ClInclude>
     <ClInclude Include="Sound.h">
+      <Filter>ヘッダー ファイル\System</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayerPaticle.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="ScreenBlur.h">
+      <Filter>ヘッダー ファイル\System\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Tree.h">
+      <Filter>ヘッダー ファイル\System\Tree</Filter>
+    </ClInclude>
+    <ClInclude Include="TreeBoostConfig.h">
+      <Filter>ヘッダー ファイル\System\Tree</Filter>
+    </ClInclude>
+    <ClInclude Include="TreeDefinition.h">
+      <Filter>ヘッダー ファイル\System\Tree</Filter>
+    </ClInclude>
+    <ClInclude Include="TreeManager.h">
+      <Filter>ヘッダー ファイル\System\Tree</Filter>
+    </ClInclude>
+    <ClInclude Include="TreePair.h">
+      <Filter>ヘッダー ファイル\System\Tree</Filter>
+    </ClInclude>
+    <ClInclude Include="FadeOld.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="FadeBlack.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Fade.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="TreeWind.h">
+      <Filter>ヘッダー ファイル\System\Tree</Filter>
+    </ClInclude>
+    <ClInclude Include="StoneDefinition.h">
+      <Filter>ヘッダー ファイル\System</Filter>
+    </ClInclude>
+    <ClInclude Include="StoneManager.h">
       <Filter>ヘッダー ファイル\System</Filter>
     </ClInclude>
   </ItemGroup>

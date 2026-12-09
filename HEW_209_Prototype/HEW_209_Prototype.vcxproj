@@ -119,11 +119,15 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <BrowseInformation>true</BrowseInformation>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
+    <Bscmake>
+      <PreserveSbr>true</PreserveSbr>
+    </Bscmake>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -149,6 +153,8 @@
     <ClCompile Include="CameraDebug.cpp" />
     <ClCompile Include="CameraPlayer.cpp" />
     <ClCompile Include="DirectX.cpp" />
+    <ClCompile Include="FadeBlack.cpp" />
+    <ClCompile Include="FadeOld.cpp" />
     <ClCompile Include="Fade.cpp" />
     <ClCompile Include="Geometory.cpp" />
     <ClCompile Include="GoalCamera.cpp" />
@@ -164,6 +170,7 @@
     <ClCompile Include="Scene.cpp" />
     <ClCompile Include="SceneGame.cpp" />
     <ClCompile Include="SceneManager.cpp" />
+    <ClCompile Include="ScreenBlur.cpp" />
     <ClCompile Include="Shader.cpp" />
     <ClCompile Include="ShaderList.cpp" />
     <ClCompile Include="Sound.cpp" />
@@ -174,10 +181,15 @@
     <ClCompile Include="StartCount.cpp" />
     <ClCompile Include="Startup.cpp" />
     <ClCompile Include="Stone.cpp" />
+    <ClCompile Include="StoneDefinition.cpp" />
+    <ClCompile Include="StoneManager.cpp" />
     <ClCompile Include="Texture.cpp" />
     <ClCompile Include="Timer.cpp" />
     <ClCompile Include="Tree.cpp" />
     <ClCompile Include="Collision.cpp" />
+    <ClCompile Include="TreeDefinition.cpp" />
+    <ClCompile Include="TreeManager.cpp" />
+    <ClCompile Include="TreePair.cpp" />
     <ClCompile Include="TreeWind.cpp" />
     <ClCompile Include="UI.cpp" />
     <ClCompile Include="Wind.cpp" />
@@ -196,6 +208,8 @@
     <ClInclude Include="CameraPlayer.h" />
     <ClInclude Include="Defines.h" />
     <ClInclude Include="DirectX.h" />
+    <ClInclude Include="FadeOld.h" />
+    <ClInclude Include="FadeBlack.h" />
     <ClInclude Include="Fade.h" />
     <ClInclude Include="Geometory.h" />
     <ClInclude Include="GoalCamera.h" />
@@ -211,6 +225,7 @@
     <ClInclude Include="Scene.h" />
     <ClInclude Include="SceneGame.h" />
     <ClInclude Include="SceneManager.h" />
+    <ClInclude Include="ScreenBlur.h" />
     <ClInclude Include="Shader.h" />
     <ClInclude Include="ShaderList.h" />
     <ClInclude Include="Sound.h" />
@@ -220,10 +235,16 @@
     <ClInclude Include="StageChip.h" />
     <ClInclude Include="StartCount.h" />
     <ClInclude Include="Stone.h" />
+    <ClInclude Include="StoneDefinition.h" />
+    <ClInclude Include="StoneManager.h" />
     <ClInclude Include="Texture.h" />
     <ClInclude Include="Timer.h" />
     <ClInclude Include="Tree.h" />
     <ClInclude Include="Collision.h" />
+    <ClInclude Include="TreeBoostConfig.h" />
+    <ClInclude Include="TreeDefinition.h" />
+    <ClInclude Include="TreeManager.h" />
+    <ClInclude Include="TreePair.h" />
     <ClInclude Include="TreeWind.h" />
     <ClInclude Include="UI.h" />
     <ClInclude Include="Wind.h" />

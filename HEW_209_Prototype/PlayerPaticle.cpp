@@ -1,30 +1,30 @@
 #include "PlayerPaticle.h"
 #include "Geometory.h"
 #include "Defines.h"
+#include "ShaderList.h"
+#include <DirectXMath.h>
 
 PlayerParticle::PlayerParticle()
     : m_particleCount(3)
     , m_particleLength(3.0f)
     , m_particleSpeed(METER(0.1f))
     , m_sideOffset(1.5f)
-    , m_particleSize(0.2f)
+    , m_particleWidth(0.2f)
+    , m_particleHeight(0.2f)
     , m_isActive(false)
 {
     // パーティクル生成
     for (int i = 0; i < m_particleCount; ++i)
     {
-        // Z方向に均等に配置
         float z = -m_particleLength
             + (m_particleLength / m_particleCount) * i;
-
-        // 左側
+        
         Particle left;
         left.pos = { 0.0f, 0.0f, 0.0f };
         left.side = -m_sideOffset;
         left.offsetZ = z;
         left.speed = m_particleSpeed;
 
-        // 右側
         Particle right;
         right.pos = { 0.0f, 0.0f, 0.0f };
         right.side = m_sideOffset;
@@ -71,8 +71,7 @@ void PlayerParticle::Update(
                 0.0f);
 
         // 回転を適用
-        localPos = DirectX::XMVector3TransformNormal(
-            localPos, R);
+        localPos = DirectX::XMVector3TransformNormal(localPos, R);
 
         DirectX::XMFLOAT3 offset;
         DirectX::XMStoreFloat3(&offset, localPos);
@@ -86,32 +85,27 @@ void PlayerParticle::Update(
 
 void PlayerParticle::Draw()
 {
-
-    // エフェクトが無効なら描画しない
-    if (!m_isActive)
-        return;
+    if (!m_isActive) return;
 
     for (const Particle& particle : m_particles)
     {
-        DirectX::XMMATRIX S =
-            DirectX::XMMatrixScaling(
-                m_particleSize,
-                m_particleSize,
-                m_particleSize);
+        // 細長いパーティクル
+        DirectX::XMMATRIX S = DirectX::XMMatrixScaling(
+            m_particleWidth,
+            m_particleHeight,
+            1.0f
+        );
 
-        DirectX::XMMATRIX T =
-            DirectX::XMMatrixTranslation(
-                particle.pos.x,
-                particle.pos.y,
-                particle.pos.z);
+        DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(
+            particle.pos.x,
+            particle.pos.y,
+            particle.pos.z
+        );
 
         DirectX::XMMATRIX mat = S * T;
 
         DirectX::XMFLOAT4X4 fMat;
-
-        DirectX::XMStoreFloat4x4(
-            &fMat,
-            DirectX::XMMatrixTranspose(mat));
+        DirectX::XMStoreFloat4x4(&fMat, DirectX::XMMatrixTranspose(mat));
 
         Geometory::SetWorld(fMat);
         Geometory::DrawBox();

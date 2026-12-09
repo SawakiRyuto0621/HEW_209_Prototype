@@ -62,7 +62,7 @@ SpeedMeter::SpeedMeter()
 		g_aSpeedDigits[i].m_currentAnimNo = 0;
 	}
 	m_posWord.x = basePosX + 90.0f * g_indexWord;
-	m_posWord.y = basePosY - 20.0f;
+	m_posWord.y = basePosY;
 }
 
 
