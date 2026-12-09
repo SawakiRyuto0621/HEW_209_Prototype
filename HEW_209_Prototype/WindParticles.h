@@ -1,10 +1,15 @@
 #pragma once
+#include <DirectXMath.h>
+
+class Model;
 
 class WindParticles
 {
 private:
 	float m_pos[3];
 	float m_scale[3];
+	Model* m_pModel;
+	DirectX::XMFLOAT3 m_MaterialAmbient; // 環境光
 	//float m_fSpeed[3];
 	float m_fStartPos[3]; // ベジェ曲線初期位置
 	float m_fPaPos[3]; // ベジェ曲線制御点Pa
@@ -24,7 +29,6 @@ public:
 	WindParticles(float posZ, bool directionRight,float width,
 		int pattern, int strength); // 生成時Z座標, 右向きか、Z座標の幅、違うパーティクルのパターン、強度
 	~WindParticles();
-	void Init();
 	void Update();
 	void Draw();
 
