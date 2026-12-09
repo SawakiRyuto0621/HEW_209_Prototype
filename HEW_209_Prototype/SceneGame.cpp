@@ -71,14 +71,14 @@ SceneGame::SceneGame()
 
 	m_pStage = new Stage();
 
-	chipLength = METER(60.0f);
+	//chipLength = METER(60.0f);
 	// 1マスの間隔
-	const float cellSize = METER(10.0f);
+	//const float cellSize = METER(10.0f);
 	// 1マスの間隔
 	// 木
 	// プレイヤーの当たり判定幅を取得
 	// 木のペア間隔を計算するために使用する
-	const float playerWidth = m_pPlayer->GetCollisionBox().size.x;
+	//const float playerWidth = m_pPlayer->GetCollisionBox().size.x;
 
 	// 木の共有モデルを初期化する
 	if (!m_treeManager.Initialize())
@@ -524,11 +524,13 @@ void SceneGame::Draw()
 	m_stoneManager.Draw(m_stageChips);//石の描画
 	if (!g_bEscapeFlag)
 	{
-	for (Tree* tree : m_pTree) 
-	{
-	 m_treeManager.DrawWind(m_stageChips,m_pPlayer->GetCollisionBox().center.z);// 木の風パーティクルの描画
-	m_pPrey->Draw();
+		/*for (Tree* tree : m_pTree)
+		{*/
+			m_treeManager.DrawWind(m_stageChips, m_pPlayer->GetCollisionBox().center.z);// 木の風パーティクルの描画
+		//}
 	}
+
+	m_pPrey->Draw();
 	//m_pStone->Draw();
 	/*for (Stone* stone : m_pStones)
 	{
