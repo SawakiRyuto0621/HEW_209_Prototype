@@ -39,6 +39,7 @@ StageChip::~StageChip()
 	m_trees.clear();
 	m_pairs.clear();
 	m_treeIndices.clear();
+    m_stones.clear();
 }
 
 
@@ -229,6 +230,37 @@ bool StageChip::LoadPairMap(const std::string& filename)
 
     // 古い加速エリアを破棄する
     m_pairs.clear();
+
+    return true;
+}
+
+bool StageChip::LoadStoneMap(const string& filename)
+{
+    MapData data;
+
+    // CSV読み込み
+    if (!LoadCSV(filename, data))
+    {
+        return false;
+    }
+
+    // マップ番号が正しいか確認（0:なし, 1:石）
+    for (const auto& row : data)
+    {
+        for (const int value : row)
+        {
+            if (value < 0 || value > 1)
+            {
+                return false;
+            }
+        }
+    }
+
+    // 石マップデータを保存
+    m_stoneMap = std::move(data);
+
+    // 古い配置データを破棄する
+    m_stones.clear();
 
     return true;
 }
@@ -646,6 +678,76 @@ void StageChip::BuildPairs(float playerWidth)
     // 自動的に破棄される
 }
 
+void StageChip::BuildStones()
+{
+    // 古い配置データを破棄する
+    m_stones.clear();
+
+    // マップの行数
+    const int rowCount =
+        static_cast<int>(m_stoneMap.size());
+
+    // 生成する石の数を事前に数える
+    size_t stoneCount = 0;
+
+    for (const auto& row : m_stoneMap)
+    {
+        for (const int mapID : row)
+        {
+            if (mapID == 1)
+            {
+                ++stoneCount;
+            }
+        }
+    }
+
+    // 必要な容量を事前に確保する
+    m_stones.reserve(stoneCount);
+
+    // 石の生成
+    for (int row = 0; row < rowCount; ++row)
+    {
+        // 現在の行の列数
+        const int colCount =
+            static_cast<int>(m_stoneMap[row].size());
+
+        for (int col = 0; col < colCount; ++col)
+        {
+            // マップ番号を取得
+            const int mapID = m_stoneMap[row][col];
+
+            // 石以外の番号は処理しない
+            if (mapID != 1)
+            {
+                continue;
+            }
+
+            // マップ番号を石の種類に変換
+            const StoneType type =
+                static_cast<StoneType>(mapID);
+
+            // X座標：マップの中央を0とする
+            const float posX =
+                (col - (colCount - 1) / 2.0f) * CellSize;
+
+            // Y座標：地面を基準とする
+            const float posY = 0.25f;
+
+            // Z座標：Excelの上側が奥
+            // チップ座標は加算しない
+            const float posZ =
+                (rowCount - 1 - row) * CellSize + StartOffsetZ;
+
+            // チップ内の相対座標
+            const DirectX::XMFLOAT3 localPos =
+            { posX, posY, posZ };
+
+            // 石を配列に直接生成する
+            m_stones.emplace_back(type, localPos);
+        }
+    }
+}
+
 // チップの初期座標を設定する
 void StageChip::SetPosZ(float z)
 {
@@ -699,5 +801,10 @@ std::vector<TreePair>& StageChip::GetPairs()
 const std::vector<TreePair>&StageChip::GetPairs() const
 {
     return m_pairs;
+}
+
+const std::vector<Stone>& StageChip::GetStones() const
+{
+    return m_stones;
 }
 

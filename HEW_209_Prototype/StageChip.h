@@ -5,6 +5,7 @@
 #include <vector>
 #include "Tree.h"
 #include "TreePair.h"
+#include "Stone.h"
 using namespace std;
 
 class StageChip
@@ -26,6 +27,11 @@ private:
     // 1以上 : ペアID
     MapData m_pairMap;
 
+    // 石の配置を指定するマップ
+    // 0 : なし
+    // 1 : 石（RockA）
+    MapData m_stoneMap;
+
     // チップのワールドZ座標
     float m_posZ = 0.0f;
 
@@ -34,6 +40,9 @@ private:
 
     // 有効な加速エリア
     std::vector<TreePair> m_pairs;
+
+    // チップ内の石のデータ
+    std::vector<Stone> m_stones;
 
     // マップの各マスに対応する木の配列番号
     // -1 : 木が存在しない
@@ -62,6 +71,9 @@ public:
     // ペアIDのCSVを読み込む
     bool LoadPairMap(const string& filename);
 
+    // 石の配置CSVを読み込む
+    bool LoadStoneMap(const string& filename);
+
     // マップデータを取得する
     const MapData& GetMap() const;
 
@@ -70,6 +82,9 @@ public:
 
     // 有効な加速ペアを生成する
     void BuildPairs(float playerWidth);
+
+    // マップから石を生成する
+    void BuildStones();
 
     // チップの初期座標を設定する
     void SetPosZ(float z);
@@ -88,5 +103,8 @@ public:
 
     // 加速ペアのデータを取得する(読み取り専用）
     const std::vector<TreePair>& GetPairs() const;
+
+    // 石のデータを取得する
+    const std::vector<Stone>& GetStones() const;
 
 };

@@ -1,28 +1,27 @@
 #pragma once
-#include "Model.h"
+#include "StoneDefinition.h"
 
 class Stone
 {
 private:
-	float m_pos[3];
-	float m_scale[3];
-
-	Model* m_pModel;
-
+    StoneType m_type;
+    DirectX::XMFLOAT3 m_localPos;
 
 public:
-	Stone();
-	~Stone();
-	void Update();
-	void Draw();
+    Stone(
+        StoneType type,
+        const DirectX::XMFLOAT3& pos
+    );
 
-	void SetPos(float x, float y, float z);
-	void SetScale(float x, float y, float z);
-	DirectX::XMFLOAT3 GetPos();
+    StoneType GetType() const;
 
-	// 指定された座標リストから複数個のStoneを生成する
-	static void CreateStones(
-		std::vector<Stone*>& stones,
-		const std::vector<DirectX::XMFLOAT3>& posList);
+    const DirectX::XMFLOAT3&
+        GetLocalPos() const;
 
+    void SetLocalPos(
+        const DirectX::XMFLOAT3& pos
+    );
+
+    DirectX::XMFLOAT3
+        GetWorldPos(float chipZ) const;
 };
