@@ -32,6 +32,7 @@ constexpr float TreeBoostSpeed = 10.0f * 1000.0f / (FPS * 60 * 60);
 constexpr float TreeDevideSpeed = -1.0f * (METER(10.0f) * 100 / FPS); //（変更する時教えて）
 bool m_bTreeBoost = false;
 float chipLength;
+bool g_bEscapeFlag = false; // 敗北演出フラグ
 
 // テスト用
 static bool fadingOut = false;
@@ -39,7 +40,7 @@ static bool fadingIn = false;
 static bool fadedIn = false;
 
 SceneGame::SceneGame()
-	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pGround{nullptr, nullptr, nullptr}, m_pModel(nullptr)
+	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pCameraPlayer(nullptr), m_pGround{nullptr, nullptr, nullptr}, m_pModel(nullptr)
 	, m_pStage(nullptr), m_pPrey(nullptr),/* m_pStone(nullptr), */ m_pUI(nullptr),
 	m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_pFade(nullptr)
 {
@@ -51,21 +52,22 @@ SceneGame::SceneGame()
 	}
 
 	m_pCamera = new CameraDebug();
-	CameraPlayer* pCamera = new CameraPlayer();
-
+	//CameraPlayer* pCamera = new CameraPlayer();
+	//pCamera = new CameraPlayer();
 	m_pPlayer = new Player();
 	m_pPlayer->SetPos({ 0.0f, 1.5f, 0.0f });
-	m_pPlayer->SetScale(1.5f, 0.25f, 0.5f);
+	m_pPlayer->SetScale(2.0f, 0.25f, 0.7f);
 
-	// カメラにプレイヤーを設定（プレイヤーの作成後に呼び出し） 
-	pCamera->SetPlayer(m_pPlayer);
-	// カメラの情報をメンバー変数に記録 
-	m_pCamera = pCamera; // Camera クラスに格納するためCameraPlayerクラスではなくなる 
+	m_pCameraPlayer = new CameraPlayer();
+
+	// カメラにプレイヤーを設定
+	m_pCameraPlayer->SetPlayer(m_pPlayer);
+
+	// Camera型のポインタにも設定
+	m_pCamera = m_pCameraPlayer;
 
 	m_pStage = new Stage();
 
-	//m_pStageChip = new StageChip();
-	/*const float chipLength = METER(60.0f);*/
 	chipLength = METER(60.0f);
 	// 1マスの間隔
 	const float cellSize = METER(10.0f);
@@ -176,7 +178,7 @@ SceneGame::SceneGame()
 	// 獲物オブジェクト
 	m_pPrey = new Prey();
 	m_pPrey->SetPos(m_pPlayer);
-	m_pPrey->SetScale(1.5f, 1.5f, 1.5f);
+	m_pPrey->SetScale(2.0f, 2.0f, 2.0f);
 
 	//// 石のオブジェクト
 	//m_pStone = new Stone;
@@ -199,7 +201,7 @@ SceneGame::SceneGame()
 	// 茂み
 	m_pBush = new Bush();
 	m_pBush->SetPos(0.0f, 0.0f, 0.0f);
-	m_pBush->SetScale(35.0f, 2.0f, 20.0f);
+	m_pBush->SetScale(60.0f, 2.0f, 40.0f);
 	m_pBush->SetTimer(m_pUI->GetTimer());
 
 	// StartCount
@@ -268,6 +270,12 @@ SceneGame::~SceneGame()
 	if (m_pStage) {
 		delete m_pStage;
 		m_pStage = nullptr;
+	}
+
+	if (m_pCameraPlayer)
+	{
+		delete m_pCameraPlayer;
+		m_pCameraPlayer = nullptr;
 	}
 
 	if (m_pCamera) {
@@ -454,9 +462,21 @@ void SceneGame::Update()
 	}
 	//m_pGround->Update();
 	UpdateGround();
-	m_pPlayer->Update();
+	if (!g_bEscapeFlag)
+	{
+		m_pPlayer->Update();
+	}
+	
 	UpdateStageChips();
 	WindtoPlayer(); // 風で加速の判定
+	if (m_pUI->GetTimer()->GetTimer() <= 0.0f) // タイマーが0になったか判定
+	{
+		g_bEscapeFlag = true;
+		m_pCameraPlayer->SetEscapeCamera(m_pBush->GetPosZ());      // カメラ切り替え
+		m_pPrey->Escape(m_pBush->GetPosZ());                       // 茂みに向かって逃げてく
+		m_pPlayer->StartEscape(m_pBush->GetPosZ() - METER(20.0f)); // 追いかけるのを終える演出
+	}
+
 	m_pCamera->Update();
 	GetPlayerPosZToStage();
 	m_pStage->Update();
@@ -547,10 +567,14 @@ void SceneGame::Draw()
 	for (int i = 0; i < 3; i++) { m_pGround[i]->Draw(); }
 	m_pPlayer->Draw();
 	m_pStage->Draw();
-	for (Tree* tree : m_pTree) 
+	if (!g_bEscapeFlag)
 	{
-		tree->Draw();
+		for (Tree* tree : m_pTree)
+		{
+			tree->Draw();
+		}
 	}
+
 	m_pPrey->Draw();
 	//m_pStone->Draw();
 	for (Stone* stone : m_pStones)

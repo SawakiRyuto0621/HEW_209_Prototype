@@ -101,7 +101,10 @@ void Bush::SetTimer(Timer* timer)
 // 茂みの出現フラグ
 void Bush::BushAppearFlag()
 {
-	if (m_pTimer->GetTimer() <= 3.0f) // 設定時間より下回ったら出現
+	if (!m_pTimer)
+		return;
+
+	if (m_pTimer->GetTimer() <= 0.5f) // 設定時間より下回ったら出現
 	{
 		m_bAppear = true;
 	}
@@ -115,8 +118,17 @@ void Bush::BushAppear(float PosZ)
 {
 	if (m_bAppear && !m_bBushSet)
 	{
-		m_pos[2] = PosZ + METER(100.0f); // プレイヤーの前方に出現
+		m_pos[2] = PosZ + METER(85.0f); // プレイヤーの前方に出現
 		m_bBushSet = true;
 	}
 }
 
+float Bush::GetPosZ()
+{
+	return m_pos[2];
+}
+
+void Bush::Escape()
+{
+	m_pos[2] = m_pos[2] + METER(50.0f);
+}

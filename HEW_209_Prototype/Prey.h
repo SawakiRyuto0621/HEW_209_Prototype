@@ -15,6 +15,7 @@ private:
 	Player* m_pPlayer;
 private:
 	bool m_bAppear; // 獲物の出現フラグ
+	bool m_bEscapeEnd;
 
 public:
 	Prey();
@@ -27,4 +28,5 @@ public:
 public:
 	void PreyAppearFlag(); // 獲物の出現フラグ
 	void PreyAppear(); // 獲物の出現処理
+	void Escape(float targetZ); // 獲物が逃げる演出
 };

@@ -5,7 +5,8 @@
 
 
 CameraPlayer::CameraPlayer()
-    : m_radXZ(0.0f), m_radY(0.0f), m_radius(6.5f)
+    : m_radXZ(0.0f), m_radY(0.0f), m_radius(8.0f)
+    , m_bEscapeFlag(nullptr)
 	, m_pPlayer(nullptr), m_pPrey(nullptr)
 {
 }
@@ -16,6 +17,8 @@ CameraPlayer::~CameraPlayer()
 
 void CameraPlayer::Update()
 {
+    if (m_bEscapeFlag)
+        return;
     // プレイヤーの位置を注視点として設定 
     m_look = m_pPlayer->GetPos();
 
@@ -40,12 +43,17 @@ void CameraPlayer::SetPlayer(Player* player)
     m_pPlayer = player;
 }
 
-void CameraPlayer::SetEscape()
+void CameraPlayer::SetEscapeCamera(float bushZ)
 {
-    // プレイヤーの位置を注視点として設定 
-  /*  m_look = m_pPrey->GetPos();
+    m_bEscapeFlag = true;
 
-    m_pos.x = cos(m_radY) * -sin(m_radXZ) * m_radius + m_look.x;
-    m_pos.y = sin(m_radY) * m_radius + m_look.y;
-    m_pos.z = cos(m_radY) * -cos(m_radXZ) * m_radius + m_look.z;*/
+    // 茂み近くを見る
+    m_look.x = 0.0f;
+    m_look.y = 2.0f;
+    m_look.z = bushZ - 35.0f;
+
+    // 茂み近くでカメラ固定
+    m_pos.x = 10.0f;
+    m_pos.y = 10.0f;
+    m_pos.z = bushZ + 6.0f;
 }

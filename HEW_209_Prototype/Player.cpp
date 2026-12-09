@@ -4,7 +4,8 @@
 #include "Defines.h"
 
 constexpr float g_MinimumSpeed = METER(3.0f) / FPS; //最低限速度
-
+bool g_bEscape = false; // 獲物が逃走したときの移動フラグ
+bool g_bEscapeTurn = false;
 
 Player::Player()
 	: m_pos(0.0f, 0.0f, 0.0f)
@@ -397,5 +398,38 @@ void Player::StartBlink()
 bool Player::IsBlink()
 {
 	return m_bBlink;
+}
+
+void Player::StartEscape(float targetZ)
+{
+	g_bEscape = true;
+	m_pos.y = 3.0f;
+
+	if (!g_bEscapeTurn)
+	{
+		if (m_pos.z < targetZ) // 茂みの前まで
+		{
+			m_pos.x = 0.0f;
+			m_pos.z += METER(13.0f) / FPS;
+			if (m_pos.z >= targetZ)
+			{
+				m_pos.z = targetZ;
+				g_bEscapeTurn = true;
+			}
+		}
+	}
+	else if( m_pos.x < METER(50.0f)) // 旋回して追いかけるのを終える（仮
+	{
+		m_pos.x += METER(15.0f) / FPS;
+		m_pos.z += METER(3.0f) / FPS;
+		if (m_turnAngle > DirectX::XMConvertToRadians(-25.0f))
+			m_turnAngle -= DirectX::XMConvertToRadians(1.0f);
+	}
+	// 当たり判定を更新
+	m_collision.center = m_pos;
+	// 影をプレイヤーの真下に移動
+	m_shadowPos.x = m_pos.x;
+	m_shadowPos.z = m_pos.z;
+	m_shadowCollision.center = m_shadowPos;
 }
 
