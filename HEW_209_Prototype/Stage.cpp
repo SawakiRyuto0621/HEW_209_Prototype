@@ -20,7 +20,7 @@
 Stage::Stage()
 	: m_pos{ 0.0f, 0.0f, 0.0f }
 	, m_scale{ 1.0f, 1.0f, 1.0f }
-	, m_fWindCreatePosZ(20.0f) // 風の初期Z座標
+	, m_fWindCreatePosZ(10.0f) // 風の初期Z座標
 	, m_fWindCreatePosZPre(20.0f) // 前の風の初期Z座標を記録
 	, m_nWindStrength(0) // 風の強度をランダム生成用(０普通、１強、２弱)
 	, m_bWindDirectionRight(true) // 風の向きをランダム生成用(true右向き)
@@ -50,7 +50,7 @@ void Stage::Update()
 	//if (abs(m_fSpeed[2] / 1000 * (FPS * 60 * 60)) > 200) m_fSpeed[2] = 200.0f * 1000 / (FPS * 60 * 60);
 	//SetSpeed(m_fSpeed[0], m_fSpeed[1], m_fSpeed[2]);
 
-	if (m_fWindCreatePosZ > m_fWindCreatePosZPre + METER(50.0f)) // *************************** 距離　50m が離れると
+	if (m_fWindCreatePosZ > m_fWindCreatePosZPre + METER(45.0f)) // *************************** 距離　45m が離れると
 	{
 		m_pWind->SetWindReborn(true); // Reborn状態に
 	}
