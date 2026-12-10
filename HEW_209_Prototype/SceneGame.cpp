@@ -66,6 +66,10 @@ SceneGame::SceneGame()
 	// カメラにプレイヤーを設定
 	m_pCameraPlayer->SetPlayer(m_pPlayer);
 
+	if (m_pCamera) {
+		delete m_pCamera;
+		m_pCamera = nullptr;
+	}
 	// Camera型のポインタにも設定
 	m_pCamera = m_pCameraPlayer;
 
@@ -283,10 +287,10 @@ SceneGame::~SceneGame()
 		m_pCameraPlayer = nullptr;
 	}
 
-	if (m_pCamera) {
-		delete m_pCamera;
-		m_pCamera = nullptr;
-	}
+	//if (m_pCamera) {
+	//	delete m_pCamera;
+	//	m_pCamera = nullptr;
+	//}
 
 	if (m_pPlayer) {
 		delete m_pPlayer;
