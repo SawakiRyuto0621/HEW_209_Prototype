@@ -3,6 +3,7 @@
 #include "Model.h"
 #include "Camera.h"
 #include "Player.h"
+#include "Collision.h"
 
 class Prey
 {
@@ -15,7 +16,11 @@ private:
 	Player* m_pPlayer;
 private:
 	bool m_bAppear; // 獲物の出現フラグ
-	bool m_bEscapeEnd;
+	bool m_bEscapeEnd; // 逃走が終わったか
+	bool m_bCatchStart;
+	bool m_bCatch;
+	float m_fSpeedRate;
+	Collision::Box m_collision;
 
 public:
 	Prey();
@@ -29,4 +34,6 @@ public:
 	void PreyAppearFlag(); // 獲物の出現フラグ
 	void PreyAppear(); // 獲物の出現処理
 	void Escape(float targetZ); // 獲物が逃げる演出
+	bool IsCatch();
+	const Collision::Box& GetCollisionBox();  //Box当たり判定
 };

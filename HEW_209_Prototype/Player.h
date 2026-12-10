@@ -1,9 +1,10 @@
 #pragma once
-#include <DirectXMath.h>
+//#include <DirectXMath.h>
 #include "Collision.h"
 #include "Texture.h" 
 #include "Sprite.h" 
 #include "PlayerPaticle.h"
+#include "Model.h"
 
 class Player
 {
@@ -27,7 +28,7 @@ private:
 	Texture* m_pShadowTex;				//‰e‚ÌŒ©‚½–Ú
 	DirectX::XMFLOAT3 m_shadowPos;		//‰e‚ÌˆÊ’u
 	Collision::Box m_shadowCollision;	//‰e‚Ì“–‚½‚è”»’èî•ñ
-
+	Model* m_pModel;
 
 public:
 	Player();

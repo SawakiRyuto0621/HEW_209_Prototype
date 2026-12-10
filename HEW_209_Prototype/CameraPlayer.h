@@ -27,4 +27,5 @@ public:
 	void SetPlayer(Player* player);
 
 	void SetEscapeCamera(float bushZ);
+	void SetCatchCamera();
 };

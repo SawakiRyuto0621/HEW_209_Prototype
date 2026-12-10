@@ -57,3 +57,8 @@ void CameraPlayer::SetEscapeCamera(float bushZ)
     m_pos.y = 10.0f;
     m_pos.z = bushZ + 6.0f;
 }
+
+void CameraPlayer::SetCatchCamera()
+{
+
+}

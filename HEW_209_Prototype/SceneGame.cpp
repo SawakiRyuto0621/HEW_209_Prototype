@@ -59,7 +59,8 @@ SceneGame::SceneGame()
 	//pCamera = new CameraPlayer();
 	m_pPlayer = new Player();
 	m_pPlayer->SetPos({ 0.0f, 1.5f, 0.0f });
-	m_pPlayer->SetScale(2.0f, 0.25f, 0.7f);
+	m_pPlayer->SetScale(1.5f, 3.0f, 1.0f);
+	//m_pPlayer->SetScale(1.0f, 1.0f, 1.0f);
 
 	m_pCameraPlayer = new CameraPlayer();
 
@@ -171,7 +172,7 @@ SceneGame::SceneGame()
 	// 獲物オブジェクト
 	m_pPrey = new Prey();
 	m_pPrey->SetPos(m_pPlayer);
-	m_pPrey->SetScale(2.0f, 2.0f, 2.0f);
+	m_pPrey->SetScale(1.25f, 1.25f, 1.25f);
 
 	//// 石のオブジェクト
 	//m_pStone = new Stone;
@@ -334,7 +335,7 @@ bool SceneGame::Init()
 
 		// 獲物オブジェクト
 		m_pPrey = new Prey();
-		m_pPrey->SetPos(m_pPlayer);
+		//m_pPrey->SetPos(m_pPlayer);
 		m_pPrey->SetScale(1.5f, 1.5f, 1.5f);
 
 		//// 石のオブジェクト
@@ -443,6 +444,16 @@ void SceneGame::Update()
 	AccBlur(); // 画面ブラー
 
 	m_pPrey->Update();
+
+	Collision::Box playerCollision = m_pPlayer->GetCollisionBox();
+	Collision::Box preyCollision = m_pPrey->GetCollisionBox();
+
+	// 当たり判定を元に衝突判定を実施
+	Collision::Result result = Collision::Hit(playerCollision, preyCollision);
+	if (result.isHit)
+	{
+		//m_pCameraPlayer->SetEscapeCamera(m_pBush->GetPosZ());
+	}
 	//m_pStone->Update();
 	/*for (Stone* stone : m_pStones)
 	{

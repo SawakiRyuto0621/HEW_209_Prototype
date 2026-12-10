@@ -2,6 +2,7 @@
 #include "Geometory.h"
 #include "Input.h"
 #include "Defines.h"
+#include "ShaderList.h"
 
 constexpr float g_MinimumSpeed = METER(3.0f) / FPS; //最低限速度
 bool g_bEscape = false; // 獲物が逃走したときの移動フラグ
@@ -30,6 +31,11 @@ Player::Player()
 
 	// プレイヤーの当たり判定サイズ
 	m_collision.size = DirectX::XMFLOAT3(5.0f, 5.0f, 5.0f);
+
+	m_pModel = new Model();
+	if (!m_pModel->Load("Assets/Model/Falcon.fbx", 0.03f)) {
+		MessageBox(NULL, "Falcon.fbx.fbx", "error", MB_OK);
+	}
 
 	m_pShadowTex = new Texture();
 	if (FAILED(m_pShadowTex->Create("Assets/Texture/Shadow.png")))
@@ -170,29 +176,43 @@ void Player::Draw()
 {
 	// 変換行列の計算
 	DirectX::XMMATRIX mat;
+	// Falconモデルの向きを調整
+	DirectX::XMMATRIX ModelRotation =
+		DirectX::XMMatrixRotationX(
+			DirectX::XMConvertToRadians(90.0f));
 
-	if (m_bTurn)
-	{
-		DirectX::XMMATRIX Z = DirectX::XMMatrixRotationZ(m_turnAngle);
-		DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos.x, m_pos.y, m_pos.z);
-		DirectX::XMMATRIX S =DirectX::XMMatrixScaling(m_scale.x, m_scale.y, m_scale.z);
-		mat = S * Z * T;
-	}
-	else if (m_bUpDown)
-	{
-		DirectX::XMMATRIX X = DirectX::XMMatrixRotationX(m_upAngle);
-		DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos.x, m_pos.y, m_pos.z);
-		DirectX::XMMATRIX S = DirectX::XMMatrixScaling(m_scale.x, m_scale.y, m_scale.z);
-		mat = S * X * T;
-	}
-	else
-	{
-		DirectX::XMMATRIX Z = DirectX::XMMatrixRotationZ(m_turnAngle);
-		DirectX::XMMATRIX X = DirectX::XMMatrixRotationX(m_upAngle);
-		DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos.x, m_pos.y, m_pos.z);
-		DirectX::XMMATRIX S = DirectX::XMMatrixScaling(m_scale.x, m_scale.y, m_scale.z);
-		mat = S * X * Z * T;
-	}
+	DirectX::XMMATRIX ModelRotationY =
+		DirectX::XMMatrixRotationY(
+			DirectX::XMConvertToRadians(180.0f));
+	DirectX::XMMATRIX Z = DirectX::XMMatrixRotationZ(m_turnAngle);
+	DirectX::XMMATRIX X = DirectX::XMMatrixRotationX(m_upAngle);
+	DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos.x, m_pos.y, m_pos.z);
+	DirectX::XMMATRIX S = DirectX::XMMatrixScaling(m_scale.x, m_scale.y, m_scale.z);
+
+	mat = S * ModelRotation * ModelRotationY * X * Z * T;
+
+	//if (m_bTurn)
+	//{
+	//	DirectX::XMMATRIX Z = DirectX::XMMatrixRotationZ(m_turnAngle);
+	//	DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos.x, m_pos.y, m_pos.z);
+	//	DirectX::XMMATRIX S =DirectX::XMMatrixScaling(m_scale.x, m_scale.y, m_scale.z);
+	//	mat = S * ModelRotation  * Z * T;
+	//}
+	//else if (m_bUpDown)
+	//{
+	//	DirectX::XMMATRIX X = DirectX::XMMatrixRotationX(m_upAngle);
+	//	DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos.x, m_pos.y, m_pos.z);
+	//	DirectX::XMMATRIX S = DirectX::XMMatrixScaling(m_scale.x, m_scale.y, m_scale.z);
+	//	mat = S * ModelRotation * X * T;
+	//}
+	//else
+	//{
+	//	DirectX::XMMATRIX Z = DirectX::XMMatrixRotationZ(m_turnAngle);
+	//	DirectX::XMMATRIX X = DirectX::XMMatrixRotationX(m_upAngle);
+	//	DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos.x, m_pos.y, m_pos.z);
+	//	DirectX::XMMATRIX S = DirectX::XMMatrixScaling(m_scale.x, m_scale.y, m_scale.z);
+	//	mat = S * ModelRotation  * X * Z * T;
+	//}
 	// プレイヤーの行列を保存
 	DirectX::XMFLOAT4X4 fMat;
 	DirectX::XMStoreFloat4x4(&fMat,DirectX::XMMatrixTranspose(mat));
@@ -258,8 +278,51 @@ void Player::Draw()
 		// プレイヤーの描画
 		DirectX::XMStoreFloat4x4(&fMat, DirectX::XMMatrixTranspose(mat));
 
-		Geometory::SetWorld(fMat);
-		Geometory::DrawBox();
+		//描画処理
+		if (m_pModel)
+		{
+			// モデルを表示するためのワールド行列を計算 
+
+			ShaderList::SetWorld(fMat);
+
+			// モデルに使用する各種シェーダーを設定 
+			m_pModel->SetVertexShader(ShaderList::GetVS(ShaderList::VS_WORLD));
+			//m_pModel->SetVertexShader(ShaderList::GetVS(ShaderList::VS_ANIME));
+			m_pModel->SetPixelShader(ShaderList::GetPS(ShaderList::PS_LAMBERT));
+
+			// メッシュ別にモデルを表示 
+			for (int i = 0; i < m_pModel->GetMeshNum(); ++i)
+			{
+				// モデルのメッシュを取得 
+				//const Model::Mesh* mesh = m_pModel->GetMesh(i);
+
+				const Model::Mesh* mesh = m_pModel->GetMesh(i);
+
+				/*DirectX::XMFLOAT4X4 bones[200];
+				for (int boneIdx = 0; boneIdx < mesh->bones.size(); ++boneIdx)
+				{
+					const Model::Bone& bone = mesh->bones[boneIdx];
+					DirectX::XMStoreFloat4x4(
+						&bones[boneIdx],
+						DirectX::XMMatrixTranspose(bone.invOffset * m_pModel->GetBoneMatrix(bone.nodeIndex))
+					);
+				}
+				ShaderList::SetBones(bones);*/
+
+				// メッシュに割り当てられているマテリアルを取得 
+				Model::Material material = *m_pModel->GetMaterial(mesh->materialID);
+
+				// シェーダーへマテリアルを設定 
+				ShaderList::SetMaterial(material);
+
+				// モデルの描画(内部的に一括で行っていた描画処理を、メッシュごとの描画処理に変更) 
+				m_pModel->Draw(i);
+			}
+		}
+
+
+		/*Geometory::SetWorld(fMat);
+		Geometory::DrawBox();*/
 
 		Sprite::SetColor({
 		1.0f, 1.0f, 1.0f, 1.0f
@@ -269,10 +332,10 @@ void Player::Draw()
 	// パーティクル描画
 	m_playerParticle.Draw();
 
-#if _DEBUG
-	// 当たり判定のデバッグ表示
-	Collision::Draw(m_collision);
-#endif
+//#if _DEBUG
+//	// 当たり判定のデバッグ表示
+//	Collision::Draw(m_collision);
+//#endif
 }
 void Player::SetPos(DirectX::XMFLOAT3 pos)
 {

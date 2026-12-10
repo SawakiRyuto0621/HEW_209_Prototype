@@ -208,7 +208,6 @@ void Model::Draw(int meshNo)
 }
 
 
-
 /*
 * @brief Assimpでデータの読み込み
 * @param[in] file 読み込み先パス
@@ -231,6 +230,8 @@ const void* Model::LoadAssimpScene(const char* file)
 
 	// assimpで読み込み
 	importer.SetPropertyBool(AI_CONFIG_IMPORT_FBX_PRESERVE_PIVOTS, false);
+	/*importer.SetPropertyBool(
+		AI_CONFIG_IMPORT_FBX_READ_ANIMATIONS, false);*/
 	const aiScene* pScene = importer.ReadFile(file, flag);
 #ifdef _DEBUG
 	if (!pScene)

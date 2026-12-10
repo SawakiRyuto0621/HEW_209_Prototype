@@ -11,16 +11,24 @@ Prey::Prey()
 	:m_pos{0.0f,0.0f,0.0f}
 	,m_scale{1.0f,1.0f,1.0f}
 	//,m_pCamera(nullptr)
-	,m_pModel(nullptr)
-	,m_pPlayer(nullptr)
-	,m_bAppear(false)
-	,m_bEscapeEnd(false)
+	,m_pModel(nullptr), m_pPlayer(nullptr), m_bAppear(false)
+	,m_bEscapeEnd(false), m_bCatchStart(false), m_bCatch(false)
+	,m_fSpeedRate(0.93f), m_collision{{0.0f,0.0f,0.0f}, {1.0f, 1.0f, 1.0f}}
 {
+	m_collision.size = DirectX::XMFLOAT3(5.0f, 5.0f, 5.0f);
 	// 獲物のモデル(仮)
 	m_pModel = new Model();
 	if (!m_pModel->Load("Assets/Model/character_duck.fbx", 1.0f)) {
 		MessageBox(NULL, "character_duck.fbx", "error", MB_OK);
 	}
+	/*if (!m_pModel->Load("Assets/Model/usagi/仮走りアニメーション.fbx", 1.0f)) {
+		MessageBox(NULL, "character_duck.fbx.fbx", "error", MB_OK);
+	}*/
+
+	/*m_pModel->Load("Assets/Model/UsagiRunning.fbx", 1.0f);
+	m_pModel->AddAnimation("Assets/Model/UsagiRunning.fbx");
+	
+	m_pModel->PlayAnime(0, true);*/
 }
 
 Prey::~Prey()
@@ -38,8 +46,10 @@ Prey::~Prey()
 
 void Prey::Update()
 {
-	if (g_bEscapeStart)
-		return;
+	//m_pModel->Step(1.0f / 60.0f);
+	if (g_bEscapeStart) return;
+
+	//if (m_bCatch) return;
 
 	//デバック用
 	if(1)
@@ -50,16 +60,32 @@ void Prey::Update()
 
 	PreyAppearFlag(); // 獲物の出現判定
 
+	
 
 	if (m_bAppear)
 	{
 		float playerSpeed = m_pPlayer->GetPlayerSpeed().z; // プレイヤーの速度を取得
 
-		m_pos[2] += playerSpeed; // プレイヤーの速度に合わせて獲物が前進
-	
+		if (m_pPlayer->GetPosZ() > 500.0f)
+		{
+			if (m_pos[2] < m_pPlayer->GetPosZ())
+			{
+				m_pos[2] = m_pPlayer->GetPosZ();
+			}
+			else
+			{
+				m_pos[2] += playerSpeed * m_fSpeedRate;
+			}
+		}
+		else
+		{
+			m_pos[2] += playerSpeed; // プレイヤーの速度に合わせて獲物が前進
+		}
 	}
 	
-
+	m_collision.center.x = m_pos[0];
+	m_collision.center.y = m_pos[1];
+	m_collision.center.z = m_pos[2];
 }
 
 void Prey::Draw()
@@ -89,6 +115,7 @@ void Prey::Draw()
 
 		// モデルに使用する各種シェーダーを設定 
 		m_pModel->SetVertexShader(ShaderList::GetVS(ShaderList::VS_WORLD));
+		//m_pModel->SetVertexShader(ShaderList::GetVS(ShaderList::VS_ANIME));
 		m_pModel->SetPixelShader(ShaderList::GetPS(ShaderList::PS_LAMBERT));
 
 		// メッシュ別にモデルを表示 
@@ -96,6 +123,17 @@ void Prey::Draw()
 		{
 			// モデルのメッシュを取得 
 			const Model::Mesh* mesh = m_pModel->GetMesh(i);
+
+			/*DirectX::XMFLOAT4X4 bones[200];
+			for (int boneIdx = 0; boneIdx < mesh->bones.size(); ++boneIdx)
+			{
+				const Model::Bone& bone = mesh->bones[boneIdx];
+				DirectX::XMStoreFloat4x4(
+					&bones[boneIdx],
+					DirectX::XMMatrixTranspose(bone.invOffset * m_pModel->GetBoneMatrix(bone.nodeIndex))
+				);
+			}
+			ShaderList::SetBones(bones);*/
 
 			// メッシュに割り当てられているマテリアルを取得 
 			Model::Material material = *m_pModel->GetMaterial(mesh->materialID);
@@ -111,12 +149,19 @@ void Prey::Draw()
 	////描画処理
 	//Geometory::SetWorld(fMat);
 	//Geometory::DrawBox();
-
+#if _DEBUG
+	// 当たり判定のデバッグ表示
+	Collision::Draw(m_collision);
+#endif
 }
 
 void Prey::SetPos(Player* player)
 {
 	m_pPlayer = player;
+	
+	/*m_collision.center.x = x;
+	m_collision.center.y = y;
+	m_collision.center.z = z;*/
 }
 
 void Prey::SetScale(float x, float y, float z)
@@ -124,6 +169,10 @@ void Prey::SetScale(float x, float y, float z)
 	m_scale[0] = x;
 	m_scale[1] = y;
 	m_scale[2] = z;
+
+	m_collision.size.x = 1.0f * x;
+	m_collision.size.y = 1.0f * y;
+	m_collision.size.z = 1.0f * z;
 }
 
 void Prey::PreyAppearFlag()
@@ -162,4 +211,14 @@ void Prey::Escape(float targetZ)
 		m_bAppear = false;
 	}
 	
+}
+
+bool Prey::IsCatch()
+{
+	return m_bCatch;
+}
+
+const Collision::Box& Prey::GetCollisionBox()
+{
+	return m_collision;
 }
