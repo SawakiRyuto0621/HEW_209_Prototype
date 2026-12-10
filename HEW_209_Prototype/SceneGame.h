@@ -13,6 +13,8 @@
 #include "StageChip.h" 
 #include "TreeManager.h"
 #include "Sound.h"
+#include "StoneManager.h"
+#include "CameraPlayer.h"
 
 
 class Stage;
@@ -27,15 +29,16 @@ class SceneGame : public Scene
 {
 private:
 	
-	Player* m_pPlayer; //プレイヤー
+	Player* m_pPlayer;               //プレイヤー
 	Camera* m_pCamera;
-	Ground* m_pGround[3]; //地面オブジェクト
+	CameraPlayer* m_pCameraPlayer;
+	Ground* m_pGround[3];            //地面オブジェクト
 	Model* m_pModel;
 	Stage* m_pStage; // ステージ
 	//std::vector<Tree*> m_pTree; //木オブジェクトを管理するコンテナ
 	Prey* m_pPrey; //獲物
 	//Stone* m_pStone;	// 石
-	std::vector<Stone*> m_pStones; //石オブジェクトを管理するコンテナ
+	//std::vector<Stone*> m_pStones; //石オブジェクトを管理するコンテナ
 	UI* m_pUI; // UI
 	Background* m_pBg; // Background
 	Bush* m_pBush; // 茂み
@@ -48,6 +51,7 @@ private:
 	TreeManager m_treeManager;			// 木の共有モデル・処理管理
 	DirectX::XMFLOAT3 m_prevPlayerPos{};// 移動前のプレイヤー衝突判定中心
 	bool m_hitTreeThisFrame = false;	// 木への衝突状態
+	StoneManager m_stoneManager;
 
 	IXAudio2SourceVoice* m_pSpeaker;
 	//XAUDIO2_BUFFER* m_TitleBGM;

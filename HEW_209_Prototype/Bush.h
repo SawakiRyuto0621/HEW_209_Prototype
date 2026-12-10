@@ -23,4 +23,8 @@ public:
 	void BushAppearFlag();
 	void BushAppear(float PosZ);
 
+	float GetPosZ();
+
+	void Escape(); // Šl•¨“¦‘–‚Ì–Î‚İ‚ÌˆÊ’u’²®
+
 };

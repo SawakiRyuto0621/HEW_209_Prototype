@@ -33,6 +33,7 @@ constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60);
 constexpr float TreeBoostSpeed = 80.0f * 1000.0f / (FPS * 60 * 60);
 constexpr float TreeDevideSpeed = -1.0f * (METER(10.0f) * 100 / FPS); //（変更する時教えて）
 constexpr float chipLength = METER(60.0f);	// マップチップの長さ（Z方向）
+bool g_bEscapeFlag = false; // 敗北演出フラグ
 
 // テスト用
 static bool fadingOut = false;
@@ -40,11 +41,11 @@ static bool fadingIn = false;
 static bool fadedIn = false;
 
 SceneGame::SceneGame()
-	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pGround{nullptr, nullptr, nullptr}, m_pModel(nullptr)
+	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pCameraPlayer(nullptr), m_pGround{nullptr, nullptr, nullptr}, m_pModel(nullptr)
 	, m_pStage(nullptr), m_pPrey(nullptr),/* m_pStone(nullptr), */ m_pUI(nullptr)
 	, m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_ScreenBlur(nullptr)
 	, m_blurPower(0.0f), m_isBoostBlur(false), m_prevPlayerPos{ 0.0f, 0.0f, 0.0f }, m_hitTreeThisFrame(false)
-	, m_treeManager(), m_pFadeOld(nullptr), m_pSpeaker(nullptr), m_GameBGM(nullptr), m_WindSE(nullptr)
+	, m_treeManager(), m_stoneManager(), m_pFadeOld(nullptr), m_pSpeaker(nullptr), m_GameBGM(nullptr), m_WindSE(nullptr)
 {
 	for (int i = 0; i < 3; i++)
 	{
@@ -54,19 +55,35 @@ SceneGame::SceneGame()
 	}
 
 	m_pCamera = new CameraDebug();
-	CameraPlayer* pCamera = new CameraPlayer();
-
+	//CameraPlayer* pCamera = new CameraPlayer();
+	//pCamera = new CameraPlayer();
 	m_pPlayer = new Player();
 	m_pPlayer->SetPos({ 0.0f, 1.5f, 0.0f });
-	m_pPlayer->SetScale(1.5f, 0.25f, 0.5f);
+	m_pPlayer->SetScale(2.0f, 0.25f, 0.7f);
 
-	// カメラにプレイヤーを設定（プレイヤーの作成後に呼び出し） 
-	pCamera->SetPlayer(m_pPlayer);
-	// カメラの情報をメンバー変数に記録 
-	m_pCamera = pCamera; // Camera クラスに格納するためCameraPlayerクラスではなくなる 
+	m_pCameraPlayer = new CameraPlayer();
+
+	// カメラにプレイヤーを設定
+	m_pCameraPlayer->SetPlayer(m_pPlayer);
+
+	// Camera型のポインタにも設定
+	m_pCamera = m_pCameraPlayer;
 
 	m_pStage = new Stage();
 
+	//chipLength = METER(60.0f);
+	// 1マスの間隔
+	//const float cellSize = METER(10.0f);
+	// 1マスの間隔
+	// 木
+	// プレイヤーの当たり判定幅を取得
+	// 木のペア間隔を計算するために使用する
+	//const float playerWidth = m_pPlayer->GetCollisionBox().size.x;
+
+	// 木の共有モデルを初期化する
+	if (!m_treeManager.Initialize())
+	// 1マスの間隔
+	const float cellSize = METER(10.0f);
 
 	// 木
 	// プレイヤーの当たり判定幅を取得
@@ -78,6 +95,11 @@ SceneGame::SceneGame()
 	{
 		MessageBoxA(nullptr,"Tree Manager Initialization Failed","Error",MB_OK);
 	}
+	// 石の共有モデルを初期化する
+	if(!m_stoneManager.Initialize()) 
+	{
+		MessageBoxA(nullptr, "Stone Manager Initialization Failed", "Error", MB_OK);
+	}
 
 	//========マップチップの生成=======
 	// 木の配置CSVとペアCSVをセットで管理する
@@ -85,15 +107,16 @@ SceneGame::SceneGame()
 	{
 		const char* treeMap;
 		const char* pairMap;
+		const char* stoneMap;
 	};
 
 	// 使用するマップチップの一覧
 	// マップを増やす場合はここに追記する
 	const MapFile mapFiles[] =
 	{
-		{ "Maps/map.csv",  "Maps/map_pair.csv" },
-		{ "Maps/map2.csv", "Maps/map2_pair.csv" },
-		{ "Maps/map3.csv", "Maps/map3_pair.csv" },
+		{ "Maps/map.csv",  "Maps/map_pair.csv",  "Maps/map_stone.csv"  }, 
+		{ "Maps/map2.csv", "Maps/map2_pair.csv", "Maps/map2_stone.csv" }, 
+		{ "Maps/map3.csv", "Maps/map3_pair.csv", "Maps/map3_stone.csv" },
 	};
 
 	// 登録されているマップを順番に生成する
@@ -130,6 +153,12 @@ SceneGame::SceneGame()
 			chip->BuildTrees();
 		}
 
+		// 石の配置CSVを読み込んで生成する(お飾り用のため失敗してもチップ生成は継続)
+		if (chip->LoadStoneMap(file.stoneMap))
+		{
+			chip->BuildStones();
+		}
+
 		// 生成したチップを管理配列に登録する
 		m_stageChips.push_back(chip);
 	}
@@ -138,19 +167,19 @@ SceneGame::SceneGame()
 	// 獲物オブジェクト
 	m_pPrey = new Prey();
 	m_pPrey->SetPos(m_pPlayer);
-	m_pPrey->SetScale(1.5f, 1.5f, 1.5f);
+	m_pPrey->SetScale(2.0f, 2.0f, 2.0f);
 
 	//// 石のオブジェクト
 	//m_pStone = new Stone;
 	//m_pStone->SetPos(3.0f, 0.3f, 3.0f);
 	//m_pStone->SetScale(0.5f, 0.5f, 0.5f);
-	const std::vector<DirectX::XMFLOAT3> stonePosList = {
-		{  3.0f, 0.3f,  3.0f },
-		{ -4.0f, 0.3f, 15.0f },
-		{  5.5f, 0.3f, 32.0f },
-		{ -2.5f, 0.3f, 55.0f },
-	};
-	Stone::CreateStones(m_pStones, stonePosList);
+	//const std::vector<DirectX::XMFLOAT3> stonePosList = {
+	//	{  3.0f, 0.3f,  3.0f },
+	//	{ -4.0f, 0.3f, 15.0f },
+	//	{  5.5f, 0.3f, 32.0f },
+	//	{ -2.5f, 0.3f, 55.0f },
+	//};
+	//Stone::CreateStones(m_pStones, stonePosList);
 
 	// UI
 	m_pUI = new UI();
@@ -161,7 +190,7 @@ SceneGame::SceneGame()
 	// 茂み
 	m_pBush = new Bush();
 	m_pBush->SetPos(0.0f, 0.0f, 0.0f);
-	m_pBush->SetScale(35.0f, 2.0f, 20.0f);
+	m_pBush->SetScale(60.0f, 2.0f, 40.0f);
 	m_pBush->SetTimer(m_pUI->GetTimer());
 
 	// StartCount
@@ -220,11 +249,11 @@ SceneGame::~SceneGame()
 		delete m_pStone;
 		m_pStone = nullptr;
 	}*/
-	for (Stone* stone : m_pStones)
-	{
-		delete stone;
-	}
-	m_pStones.clear();
+	//for (Stone* stone : m_pStones)
+	//{
+	//	delete stone;
+	//}
+	//m_pStones.clear();
 
 	if (m_pPrey) {
 		delete m_pPrey;
@@ -241,9 +270,17 @@ SceneGame::~SceneGame()
 
 	m_stageChips.clear();
 
+	m_stoneManager.Release();
+
 	if (m_pStage) {
 		delete m_pStage;
 		m_pStage = nullptr;
+	}
+
+	if (m_pCameraPlayer)
+	{
+		delete m_pCameraPlayer;
+		m_pCameraPlayer = nullptr;
 	}
 
 	if (m_pCamera) {
@@ -300,13 +337,13 @@ bool SceneGame::Init()
 		//m_pStone = new Stone;
 		//m_pStone->SetPos(3.0f, 0.3f, 3.0f);
 		//m_pStone->SetScale(0.5f, 0.5f, 0.5f);
-		const std::vector<DirectX::XMFLOAT3> stonePosList = {
-			{  3.0f, 0.3f,  3.0f },
-			{ -4.0f, 0.3f, 15.0f },
-			{  5.5f, 0.3f, 32.0f },
-			{ -2.5f, 0.3f, 55.0f },
-		};
-		Stone::CreateStones(m_pStones, stonePosList);
+		//const std::vector<DirectX::XMFLOAT3> stonePosList = {
+		//	{  3.0f, 0.3f,  3.0f },
+		//	{ -4.0f, 0.3f, 15.0f },
+		//	{  5.5f, 0.3f, 32.0f },
+		//	{ -2.5f, 0.3f, 55.0f },
+		//};
+		//Stone::CreateStones(m_pStones, stonePosList);
 
 		// UI
 		m_pUI = new UI();
@@ -365,7 +402,7 @@ void SceneGame::Update()
 	if(!GameBGM)
 	{
 		m_pSpeaker = PlaySound(m_GameBGM);
-		m_pSpeaker->SetVolume(1.0f);
+		m_pSpeaker->SetVolume(0.1f);
 		GameBGM = true;
 	}
 	//m_pGround->Update();
@@ -375,10 +412,21 @@ void SceneGame::Update()
 	m_prevPlayerPos = m_pPlayer->GetCollisionBox().center;
 	m_hitTreeThisFrame = false;
 
-	m_pPlayer->Update();
+	if (!g_bEscapeFlag)
+	{
+		m_pPlayer->Update();
+	}
 	UpdateStageChips();// マップチップの更新
 	m_treeManager.UpdateWind(m_stageChips, m_pPlayer->GetCollisionBox().center.z);// 木の風パーティクルの更新
 	WindtoPlayer(); // 風で加速の判定
+	if (m_pUI->GetTimer()->GetTimer() <= 0.0f) // タイマーが0になったか判定
+	{
+		g_bEscapeFlag = true;
+		m_pCameraPlayer->SetEscapeCamera(m_pBush->GetPosZ());      // カメラ切り替え
+		m_pPrey->Escape(m_pBush->GetPosZ());                       // 茂みに向かって逃げてく
+		m_pPlayer->StartEscape(m_pBush->GetPosZ() - METER(20.0f)); // 追いかけるのを終える演出
+	}
+
 	m_pCamera->Update();
 	GetPlayerPosZToStage();
 	m_pStage->Update();
@@ -392,10 +440,10 @@ void SceneGame::Update()
 
 	m_pPrey->Update();
 	//m_pStone->Update();
-	for (Stone* stone : m_pStones)
+	/*for (Stone* stone : m_pStones)
 	{
 		stone->Update();
-	}
+	}*/
 	float speedPlayer = abs(m_pPlayer->GetPlayerSpeed().z * FPS/* / (1000 * 60 * 60)*/); // m / FPS -> km / H (今は実際はm/s)
 	m_pUI->SetSpeed(speedPlayer);
 	m_pUI->Update();
@@ -473,13 +521,21 @@ void SceneGame::Draw()
 	m_pPlayer->Draw();
 	m_pStage->Draw();
 	m_treeManager.Draw(m_stageChips);//木の描画
-	 m_treeManager.DrawWind(m_stageChips,m_pPlayer->GetCollisionBox().center.z);// 木の風パーティクルの描画
+	m_stoneManager.Draw(m_stageChips);//石の描画
+	if (!g_bEscapeFlag)
+	{
+		/*for (Tree* tree : m_pTree)
+		{*/
+			m_treeManager.DrawWind(m_stageChips, m_pPlayer->GetCollisionBox().center.z);// 木の風パーティクルの描画
+		//}
+	}
+
 	m_pPrey->Draw();
 	//m_pStone->Draw();
-	for (Stone* stone : m_pStones)
+	/*for (Stone* stone : m_pStones)
 	{
 		stone->Draw();
-	}
+	}*/
 	// ブラー用の描画終了
 	if (m_ScreenBlur)
 	{
@@ -534,7 +590,6 @@ bool SceneGame::bInWind() // Player Z座標が風の範囲内かチェック
 void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 {
 	if (!bInWind()) return; // 風の範囲外
-	PlaySound(m_WindSE); // 風のSE
 
 	if (!m_pPlayer->GetKeyPress()) return; // キーを押していない
 	DirectX::XMFLOAT3 playerSpeed = m_pPlayer->GetPlayerSpeed(); // 速度取得
@@ -557,6 +612,7 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 			}
 			// 風による加速時にブラーを有効にする
 			m_isBoostBlur = true;
+			PlaySound(m_WindSE); // 風のSE
 		}
 		else // 左旋回
 		{
@@ -594,6 +650,7 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 			}
 			// 風による加速時にブラーを有効にする
 			m_isBoostBlur = true;
+			PlaySound(m_WindSE); // 風のSE
 		}
 		if (playerSpeed.x > 0) // 右旋回
 		{

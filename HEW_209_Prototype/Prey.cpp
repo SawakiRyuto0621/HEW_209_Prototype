@@ -5,6 +5,8 @@
 #include "Defines.h"
 #include "Input.h"
 
+bool g_bEscapeStart = false;
+
 Prey::Prey()
 	:m_pos{0.0f,0.0f,0.0f}
 	,m_scale{1.0f,1.0f,1.0f}
@@ -12,6 +14,7 @@ Prey::Prey()
 	,m_pModel(nullptr)
 	,m_pPlayer(nullptr)
 	,m_bAppear(false)
+	,m_bEscapeEnd(false)
 {
 	// 獲物のモデル(仮)
 	m_pModel = new Model();
@@ -35,6 +38,9 @@ Prey::~Prey()
 
 void Prey::Update()
 {
+	if (g_bEscapeStart)
+		return;
+
 	//デバック用
 	if(1)
 	if (IsKeyPress('O'))
@@ -128,7 +134,7 @@ void Prey::PreyAppearFlag()
 		m_bAppear = true;
 
 		// プレイヤーの前方に出現
-		m_pos[2] = m_pPlayer->GetPosZ() + METER(20.0f);
+		m_pos[2] = m_pPlayer->GetPosZ() + METER(25.0f);
 	}
 }
 
@@ -137,7 +143,23 @@ void Prey::PreyAppear()
 	if (m_pPlayer && m_bAppear)
 	{
 		// プレイヤーの前方に獲物を出現
-		m_pos[2] = m_pPlayer->GetPosZ() + METER(10.0f);
+		m_pos[2] = m_pPlayer->GetPosZ() + METER(15.0f);
 	}
 }
 
+void Prey::Escape(float targetZ)
+{
+	if (m_bEscapeEnd)
+		return;
+
+	g_bEscapeStart = true;
+
+	m_pos[2] += METER(15.0f) / FPS;
+
+	if (m_pos[2] > targetZ) //茂みまで逃げたかの判定
+	{
+		m_bEscapeEnd = true;
+		m_bAppear = false;
+	}
+	
+}
