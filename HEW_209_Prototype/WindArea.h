@@ -11,12 +11,13 @@ private:
 	//float m_fAccelerateWithPlayer;
 	bool m_bWindReborn; // Reborn状態
 	bool m_bDirectionRight;
+	int m_nStrength; // 強度
 	Texture* m_pWindTex;				//風の２Dエフェクト
 	DirectX::XMFLOAT3 m_WindEffectPos;		//風の２Dエフェクト位置
 
 
 public:
-	WindArea(float posZ,bool directionRight, float width);
+	WindArea(float posZ,bool directionRight, float width, int strength);
 	~WindArea();
 	void Update();
 	void Draw();

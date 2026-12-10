@@ -15,19 +15,20 @@ constexpr int g_AnimScoreSplitY = 8; // 画像の分割数(縦)
 struct TWIND {
 	DirectX::XMFLOAT2 m_posTexCoord;
 	bool m_use;
-	int m_currentAnimNo;
+	float m_currentAnimNo;
 };
-static int g_currentAnimNo;
+static float g_currentAnimNo;
 
-WindArea::WindArea(float posZ, bool directionRight, float width)
+WindArea::WindArea(float posZ, bool directionRight, float width, int strength)
 	: m_pos{ 0.0f, 0.0f, posZ }
-	, m_scale{ g_fAreaLength, 0.1f, width }
+	, m_scale{ g_fAreaLength, 1.0f, width }
 	//, m_fSpeed{ 0.0f, 0.0f, 0.0f }
 	//, m_fAccelerateWithPlayer(1.0f)
+	, m_nStrength(strength) // 強度
 	, m_bWindReborn(false) // Reborn状態
 	, m_bDirectionRight(directionRight) // 右に向くか
 	, m_pWindTex(nullptr) //風の２Dエフェクト
-	, m_WindEffectPos{0.0f, 1.0f, posZ} // 風の２Dエフェクトの位置
+	, m_WindEffectPos{0.0f, 5.0f, posZ} // 風の２Dエフェクトの位置
 {
 	m_pWindTex = new Texture();
 	if (FAILED(m_pWindTex->Create("Assets/Texture/SideWindEffectA.png")))
@@ -47,8 +48,20 @@ void WindArea::Update()
 {
 	if (m_bWindReborn) return; // Rebornなら更新しない
 
-	if (g_currentAnimNo >= g_AnimScoreSplitX * g_AnimScoreSplitY) g_currentAnimNo = 0;
-	else g_currentAnimNo++;
+	if (g_currentAnimNo >= g_AnimScoreSplitX * g_AnimScoreSplitY) g_currentAnimNo = 0.0f;
+	else 
+		switch (m_nStrength)
+		{
+		case 0: // 普通
+			g_currentAnimNo += 0.5f;
+			break;
+		case 1: // 強
+			g_currentAnimNo += 1.0f;
+			break;
+		case 2: // 弱
+			g_currentAnimNo += 0.25f;
+			break;
+		}
 
 	//if (m_pos[0] > -g_fAreaLength / 3 && m_pos[0] < g_fAreaLength / 3)
 	//{
@@ -65,7 +78,7 @@ void WindArea::Draw()
 	if (m_bWindReborn) return; // Rebornなら描画しない
 
 	DirectX::XMMATRIX windEffectS =
-		DirectX::XMMatrixScaling(1.0f ,1.0f , 0.0f);
+		DirectX::XMMatrixScaling(1.0f ,8.0f , 0.0f);
 
 	DirectX::XMMATRIX windEffectT =
 		DirectX::XMMatrixTranslation(
@@ -87,8 +100,8 @@ void WindArea::Draw()
 	Sprite::SetWorld(fMat);
 	Sprite::SetSize({ g_WindEffectScale.x, g_WindEffectScale.y });
 
-	float u = (g_currentAnimNo % g_AnimScoreSplitX) / (float)g_AnimScoreSplitX;
-	float v = (g_currentAnimNo / g_AnimScoreSplitX) / (float)g_AnimScoreSplitY;
+	float u = ((int)g_currentAnimNo % g_AnimScoreSplitX) / (float)g_AnimScoreSplitX;
+	float v = ((int)g_currentAnimNo / g_AnimScoreSplitX) / (float)g_AnimScoreSplitY;
 
 	// 風のエフェクトのテクスチャ全体を使用
 	Sprite::SetUVPos(DirectX::XMFLOAT2(u, v));
@@ -98,11 +111,11 @@ void WindArea::Draw()
 	}
 	else Sprite::SetUVScale({ 1.0f / g_AnimScoreSplitX, 1.0f / g_AnimScoreSplitY }); // 向きを風向きに
 
-	Sprite::SetColor({ 1.0f, 1.0f, 1.0f, 1.0f });
+	Sprite::SetColor({ 1.0f, 1.0f, 1.0f, 0.6f });
 	Sprite::SetTexture(m_pWindTex);
 
 	Sprite::Draw();
-
+	Sprite::SetColor({ 1.0f, 1.0f, 1.0f, 1.0f });
 	////変換行列の計算
 	//DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(m_pos[0], m_pos[1], m_pos[2]);
 

@@ -18,10 +18,10 @@ constexpr float g_fParticleSpeedX_Strong = METER(18.0f) / FPS; // ****** 一旦x座
 constexpr float g_fParticleSpeedX_Weak = METER(8.0f) / FPS; // ****** 一旦x座標移動速度の設定(1フレイムの移動量)(弱)
 
 constexpr float g_fParticleX_Distance = METER(5.0f); // パーティクル間の X座標距離
-constexpr float g_WaveX_Move = METER(20.0f / 2); // 曲線終点までの距離
-constexpr float g_WaveY_Move_Normal = METER(3.0f); // 制御点の高さ
-constexpr float g_WaveY_Move_Strong = METER(1.0f); // 制御点の高さ
-constexpr float g_WaveY_Move_Weak = METER(1.5f); // 制御点の低さ
+constexpr float g_WaveX_Move = METER(30.0f / 2); // 曲線終点までの距離
+constexpr float g_WaveY_Move_Normal = METER(7.0f); // 制御点の高さ
+constexpr float g_WaveY_Move_Strong = METER(5.0f); // 制御点の高さ
+constexpr float g_WaveY_Move_Weak = METER(6.0f); // 制御点の低さ
 
 float g_leafScale[3] = { 0.05f, 0.5f, 0.3f };
 constexpr float g_leafRotataAngleX = DirectX::XMConvertToRadians(180.0f);
@@ -36,7 +36,7 @@ static int g_LeafPattenC = 14;
 WindParticles::WindParticles(float posZ, bool directionRight,float width,
 	int pattern, int strength) // 生成時Z座標, 右向きか、Z座標の幅、違うパーティクルのパターン、強度
 	: m_pModel(nullptr)
-	, m_pos{ 5.0f, 1.5f, posZ} // ***** 初期位置座標を調整
+	, m_pos{ 5.0f, 6.0f, posZ} // ***** 初期位置座標を調整
 	, m_scale{ 0.2f, 0.2f, 0.2f } // 0.2f
 	, m_MaterialAmbient{1.0f, 1.0f, 1.0f}
 	//, m_fSpeed{ 0.0f, 0.0f, 0.0f}
@@ -75,7 +75,7 @@ WindParticles::WindParticles(float posZ, bool directionRight,float width,
 	default:
 		break;
 	}
-	m_fWaveCnt = 1.0f / ((rand() % 5 + 1) * 2); // 1.0f / ((1～5) * 2) // 曲線の初期 Countで位置をばらす
+	m_fWaveCnt = -1.0f / ((rand() % 5 + 1) * 2); // 1.0f / ((1～5) * 2) // 曲線の初期 Countで位置をばらす
 }
 
 WindParticles::~WindParticles()
