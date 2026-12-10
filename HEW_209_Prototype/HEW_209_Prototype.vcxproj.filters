@@ -58,6 +58,9 @@
     <Filter Include="ソース ファイル\System\Fade">
       <UniqueIdentifier>{a1fab70c-d061-4645-bff1-c27c8ed16374}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ソース ファイル\System\Model">
+      <UniqueIdentifier>{c9123ac1-620b-4234-a986-362c9d8e0059}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Startup.cpp">
@@ -83,9 +86,6 @@
     </ClCompile>
     <ClCompile Include="_geometory.cpp">
       <Filter>ソース ファイル\Work</Filter>
-    </ClCompile>
-    <ClCompile Include="Model.cpp">
-      <Filter>ソース ファイル\System</Filter>
     </ClCompile>
     <ClCompile Include="Scene.cpp">
       <Filter>ソース ファイル\System</Filter>
@@ -218,6 +218,21 @@
     </ClCompile>
     <ClCompile Include="StoneManager.cpp">
       <Filter>ソース ファイル\Work</Filter>
+    </ClCompile>
+    <ClCompile Include="Model.cpp">
+      <Filter>ソース ファイル\System\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="Model_anime.cpp">
+      <Filter>ソース ファイル\System\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="Model_check.cpp">
+      <Filter>ソース ファイル\System\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="Model_get.cpp">
+      <Filter>ソース ファイル\System\Model</Filter>
+    </ClCompile>
+    <ClCompile Include="Model_morph.cpp">
+      <Filter>ソース ファイル\System\Model</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
