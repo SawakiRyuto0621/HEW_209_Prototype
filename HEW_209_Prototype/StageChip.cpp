@@ -180,7 +180,7 @@ bool StageChip::LoadMap(const std::string& filename)
     }
 
     // マップデータを保存
-    map = std::move(data);
+    m_map = std::move(data);
 
     // 古い配置データを破棄する
     m_pairMap.clear();
@@ -197,7 +197,7 @@ bool StageChip::LoadPairMap(const std::string& filename)
     MapData data;
 
     // 木の種類CSVが未読み込みの場合
-    if (map.empty())
+    if (m_map.empty())
     {
         return false;
     }
@@ -209,17 +209,17 @@ bool StageChip::LoadPairMap(const std::string& filename)
     }
 
     // マップの行数が一致しているか
-    if (data.size() != map.size())
+    if (data.size() != m_map.size())
     {
         return false;
     }
 
     // マップの列数が一致しているか
     for (size_t row = 0;
-        row < map.size();
+        row < m_map.size();
         ++row)
     {
-        if (data[row].size() != map[row].size())
+        if (data[row].size() != m_map[row].size())
         {
             return false;
         }
@@ -274,14 +274,14 @@ void StageChip::BuildTrees()
     m_treeIndices.clear();
 
     // マップの行数
-    const int rowCount = static_cast<int>(map.size());
+    const int rowCount = static_cast<int>(m_map.size());
 
     // 配列の確保
     // 生成する木の本数
     size_t treeCount = 0;
 
     // 木の本数を事前に数える
-    for (const auto& row : map)
+    for (const auto& row : m_map)
     {
         for (const int mapID : row)
         {
@@ -303,7 +303,7 @@ void StageChip::BuildTrees()
     for (int row = 0; row < rowCount; ++row)
     {
         // 現在の行の列数
-        const int colCount = static_cast<int>(map[row].size());
+        const int colCount = static_cast<int>(m_map[row].size());
 
         // 初期状態は木が存在しない
         m_treeIndices[row].assign(colCount,InvalidTreeIndex);
@@ -311,7 +311,7 @@ void StageChip::BuildTrees()
         for (int col = 0; col < colCount; ++col)
         {
             // マップ番号を取得
-            const int mapID = map[row][col];
+            const int mapID = m_map[row][col];
 
             // 木以外の番号は処理しない
             if (mapID < 1 || mapID > 3)
@@ -783,7 +783,7 @@ void StageChip::MoveChip(float posZ)
 // マップデータを取得する
 const StageChip::MapData& StageChip::GetMap() const
 {
-    return map;
+    return m_map;
 }
 // チップ内の木を取得する
 const std::vector<Tree>& StageChip::GetTrees() const

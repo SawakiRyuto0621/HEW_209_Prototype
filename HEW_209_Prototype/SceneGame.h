@@ -14,6 +14,7 @@
 #include "TreeManager.h"
 #include "Sound.h"
 #include "StoneManager.h"
+#include "CameraPlayer.h"
 
 
 class Stage;
@@ -28,9 +29,10 @@ class SceneGame : public Scene
 {
 private:
 	
-	Player* m_pPlayer; //プレイヤー
+	Player* m_pPlayer;               //プレイヤー
 	Camera* m_pCamera;
-	Ground* m_pGround[3]; //地面オブジェクト
+	CameraPlayer* m_pCameraPlayer;
+	Ground* m_pGround[3];            //地面オブジェクト
 	Model* m_pModel;
 	Stage* m_pStage; // ステージ
 	//std::vector<Tree*> m_pTree; //木オブジェクトを管理するコンテナ

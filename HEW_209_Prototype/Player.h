@@ -48,4 +48,5 @@ public:
 	void Blink();		// 点滅処理
 	void StartBlink();	// 点滅開始
 	bool IsBlink();		//点滅中フラグ
+	void StartEscape(float targetZ); // 獲物が逃げられたときの移動処理
 };
