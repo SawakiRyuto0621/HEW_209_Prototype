@@ -20,7 +20,7 @@ Wind::Wind(bool directionRight, int strength, float posZ)
 	, m_bReborn(false) // Reborn状態
 {
 	m_pWindWave = new WindWave(m_pos[2], directionRight, m_fWindWidth, strength); // Z座標、向き、Z座標幅、強度
-	m_pWindArea = new WindArea(m_pos[2], m_fWindWidth); // Z座標、Z座標幅
+	m_pWindArea = new WindArea(m_pos[2], directionRight, m_fWindWidth); // Z座標、Z座標幅
 }
 
 Wind::~Wind()

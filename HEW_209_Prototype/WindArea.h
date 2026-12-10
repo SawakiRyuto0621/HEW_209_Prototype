@@ -1,4 +1,6 @@
 #pragma once
+#include "Texture.h"
+#include <DirectXMath.h>
 
 class WindArea
 {
@@ -8,9 +10,13 @@ private:
 	//float m_fSpeed[3];
 	//float m_fAccelerateWithPlayer;
 	bool m_bWindReborn; // Reborn状態
+	bool m_bDirectionRight;
+	Texture* m_pWindTex;				//風の２Dエフェクト
+	DirectX::XMFLOAT3 m_WindEffectPos;		//風の２Dエフェクト位置
+
 
 public:
-	WindArea(float posZ, float width);
+	WindArea(float posZ,bool directionRight, float width);
 	~WindArea();
 	void Update();
 	void Draw();
