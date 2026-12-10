@@ -19,7 +19,7 @@ private:
     // 1 : スギ
     // 2 : セコイア
     // 3 : トウヒ
-    MapData map;
+    MapData m_map;
 
     // ペアIDを指定するマップ
     // 0 : 単体配置

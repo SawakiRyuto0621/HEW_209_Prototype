@@ -14,13 +14,7 @@ public:
     TreeWind() = default;
 
     // 座標を指定して生成するコンストラクタ
-    TreeWind(
-        float x,
-        float y,
-        float z,
-        float width,
-        float length
-    );
+    TreeWind( float x, float y, float z,float width, float length );
 
     // デストラクタ
     ~TreeWind() = default;
