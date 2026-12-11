@@ -42,7 +42,7 @@ static bool fadedIn = false;
 
 SceneGame::SceneGame()
 	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pCameraPlayer(nullptr), m_pGround{nullptr, nullptr, nullptr}, m_pModel(nullptr)
-	, m_pStage(nullptr), m_pPrey(nullptr),/* m_pStone(nullptr), */ m_pUI(nullptr)
+	, m_pStage(nullptr), m_pPrey(nullptr)/*, m_pStone(nullptr) */, m_pCabin(nullptr),m_pUI(nullptr)
 	, m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_ScreenBlur(nullptr)
 	, m_blurPower(0.0f), m_isBoostBlur(false), m_prevPlayerPos{ 0.0f, 0.0f, 0.0f }, m_hitTreeThisFrame(false)
 	, m_treeManager(), m_stoneManager(), m_pFadeOld(nullptr), m_pSpeaker(nullptr), m_GameBGM(nullptr), m_WindSE(nullptr)
@@ -186,6 +186,11 @@ SceneGame::SceneGame()
 	//};
 	//Stone::CreateStones(m_pStones, stonePosList);
 
+	// 小屋（仮）
+	m_pCabin = new Cabin();
+	m_pCabin->SetPos(15.0f, 0.0f, 10.0f);
+	m_pCabin->SetScale(1.0f, 1.0f, 1.0f);
+
 	// UI
 	m_pUI = new UI();
 
@@ -249,6 +254,12 @@ SceneGame::~SceneGame()
 	}
 
 	if (m_pBg) { delete m_pBg; m_pBg = nullptr; }
+
+	if (m_pCabin)
+	{
+		delete m_pCabin;
+		m_pCabin = nullptr;
+	}
 
 	/*if (m_pStone) {
 		delete m_pStone;
@@ -349,6 +360,11 @@ bool SceneGame::Init()
 		//	{ -2.5f, 0.3f, 55.0f },
 		//};
 		//Stone::CreateStones(m_pStones, stonePosList);
+
+		// 小屋（仮）
+		m_pCabin = new Cabin();
+		m_pCabin->SetPos(15.0f, 0.0f, 10.0f);
+		m_pCabin->SetScale(1.0f, 1.0f, 1.0f);
 
 		// UI
 		m_pUI = new UI();
@@ -459,6 +475,7 @@ void SceneGame::Update()
 	{
 		stone->Update();
 	}*/
+	m_pCabin->Update();
 	float speedPlayer = abs(m_pPlayer->GetPlayerSpeed().z * FPS/* / (1000 * 60 * 60)*/); // m / FPS -> km / H (今は実際はm/s)
 	m_pUI->SetSpeed(speedPlayer);
 	m_pUI->Update();
@@ -551,6 +568,7 @@ void SceneGame::Draw()
 	{
 		stone->Draw();
 	}*/
+	m_pCabin->Draw();
 	// ブラー用の描画終了
 	if (m_ScreenBlur)
 	{
