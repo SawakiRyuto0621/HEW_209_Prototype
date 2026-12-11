@@ -14,7 +14,6 @@ using namespace std;
 #include "WindAura.h"
 #include "FadeOld.h"
 #include "ScreenBlur.h"
-#include "Sound.h"
 
 // ********************  開発履歴  ********************
 // 2026/11/16  *****  陳  *****  風の情報取得、Playerの Z座標が範囲内かチェックする関数を作成
