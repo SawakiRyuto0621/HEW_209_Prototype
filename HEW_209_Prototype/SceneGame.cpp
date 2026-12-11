@@ -299,79 +299,79 @@ SceneGame::~SceneGame()
 	
 }
 
-bool SceneGame::Init()
-{
-	m_pPlayer = nullptr; m_pCamera = nullptr; m_pModel = nullptr;
-	m_pStage = nullptr; m_pPrey = nullptr; /*m_pStone = nullptr; */ m_pUI = nullptr;
-	m_pBg = nullptr; m_pBush = nullptr; m_pStartCount = nullptr; m_pFadeOld = nullptr;
-
-	/*	m_pGround = new Ground;
-		m_pGround->SetPos(0.0f, -0.4f, 280.0f);
-		m_pGround->SetScale(60.0f, 0.5f, 600.0f);*/
-
-		m_pCamera = new CameraDebug();
-		CameraPlayer* pCamera = new CameraPlayer();
-
-		m_pPlayer = new Player();
-		m_pPlayer->SetPos({ 0.0f, 1.5f, 0.0f });
-		m_pPlayer->SetScale(1.5f, 0.25f, 0.5f);
-
-		// カメラにプレイヤーを設定（プレイヤーの作成後に呼び出し） 
-		pCamera->SetPlayer(m_pPlayer);
-		// カメラの情報をメンバー変数に記録 
-		m_pCamera = pCamera; // Camera クラスに格納するためCameraPlayerクラスではなくなる 
-
-		m_pStage = new Stage();
-
-
-		// 獲物オブジェクト
-		m_pPrey = new Prey();
-		//m_pPrey->SetPos(m_pPlayer);
-		m_pPrey->SetScale(1.5f, 1.5f, 1.5f);
-
-		//// 石のオブジェクト
-		//m_pStone = new Stone;
-		//m_pStone->SetPos(3.0f, 0.3f, 3.0f);
-		//m_pStone->SetScale(0.5f, 0.5f, 0.5f);
-		//const std::vector<DirectX::XMFLOAT3> stonePosList = {
-		//	{  3.0f, 0.3f,  3.0f },
-		//	{ -4.0f, 0.3f, 15.0f },
-		//	{  5.5f, 0.3f, 32.0f },
-		//	{ -2.5f, 0.3f, 55.0f },
-		//};
-		//Stone::CreateStones(m_pStones, stonePosList);
-
-		// 小屋（仮）
-		m_pCabin = new Cabin();
-		m_pCabin->SetPos(15.0f, 0.0f, 10.0f);
-		m_pCabin->SetScale(1.0f, 1.0f, 1.0f);
-
-		// UI
-		m_pUI = new UI();
-
-		// Background
-		m_pBg = new Background();
-
-		// 茂み
-		m_pBush = new Bush();
-		m_pBush->SetPos(0.0f, 0.0f, 0.0f);
-		m_pBush->SetScale(35.0f, 2.0f, 20.0f);
-		m_pBush->SetTimer(m_pUI->GetTimer());
-
-		// StartCount
-		m_pStartCount = new StartCount();
-
-		// WindAura
-		m_pWindAura = new WindAura();
-
-		// Fade
-		m_pFadeOld = new FadeOld();
-
-		//深度テストの有効性
-		SetDepthTest(DEPTH_ENABLE);
-
-		return true;
-}
+//bool SceneGame::Init()
+//{
+//	m_pPlayer = nullptr; m_pCamera = nullptr; m_pModel = nullptr;
+//	m_pStage = nullptr; m_pPrey = nullptr; /*m_pStone = nullptr; */ m_pUI = nullptr;
+//	m_pBg = nullptr; m_pBush = nullptr; m_pStartCount = nullptr; m_pFadeOld = nullptr;
+//
+//	/*	m_pGround = new Ground;
+//		m_pGround->SetPos(0.0f, -0.4f, 280.0f);
+//		m_pGround->SetScale(60.0f, 0.5f, 600.0f);*/
+//
+//		m_pCamera = new CameraDebug();
+//		CameraPlayer* pCamera = new CameraPlayer();
+//
+//		m_pPlayer = new Player();
+//		m_pPlayer->SetPos({ 0.0f, 1.5f, 0.0f });
+//		m_pPlayer->SetScale(1.5f, 0.25f, 0.5f);
+//
+//		// カメラにプレイヤーを設定（プレイヤーの作成後に呼び出し） 
+//		pCamera->SetPlayer(m_pPlayer);
+//		// カメラの情報をメンバー変数に記録 
+//		m_pCamera = pCamera; // Camera クラスに格納するためCameraPlayerクラスではなくなる 
+//
+//		m_pStage = new Stage();
+//
+//
+//		// 獲物オブジェクト
+//		m_pPrey = new Prey();
+//		//m_pPrey->SetPos(m_pPlayer);
+//		m_pPrey->SetScale(1.5f, 1.5f, 1.5f);
+//
+//		//// 石のオブジェクト
+//		//m_pStone = new Stone;
+//		//m_pStone->SetPos(3.0f, 0.3f, 3.0f);
+//		//m_pStone->SetScale(0.5f, 0.5f, 0.5f);
+//		//const std::vector<DirectX::XMFLOAT3> stonePosList = {
+//		//	{  3.0f, 0.3f,  3.0f },
+//		//	{ -4.0f, 0.3f, 15.0f },
+//		//	{  5.5f, 0.3f, 32.0f },
+//		//	{ -2.5f, 0.3f, 55.0f },
+//		//};
+//		//Stone::CreateStones(m_pStones, stonePosList);
+//
+//		// 小屋（仮）
+//		m_pCabin = new Cabin();
+//		m_pCabin->SetPos(15.0f, 0.0f, 10.0f);
+//		m_pCabin->SetScale(1.0f, 1.0f, 1.0f);
+//
+//		// UI
+//		m_pUI = new UI();
+//
+//		// Background
+//		m_pBg = new Background();
+//
+//		// 茂み
+//		m_pBush = new Bush();
+//		m_pBush->SetPos(0.0f, 0.0f, 0.0f);
+//		m_pBush->SetScale(35.0f, 2.0f, 20.0f);
+//		m_pBush->SetTimer(m_pUI->GetTimer());
+//
+//		// StartCount
+//		m_pStartCount = new StartCount();
+//
+//		// WindAura
+//		m_pWindAura = new WindAura();
+//
+//		// Fade
+//		m_pFadeOld = new FadeOld();
+//
+//		//深度テストの有効性
+//		SetDepthTest(DEPTH_ENABLE);
+//
+//		return true;
+//}
 
 void SceneGame::Update()
 {
