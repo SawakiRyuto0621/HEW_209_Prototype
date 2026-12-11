@@ -31,7 +31,7 @@ StartCount::StartCount()
 	, m_pNumberTex(nullptr)
 	, m_pos{ g_posX, g_posY }
 	//, m_posWord{ g_posX, g_posY }
-	, m_fTime(1.0f) // 4.0f
+	, m_fTime(4.0f) // 4.0f
 	//, m_bTimeAdded(false)
 {
 	m_pTexture = new Texture();

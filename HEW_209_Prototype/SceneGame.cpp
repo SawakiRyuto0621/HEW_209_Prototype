@@ -407,7 +407,7 @@ void SceneGame::Update()
 	if(!GameBGM)
 	{
 		m_pSpeaker = PlaySound(m_GameBGM);
-		m_pSpeaker->SetVolume(0.1f);
+		m_pSpeaker->SetVolume(0.5f);
 		GameBGM = true;
 	}
 	//m_pGround->Update();
