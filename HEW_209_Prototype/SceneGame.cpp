@@ -28,14 +28,14 @@ using namespace std;
 // 2026/12/06  *****  陳  *****  WindAuraで横に吹く風範囲内で画面に透明な青に表示
 // 2026/12/09  *****  林  *****  木をマップチップで管理するように変更、木のペアをCSVで管理するように変更
 
-constexpr float AddSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60);
-constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60);
+constexpr float AddSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60); // 横風と同じ向きでの加速度
+constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60); // 逆向きの減速度
 constexpr float TreeBoostSpeed = 80.0f * 1000.0f / (FPS * 60 * 60);
 constexpr float TreeDevideSpeed = -1.0f * (METER(10.0f) * 100 / FPS); //（変更する時教えて）
 constexpr float chipLength = METER(60.0f);	// マップチップの長さ（Z方向）
 bool g_bEscapeFlag = false; // 敗北演出フラグ
 
-// テスト用
+// テスト用 Game開始時Fade Out, Fade In
 static bool fadingOut = false;
 static bool fadingIn = false;
 static bool fadedIn = false;
@@ -204,7 +204,7 @@ SceneGame::SceneGame()
 	// WindAura
 	m_pWindAura = new WindAura();
 
-	// Fade
+	// Fade(まだ前期の仕様)
 	m_pFadeOld = new FadeOld();
 	m_pFadeOld->Start(2.0f, true);
 
@@ -242,11 +242,7 @@ SceneGame::~SceneGame()
 
 	if (m_ScreenBlur) { delete m_ScreenBlur; m_ScreenBlur = nullptr; }
 
-	if (m_pBush)
-	{
-		delete m_pBush;
-		m_pBush = nullptr;
-	}
+	if (m_pBush) { delete m_pBush; m_pBush = nullptr; }
 
 	if (m_pBg) { delete m_pBg; m_pBg = nullptr; }
 
@@ -260,10 +256,7 @@ SceneGame::~SceneGame()
 	//}
 	//m_pStones.clear();
 
-	if (m_pPrey) {
-		delete m_pPrey;
-		m_pPrey = nullptr;
-	}
+	if (m_pPrey) { delete m_pPrey; m_pPrey = nullptr;}
 
 	if (m_pUI) { delete m_pUI; m_pUI = nullptr; }
 	
@@ -277,110 +270,97 @@ SceneGame::~SceneGame()
 
 	m_stoneManager.Release();
 
-	if (m_pStage) {
-		delete m_pStage;
-		m_pStage = nullptr;
-	}
+	if (m_pStage) { delete m_pStage; m_pStage = nullptr; }
 
-	if (m_pCameraPlayer)
-	{
-		delete m_pCameraPlayer;
-		m_pCameraPlayer = nullptr;
-	}
+	if (m_pCameraPlayer) { delete m_pCameraPlayer; m_pCameraPlayer = nullptr;}
 
 	//if (m_pCamera) {
 	//	delete m_pCamera;
 	//	m_pCamera = nullptr;
 	//}
 
-	if (m_pPlayer) {
-		delete m_pPlayer;
-		m_pPlayer = nullptr;
-	}
+	if (m_pPlayer) { delete m_pPlayer; m_pPlayer = nullptr; }
 
 	for (int i = 0; i < 3; i++)
 	{
-		if (m_pGround) {
-			delete m_pGround[i];
-			m_pGround[i] = nullptr;
-		}
+		if (m_pGround) { delete m_pGround[i]; m_pGround[i] = nullptr; }
 	}
 	
 }
 
-bool SceneGame::Init()
-{
-	m_pPlayer = nullptr; m_pCamera = nullptr; m_pModel = nullptr;
-	m_pStage = nullptr; m_pPrey = nullptr; /*m_pStone = nullptr; */ m_pUI = nullptr;
-	m_pBg = nullptr; m_pBush = nullptr; m_pStartCount = nullptr; m_pFadeOld = nullptr;
-
-	/*	m_pGround = new Ground;
-		m_pGround->SetPos(0.0f, -0.4f, 280.0f);
-		m_pGround->SetScale(60.0f, 0.5f, 600.0f);*/
-
-		m_pCamera = new CameraDebug();
-		CameraPlayer* pCamera = new CameraPlayer();
-
-		m_pPlayer = new Player();
-		m_pPlayer->SetPos({ 0.0f, 1.5f, 0.0f });
-		m_pPlayer->SetScale(1.5f, 0.25f, 0.5f);
-
-		// カメラにプレイヤーを設定（プレイヤーの作成後に呼び出し） 
-		pCamera->SetPlayer(m_pPlayer);
-		// カメラの情報をメンバー変数に記録 
-		m_pCamera = pCamera; // Camera クラスに格納するためCameraPlayerクラスではなくなる 
-
-		m_pStage = new Stage();
-
-
-		// 獲物オブジェクト
-		m_pPrey = new Prey();
-		//m_pPrey->SetPos(m_pPlayer);
-		m_pPrey->SetScale(1.5f, 1.5f, 1.5f);
-
-		//// 石のオブジェクト
-		//m_pStone = new Stone;
-		//m_pStone->SetPos(3.0f, 0.3f, 3.0f);
-		//m_pStone->SetScale(0.5f, 0.5f, 0.5f);
-		//const std::vector<DirectX::XMFLOAT3> stonePosList = {
-		//	{  3.0f, 0.3f,  3.0f },
-		//	{ -4.0f, 0.3f, 15.0f },
-		//	{  5.5f, 0.3f, 32.0f },
-		//	{ -2.5f, 0.3f, 55.0f },
-		//};
-		//Stone::CreateStones(m_pStones, stonePosList);
-
-		// UI
-		m_pUI = new UI();
-
-		// Background
-		m_pBg = new Background();
-
-		// 茂み
-		m_pBush = new Bush();
-		m_pBush->SetPos(0.0f, 0.0f, 0.0f);
-		m_pBush->SetScale(35.0f, 2.0f, 20.0f);
-		m_pBush->SetTimer(m_pUI->GetTimer());
-
-		// StartCount
-		m_pStartCount = new StartCount();
-
-		// WindAura
-		m_pWindAura = new WindAura();
-
-		// Fade
-		m_pFadeOld = new FadeOld();
-
-		//深度テストの有効性
-		SetDepthTest(DEPTH_ENABLE);
-
-		return true;
-}
+//bool SceneGame::Init()
+//{
+//	m_pPlayer = nullptr; m_pCamera = nullptr; m_pModel = nullptr;
+//	m_pStage = nullptr; m_pPrey = nullptr; /*m_pStone = nullptr; */ m_pUI = nullptr;
+//	m_pBg = nullptr; m_pBush = nullptr; m_pStartCount = nullptr; m_pFadeOld = nullptr;
+//
+//	/*	m_pGround = new Ground;
+//		m_pGround->SetPos(0.0f, -0.4f, 280.0f);
+//		m_pGround->SetScale(60.0f, 0.5f, 600.0f);*/
+//
+//		m_pCamera = new CameraDebug();
+//		CameraPlayer* pCamera = new CameraPlayer();
+//
+//		m_pPlayer = new Player();
+//		m_pPlayer->SetPos({ 0.0f, 1.5f, 0.0f });
+//		m_pPlayer->SetScale(1.5f, 0.25f, 0.5f);
+//
+//		// カメラにプレイヤーを設定（プレイヤーの作成後に呼び出し） 
+//		pCamera->SetPlayer(m_pPlayer);
+//		// カメラの情報をメンバー変数に記録 
+//		m_pCamera = pCamera; // Camera クラスに格納するためCameraPlayerクラスではなくなる 
+//
+//		m_pStage = new Stage();
+//
+//
+//		// 獲物オブジェクト
+//		m_pPrey = new Prey();
+//		//m_pPrey->SetPos(m_pPlayer);
+//		m_pPrey->SetScale(1.5f, 1.5f, 1.5f);
+//
+//		//// 石のオブジェクト
+//		//m_pStone = new Stone;
+//		//m_pStone->SetPos(3.0f, 0.3f, 3.0f);
+//		//m_pStone->SetScale(0.5f, 0.5f, 0.5f);
+//		//const std::vector<DirectX::XMFLOAT3> stonePosList = {
+//		//	{  3.0f, 0.3f,  3.0f },
+//		//	{ -4.0f, 0.3f, 15.0f },
+//		//	{  5.5f, 0.3f, 32.0f },
+//		//	{ -2.5f, 0.3f, 55.0f },
+//		//};
+//		//Stone::CreateStones(m_pStones, stonePosList);
+//
+//		// UI
+//		m_pUI = new UI();
+//
+//		// Background
+//		m_pBg = new Background();
+//
+//		// 茂み
+//		m_pBush = new Bush();
+//		m_pBush->SetPos(0.0f, 0.0f, 0.0f);
+//		m_pBush->SetScale(35.0f, 2.0f, 20.0f);
+//		m_pBush->SetTimer(m_pUI->GetTimer());
+//
+//		// StartCount
+//		m_pStartCount = new StartCount();
+//
+//		// WindAura
+//		m_pWindAura = new WindAura();
+//
+//		// Fade
+//		m_pFadeOld = new FadeOld();
+//
+//		//深度テストの有効性
+//		SetDepthTest(DEPTH_ENABLE);
+//
+//		return true;
+//}
 
 void SceneGame::Update()
 {
 
-	// テスト用
+	// テスト用 開始時Fade Out. Fade In
 	m_pFadeOld->Update();
 	if (m_pFadeOld->IsFinish() && fadingOut)
 	{
@@ -396,7 +376,7 @@ void SceneGame::Update()
 		fadedIn = true;
 	}
 	if (!fadedIn) return;
-
+	// StartCount
 	if (m_pStartCount->GetStartCount() >= 0.0f && fadedIn) // StartCountが 0以上なら
 	{
 		m_pStartCount->Update();
@@ -459,6 +439,7 @@ void SceneGame::Update()
 	{
 		stone->Update();
 	}*/
+	// SpeedMeterにPlayerの速度を渡す(Playerから取得)
 	float speedPlayer = abs(m_pPlayer->GetPlayerSpeed().z * FPS/* / (1000 * 60 * 60)*/); // m / FPS -> km / H (今は実際はm/s)
 	m_pUI->SetSpeed(speedPlayer);
 	m_pUI->Update();
@@ -653,13 +634,13 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 			int windStrength = m_pStage->GetWindStrength();
 			switch (windStrength)
 			{
-			case 0:
+			case 0: // 普通
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
-			case 1:
+			case 1:// 強
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
-			case 2:
+			case 2:// 弱
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			}
@@ -672,13 +653,13 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 			int windStrength = m_pStage->GetWindStrength();
 			switch (windStrength)
 			{
-			case 0:
+			case 0: // 普通
 				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
-			case 1:
+			case 1:// 強
 				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
-			case 2:
+			case 2:// 弱
 				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			}

@@ -61,7 +61,7 @@ private:
 public:
 	SceneGame();
 	~SceneGame();
-	bool Init();
+	//bool Init();
 	void Update() final;
 	void Draw() final;
 
