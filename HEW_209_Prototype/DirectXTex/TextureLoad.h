@@ -3,6 +3,28 @@
 
 #include "DirectXTex/DirectXTex.h"
 
+// Release版（64bit）のDirectXTexとの互換性対応
+#if !defined(_DEBUG) && defined(_WIN64)
+
+namespace DirectX
+{
+	// TGA読み込み時のフラグ
+	enum TGA_FLAGS : uint32_t
+	{
+		TGA_FLAGS_NONE = 0
+	};
+
+	// 新しいDirectXTexのTGA読み込み関数
+	HRESULT __cdecl LoadFromTGAFile(
+		const wchar_t* szFile,
+		TGA_FLAGS flags,
+		TexMetadata* metadata,
+		ScratchImage& image
+	) noexcept;
+}
+
+#endif
+
 #ifdef _X86_
 #ifdef _DEBUG
 #pragma comment(lib, "DirectXTex/Win32/Debug/DirectXTex.lib")
@@ -30,7 +52,26 @@ inline HRESULT LoadTextureFromFile(
 	MultiByteToWideChar(0, 0, pszFileName, -1, wPath, MAX_PATH);
 	if (strstr(pszFileName, ".tga"))
 	{
-		hr = DirectX::LoadFromTGAFile(wPath, &mdata, image);
+#if !defined(_DEBUG) && defined(_WIN64)
+
+		// Release / x64：新しいDirectXTexを使用
+		hr = DirectX::LoadFromTGAFile(
+			wPath,
+			DirectX::TGA_FLAGS_NONE,
+			&mdata,
+			image
+		);
+
+#else
+
+		// Debug・Win32：従来のDirectXTexを使用
+		hr = DirectX::LoadFromTGAFile(
+			wPath,
+			&mdata,
+			image
+		);
+
+#endif
 	}
 	else
 	{

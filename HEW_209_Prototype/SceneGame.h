@@ -15,6 +15,9 @@
 #include "Sound.h"
 #include "StoneManager.h"
 #include "CameraPlayer.h"
+#include "Cabin.h"
+#include "Texture.h"
+#include <memory>
 
 
 class Stage;
@@ -52,6 +55,7 @@ private:
 	DirectX::XMFLOAT3 m_prevPlayerPos{};// 移動前のプレイヤー衝突判定中心
 	bool m_hitTreeThisFrame = false;	// 木への衝突状態
 	StoneManager m_stoneManager;
+	Cabin* m_pCabin;
 
 	IXAudio2SourceVoice* m_pSpeaker;
 	//XAUDIO2_BUFFER* m_TitleBGM;
@@ -61,7 +65,7 @@ private:
 public:
 	SceneGame();
 	~SceneGame();
-	bool Init();
+	//bool Init();
 	void Update() final;
 	void Draw() final;
 
@@ -81,6 +85,12 @@ void AccBlur(); // 加速時画面ブラー
 private:
 	float m_blurPower;
 	bool m_isBoostBlur;
+	void LoadTreeBoostAnimation();
+	void UpdateTreeBoostAnimation();
+	void DrawTreeBoostAnimation();
+
+	std::unique_ptr<Texture> m_treeBoostTexture;
+	int m_treeBoostElapsedFrames = -1; // -1 は再生停止中
 
 };
 

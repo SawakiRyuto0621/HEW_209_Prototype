@@ -15,6 +15,8 @@ using namespace std;
 #include "FadeOld.h"
 #include "ScreenBlur.h"
 #include "Sound.h"
+#include <cwchar>
+#include <utility>
 
 // ********************  開発履歴  ********************
 // 2026/11/16  *****  陳  *****  風の情報取得、Playerの Z座標が範囲内かチェックする関数を作成
@@ -28,13 +30,45 @@ using namespace std;
 // 2026/12/06  *****  陳  *****  WindAuraで横に吹く風範囲内で画面に透明な青に表示
 // 2026/12/09  *****  林  *****  木をマップチップで管理するように変更、木のペアをCSVで管理するように変更
 
-constexpr float AddSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60);
-constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60);
+constexpr float AddSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60); // 横風と同じ向きでの加速度
+constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60); // 逆向きの減速度
 constexpr float TreeBoostSpeed = 80.0f * 1000.0f / (FPS * 60 * 60);
 constexpr float TreeDevideSpeed = -1.0f * (METER(10.0f) * 100 / FPS); //（変更する時教えて）
 constexpr float chipLength = METER(60.0f);	// マップチップの長さ（Z方向）
 bool g_bEscapeFlag = false; // 敗北演出フラグ
 bool g_bCatchFlag = false;  // 捕獲演出フラグ
+
+namespace
+{
+	// アニメーション画像の分割数
+	constexpr int TreeBoostColumns = 6;
+	constexpr int TreeBoostRows = 6;
+
+	// アニメーションの総コマ数（36枚）
+	constexpr int TreeBoostFrameCount =
+		TreeBoostColumns * TreeBoostRows;
+
+	// 1コマあたりの画像サイズ
+	constexpr int TreeBoostFrameWidth = 336;
+	constexpr int TreeBoostFrameHeight = 252;
+
+	// 画像同士の余白
+	constexpr int TreeBoostPadding = 2;
+
+	// 余白を含めた1コマのサイズ
+	constexpr int TreeBoostCellWidth =
+		TreeBoostFrameWidth + TreeBoostPadding * 2;
+
+	constexpr int TreeBoostCellHeight =
+		TreeBoostFrameHeight + TreeBoostPadding * 2;
+
+	// アニメーションの再生速度
+	constexpr int TreeBoostAnimationFps = 30;
+
+	// 2D描画用の画面サイズ
+	constexpr float Scene2DWidth = 1600.0f;
+	constexpr float Scene2DHeight = 900.0f;
+}
 
 // テスト用
 static bool fadingOut = false;
@@ -43,7 +77,7 @@ static bool fadedIn = false;
 
 SceneGame::SceneGame()
 	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pCameraPlayer(nullptr), m_pGround{nullptr, nullptr, nullptr}, m_pModel(nullptr)
-	, m_pStage(nullptr), m_pPrey(nullptr),/* m_pStone(nullptr), */ m_pUI(nullptr)
+	, m_pStage(nullptr), m_pPrey(nullptr)/*, m_pStone(nullptr) */, m_pCabin(nullptr),m_pUI(nullptr)
 	, m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_ScreenBlur(nullptr)
 	, m_blurPower(0.0f), m_isBoostBlur(false), m_prevPlayerPos{ 0.0f, 0.0f, 0.0f }, m_hitTreeThisFrame(false)
 	, m_treeManager(), m_stoneManager(), m_pFadeOld(nullptr), m_pSpeaker(nullptr), m_GameBGM(nullptr), m_WindSE(nullptr)
@@ -86,8 +120,6 @@ SceneGame::SceneGame()
 	// 木のペア間隔を計算するために使用する
 	//const float playerWidth = m_pPlayer->GetCollisionBox().size.x;
 
-	// 木の共有モデルを初期化する
-	if (!m_treeManager.Initialize())
 	// 1マスの間隔
 	const float cellSize = METER(10.0f);
 
@@ -187,6 +219,11 @@ SceneGame::SceneGame()
 	//};
 	//Stone::CreateStones(m_pStones, stonePosList);
 
+	// 小屋（仮）
+	m_pCabin = new Cabin();
+	m_pCabin->SetPos(15.0f, 0.0f, 10.0f);
+	m_pCabin->SetScale(1.0f, 1.0f, 1.0f);
+
 	// UI
 	m_pUI = new UI();
 
@@ -205,9 +242,9 @@ SceneGame::SceneGame()
 	// WindAura
 	m_pWindAura = new WindAura();
 
-	// Fade
+	// Fade(まだ前期の仕様)
 	m_pFadeOld = new FadeOld();
-	m_pFadeOld->Start(2.0f, true);
+	m_pFadeOld->Start(0.0f, true); // FadeOut Skipで2.0 -> 0.0
 
 	fadingOut = true;
 
@@ -219,6 +256,9 @@ SceneGame::SceneGame()
 		delete m_ScreenBlur;
 		m_ScreenBlur = nullptr;
 	}
+
+	// 木の加速アニメーション画像を読み込む
+	LoadTreeBoostAnimation();
 
 	//深度テストの有効性
 	SetDepthTest(DEPTH_ENABLE);
@@ -243,13 +283,15 @@ SceneGame::~SceneGame()
 
 	if (m_ScreenBlur) { delete m_ScreenBlur; m_ScreenBlur = nullptr; }
 
-	if (m_pBush)
-	{
-		delete m_pBush;
-		m_pBush = nullptr;
-	}
+	if (m_pBush) { delete m_pBush; m_pBush = nullptr; }
 
 	if (m_pBg) { delete m_pBg; m_pBg = nullptr; }
+
+	if (m_pCabin)
+	{
+		delete m_pCabin;
+		m_pCabin = nullptr;
+	}
 
 	/*if (m_pStone) {
 		delete m_pStone;
@@ -261,10 +303,7 @@ SceneGame::~SceneGame()
 	//}
 	//m_pStones.clear();
 
-	if (m_pPrey) {
-		delete m_pPrey;
-		m_pPrey = nullptr;
-	}
+	if (m_pPrey) { delete m_pPrey; m_pPrey = nullptr;}
 
 	if (m_pUI) { delete m_pUI; m_pUI = nullptr; }
 	
@@ -278,110 +317,102 @@ SceneGame::~SceneGame()
 
 	m_stoneManager.Release();
 
-	if (m_pStage) {
-		delete m_pStage;
-		m_pStage = nullptr;
-	}
+	if (m_pStage) { delete m_pStage; m_pStage = nullptr; }
 
-	if (m_pCameraPlayer)
-	{
-		delete m_pCameraPlayer;
-		m_pCameraPlayer = nullptr;
-	}
+	if (m_pCameraPlayer) { delete m_pCameraPlayer; m_pCameraPlayer = nullptr;}
 
 	//if (m_pCamera) {
 	//	delete m_pCamera;
 	//	m_pCamera = nullptr;
 	//}
 
-	if (m_pPlayer) {
-		delete m_pPlayer;
-		m_pPlayer = nullptr;
-	}
+	if (m_pPlayer) { delete m_pPlayer; m_pPlayer = nullptr; }
 
 	for (int i = 0; i < 3; i++)
 	{
-		if (m_pGround) {
-			delete m_pGround[i];
-			m_pGround[i] = nullptr;
-		}
+		if (m_pGround) { delete m_pGround[i]; m_pGround[i] = nullptr; }
 	}
 	
 }
 
-bool SceneGame::Init()
-{
-	m_pPlayer = nullptr; m_pCamera = nullptr; m_pModel = nullptr;
-	m_pStage = nullptr; m_pPrey = nullptr; /*m_pStone = nullptr; */ m_pUI = nullptr;
-	m_pBg = nullptr; m_pBush = nullptr; m_pStartCount = nullptr; m_pFadeOld = nullptr;
-
-	/*	m_pGround = new Ground;
-		m_pGround->SetPos(0.0f, -0.4f, 280.0f);
-		m_pGround->SetScale(60.0f, 0.5f, 600.0f);*/
-
-		m_pCamera = new CameraDebug();
-		CameraPlayer* pCamera = new CameraPlayer();
-
-		m_pPlayer = new Player();
-		m_pPlayer->SetPos({ 0.0f, 1.5f, 0.0f });
-		m_pPlayer->SetScale(1.5f, 0.25f, 0.5f);
-
-		// カメラにプレイヤーを設定（プレイヤーの作成後に呼び出し） 
-		pCamera->SetPlayer(m_pPlayer);
-		// カメラの情報をメンバー変数に記録 
-		m_pCamera = pCamera; // Camera クラスに格納するためCameraPlayerクラスではなくなる 
-
-		m_pStage = new Stage();
-
-
-		// 獲物オブジェクト
-		m_pPrey = new Prey();
-		//m_pPrey->SetPos(m_pPlayer);
-		m_pPrey->SetScale(1.5f, 1.5f, 1.5f);
-
-		//// 石のオブジェクト
-		//m_pStone = new Stone;
-		//m_pStone->SetPos(3.0f, 0.3f, 3.0f);
-		//m_pStone->SetScale(0.5f, 0.5f, 0.5f);
-		//const std::vector<DirectX::XMFLOAT3> stonePosList = {
-		//	{  3.0f, 0.3f,  3.0f },
-		//	{ -4.0f, 0.3f, 15.0f },
-		//	{  5.5f, 0.3f, 32.0f },
-		//	{ -2.5f, 0.3f, 55.0f },
-		//};
-		//Stone::CreateStones(m_pStones, stonePosList);
-
-		// UI
-		m_pUI = new UI();
-
-		// Background
-		m_pBg = new Background();
-
-		// 茂み
-		m_pBush = new Bush();
-		m_pBush->SetPos(0.0f, 0.0f, 0.0f);
-		m_pBush->SetScale(35.0f, 2.0f, 20.0f);
-		m_pBush->SetTimer(m_pUI->GetTimer());
-
-		// StartCount
-		m_pStartCount = new StartCount();
-
-		// WindAura
-		m_pWindAura = new WindAura();
-
-		// Fade
-		m_pFadeOld = new FadeOld();
-
-		//深度テストの有効性
-		SetDepthTest(DEPTH_ENABLE);
-
-		return true;
-}
+//bool SceneGame::Init()
+//{
+//	m_pPlayer = nullptr; m_pCamera = nullptr; m_pModel = nullptr;
+//	m_pStage = nullptr; m_pPrey = nullptr; /*m_pStone = nullptr; */ m_pUI = nullptr;
+//	m_pBg = nullptr; m_pBush = nullptr; m_pStartCount = nullptr; m_pFadeOld = nullptr;
+//
+//	/*	m_pGround = new Ground;
+//		m_pGround->SetPos(0.0f, -0.4f, 280.0f);
+//		m_pGround->SetScale(60.0f, 0.5f, 600.0f);*/
+//
+//		m_pCamera = new CameraDebug();
+//		CameraPlayer* pCamera = new CameraPlayer();
+//
+//		m_pPlayer = new Player();
+//		m_pPlayer->SetPos({ 0.0f, 1.5f, 0.0f });
+//		m_pPlayer->SetScale(1.5f, 0.25f, 0.5f);
+//
+//		// カメラにプレイヤーを設定（プレイヤーの作成後に呼び出し） 
+//		pCamera->SetPlayer(m_pPlayer);
+//		// カメラの情報をメンバー変数に記録 
+//		m_pCamera = pCamera; // Camera クラスに格納するためCameraPlayerクラスではなくなる 
+//
+//		m_pStage = new Stage();
+//
+//
+//		// 獲物オブジェクト
+//		m_pPrey = new Prey();
+//		//m_pPrey->SetPos(m_pPlayer);
+//		m_pPrey->SetScale(1.5f, 1.5f, 1.5f);
+//
+//		//// 石のオブジェクト
+//		//m_pStone = new Stone;
+//		//m_pStone->SetPos(3.0f, 0.3f, 3.0f);
+//		//m_pStone->SetScale(0.5f, 0.5f, 0.5f);
+//		//const std::vector<DirectX::XMFLOAT3> stonePosList = {
+//		//	{  3.0f, 0.3f,  3.0f },
+//		//	{ -4.0f, 0.3f, 15.0f },
+//		//	{  5.5f, 0.3f, 32.0f },
+//		//	{ -2.5f, 0.3f, 55.0f },
+//		//};
+//		//Stone::CreateStones(m_pStones, stonePosList);
+//
+//		// 小屋（仮）
+//		m_pCabin = new Cabin();
+//		m_pCabin->SetPos(15.0f, 0.0f, 10.0f);
+//		m_pCabin->SetScale(1.0f, 1.0f, 1.0f);
+//
+//		// UI
+//		m_pUI = new UI();
+//
+//		// Background
+//		m_pBg = new Background();
+//
+//		// 茂み
+//		m_pBush = new Bush();
+//		m_pBush->SetPos(0.0f, 0.0f, 0.0f);
+//		m_pBush->SetScale(35.0f, 2.0f, 20.0f);
+//		m_pBush->SetTimer(m_pUI->GetTimer());
+//
+//		// StartCount
+//		m_pStartCount = new StartCount();
+//
+//		// WindAura
+//		m_pWindAura = new WindAura();
+//
+//		// Fade
+//		m_pFadeOld = new FadeOld();
+//
+//		//深度テストの有効性
+//		SetDepthTest(DEPTH_ENABLE);
+//
+//		return true;
+//}
 
 void SceneGame::Update()
 {
 
-	// テスト用
+	// テスト用 開始時Fade Out. Fade In
 	m_pFadeOld->Update();
 	if (m_pFadeOld->IsFinish() && fadingOut)
 	{
@@ -397,7 +428,7 @@ void SceneGame::Update()
 		fadedIn = true;
 	}
 	if (!fadedIn) return;
-
+	// StartCount
 	if (m_pStartCount->GetStartCount() >= 0.0f && fadedIn) // StartCountが 0以上なら
 	{
 		m_pStartCount->Update();
@@ -408,7 +439,7 @@ void SceneGame::Update()
 	if(!GameBGM)
 	{
 		m_pSpeaker = PlaySound(m_GameBGM);
-		m_pSpeaker->SetVolume(0.1f);
+		m_pSpeaker->SetVolume(0.5f);
 		GameBGM = true;
 	}
 	//m_pGround->Update();
@@ -436,6 +467,8 @@ void SceneGame::Update()
 	m_pCamera->Update();
 	GetPlayerPosZToStage();
 	m_pStage->Update();
+
+	UpdateTreeBoostAnimation();	//木の加速アニメーションの更新
 
 	TreeCrach(); // 木との衝突処理
 	if(!m_hitTreeThisFrame)
@@ -468,6 +501,7 @@ void SceneGame::Update()
 	{
 		stone->Update();
 	}*/
+	m_pCabin->Update();
 	float speedPlayer = abs(m_pPlayer->GetPlayerSpeed().z * FPS/* / (1000 * 60 * 60)*/); // m / FPS -> km / H (今は実際はm/s)
 	m_pUI->SetSpeed(speedPlayer);
 	m_pUI->Update();
@@ -560,6 +594,7 @@ void SceneGame::Draw()
 	{
 		stone->Draw();
 	}*/
+	m_pCabin->Draw();
 	// ブラー用の描画終了
 	if (m_ScreenBlur)
 	{
@@ -580,7 +615,7 @@ void SceneGame::Draw()
 	CameraSetting2D();
 	// WindAura
 	m_pWindAura->Draw();
-
+	
 	// StartCount
 	if (m_pStartCount->GetStartCount() >= 0.0f && fadedIn)
 	{
@@ -588,6 +623,10 @@ void SceneGame::Draw()
 		//SetDepthTest(DEPTH_ENABLE);
 		return;
 	}
+
+	// 木の加速アニメーションの描画
+	DrawTreeBoostAnimation();
+
 	// UI
 	if(fadedIn) m_pUI->Draw();
 	m_pFadeOld->Draw();
@@ -662,13 +701,13 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 			int windStrength = m_pStage->GetWindStrength();
 			switch (windStrength)
 			{
-			case 0:
+			case 0: // 普通
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
-			case 1:
+			case 1:// 強
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
-			case 2:
+			case 2:// 弱
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			}
@@ -681,13 +720,13 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 			int windStrength = m_pStage->GetWindStrength();
 			switch (windStrength)
 			{
-			case 0:
+			case 0: // 普通
 				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
-			case 1:
+			case 1:// 強
 				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
-			case 2:
+			case 2:// 弱
 				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			}
@@ -698,8 +737,7 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 void SceneGame::TreeAcc()
 {
 	// プレイヤーの衝突判定を取得
-	const auto& box =
-		m_pPlayer->GetCollisionBox();
+	const auto& box = m_pPlayer->GetCollisionBox();
 
 	// 木の衝突判定を取得
 	const DirectX::XMFLOAT3 halfSize = {
@@ -718,6 +756,12 @@ void SceneGame::TreeAcc()
 	{
 		m_pPlayer->AddSpeed(0.0f,0.0f,TreeBoostSpeed);
 
+		// 木のペアで加速した瞬間に、コンポ１を最初から再生する
+		if (m_treeBoostTexture)
+		{
+			m_treeBoostElapsedFrames = 0;
+		}
+
 		// 木の隙間通過時に強いブラーを発生させる
 		m_blurPower = 1.0f;
 
@@ -725,6 +769,81 @@ void SceneGame::TreeAcc()
 		m_isBoostBlur = true;
 	}
 }
+
+void SceneGame::LoadTreeBoostAnimation()
+{
+	// コンポ１の連番から作った画像を英数字のパスで読み込む
+	auto texture = std::make_unique<Texture>();
+	if (FAILED(texture->Create("Assets/Model/TreeBoost.png")) ||
+		texture->GetWidth() != TreeBoostColumns * TreeBoostCellWidth ||
+		texture->GetHeight() != TreeBoostRows * TreeBoostCellHeight)
+	{
+		OutputDebugStringA("Tree boost animation: missing or invalid Assets/Model/TreeBoost.png\n");
+		return;
+	}
+	m_treeBoostTexture = std::move(texture);
+}
+
+void SceneGame::UpdateTreeBoostAnimation()
+{
+	if (m_treeBoostElapsedFrames < 0)
+	{
+		return;
+	}
+
+	++m_treeBoostElapsedFrames;
+	const int frame = m_treeBoostElapsedFrames * TreeBoostAnimationFps / FPS;
+	if (frame >= TreeBoostFrameCount)
+	{
+		m_treeBoostElapsedFrames = -1;
+	}
+}
+
+void SceneGame::DrawTreeBoostAnimation()
+{
+	if (m_treeBoostElapsedFrames < 0)
+	{
+		return;
+	}
+
+	const int frame = m_treeBoostElapsedFrames * TreeBoostAnimationFps / FPS;
+	const float sheetWidth = static_cast<float>(m_treeBoostTexture->GetWidth());
+	const float sheetHeight = static_cast<float>(m_treeBoostTexture->GetHeight());
+	const int column = frame % TreeBoostColumns;
+	const int row = frame / TreeBoostColumns;
+
+	// 元の画像の縦横比を保ち、画面中央に配置する
+	const float width = Scene2DHeight * TreeBoostFrameWidth / TreeBoostFrameHeight;
+	const auto scale = DirectX::XMMatrixScaling(1.0f, -1.0f, 1.0f);
+	const auto center = DirectX::XMMatrixTranslation(
+		Scene2DWidth * 0.5f, Scene2DHeight * 0.5f, 0.0f);
+	DirectX::XMFLOAT4X4 world;
+	DirectX::XMStoreFloat4x4(&world, DirectX::XMMatrixTranspose(scale * center));
+
+	Sprite::SetVertexShader(nullptr);
+	Sprite::SetPixelShader(nullptr);
+	Sprite::SetWorld(world);
+	Sprite::SetOffset({ 0.0f, 0.0f });
+	Sprite::SetSize({ width, Scene2DHeight });
+	// 再生中のコマの範囲だけ切り出す
+	Sprite::SetUVPos({
+		(column * TreeBoostCellWidth + TreeBoostPadding) / sheetWidth,
+		(row * TreeBoostCellHeight + TreeBoostPadding) / sheetHeight });
+	Sprite::SetUVScale({ TreeBoostFrameWidth / sheetWidth, TreeBoostFrameHeight / sheetHeight });
+	Sprite::SetColor({ 1.0f, 1.0f, 1.0f, 1.0f });
+	Sprite::SetTexture(m_treeBoostTexture.get());
+
+	// 2Dの演出はカリングを切り、黒い背景を加算合成で抜く
+	SetCullingMode(D3D11_CULL_NONE);
+	SetBlendMode(BLEND_ADD);
+	Sprite::Draw();
+	SetBlendMode(BLEND_ALPHA);
+	SetCullingMode(D3D11_CULL_BACK);
+	Sprite::SetTexture(nullptr);
+	Sprite::SetUVPos({ 0.0f, 0.0f });
+	Sprite::SetUVScale({ 1.0f, 1.0f });
+}
+
 
 void SceneGame::GetPlayerPosZToStage() // PlayerのZ座標でStageの風の生成Z座標を指定
 {
@@ -807,7 +926,7 @@ void SceneGame::CameraSetting2D()
 		DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f));
 	// 真正面(-Z)の位置にカメラが配置されるビュー行列を設定
 	DirectX::XMMATRIX mProj = DirectX::XMMatrixOrthographicOffCenterLH(
-		0.0f, 1600.0f, 900.0f, 0.0f, 0.0f, 1.0f);
+		0.0f, Scene2DWidth, Scene2DHeight, 0.0f, 0.0f, 1.0f);
 	// 左上が0, 0右下が画面の大きさとなるプロジェクション行列を設定
 	DirectX::XMStoreFloat4x4(&view, DirectX::XMMatrixTranspose(mView));
 	DirectX::XMStoreFloat4x4(&proj, DirectX::XMMatrixTranspose(mProj));

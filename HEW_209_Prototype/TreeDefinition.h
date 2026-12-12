@@ -15,16 +15,14 @@ enum class TreeType : int
 // 種類ごとの共通パラメータ
 struct TreeDefinition
 {
-    const char* modelPath;
+    const char* modelPath;  // モデル名
 
-    DirectX::XMFLOAT3 scale;
-    DirectX::XMFLOAT3 collisionSize;
-    DirectX::XMFLOAT3 collisionOffset;
+    DirectX::XMFLOAT3 scale;            //大きさ
+    DirectX::XMFLOAT3 collisionSize;    //当たり判定のサイズ
+    DirectX::XMFLOAT3 collisionOffset;  //
 
-    bool canPair;
+    bool canPair;   //ペアか判定
 };
 
 // 種類に対応するパラメータを取得
-const TreeDefinition& GetTreeDefinition(
-    TreeType type
-);
+const TreeDefinition& GetTreeDefinition(TreeType type);

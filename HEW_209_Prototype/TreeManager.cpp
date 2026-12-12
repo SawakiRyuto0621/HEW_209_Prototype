@@ -6,12 +6,65 @@
 #include "StageChip.h"
 #include "ShaderList.h"
 
+#include <cstdio>
+#include <cfloat>
 #include <cmath>    //距離計算・絶対値計算
 #include <utility>  //モデル配列の移動
 namespace
 {
     // パーティクルを処理する距離
     constexpr float WindVisibleDistance = 80.0f;
+}
+
+// 描画に使う頂点と同じ座標系で、モデルごとに初回だけ測定する。
+bool TreeManager::CalculateGeometry(Model& model, float targetHeight, TreeGeometry& result)
+{
+    if (!std::isfinite(targetHeight) || targetHeight <= 0.0f) return false;
+
+    const unsigned int count = model.GetMeshNum();
+    float minY = FLT_MAX, maxY = -FLT_MAX;
+
+    // 幹と葉が別メッシュでも、根元から葉の先までを全高とする。
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        const auto* mesh = model.GetMesh(i);
+        if (!mesh) return false;
+        for (const auto& vertex : mesh->vertices)
+        {
+            const auto& p = vertex.pos;
+            if (!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z))
+                return false;
+            if (p.y < minY) minY = p.y;
+            if (p.y > maxY) maxY = p.y;
+        }
+    }
+    if (maxY <= minY) return false;  // 頂点なし、または高さゼロ
+    const float height = maxY - minY;
+    if (!std::isfinite(height)) return false;
+    const float scale = targetHeight / height;
+    if (!std::isfinite(scale) || scale <= 0.0f) return false;
+
+    // 下端1%の頂点だけで底面の中心を求め、枝の張り出しを除く。
+    // 平均値ではなく範囲の中心を使い、重複頂点の影響を避ける。
+    const float baseTop = minY + height * 0.01f;
+    float minX = FLT_MAX, maxX = -FLT_MAX;
+    float minZ = FLT_MAX, maxZ = -FLT_MAX;
+    for (unsigned int i = 0; i < count; ++i)
+    {
+        const auto* mesh = model.GetMesh(i);
+        for (const auto& vertex : mesh->vertices)
+        {
+            const auto& p = vertex.pos;
+            if (p.y > baseTop) continue;
+            if (p.x < minX) minX = p.x;
+            if (p.x > maxX) maxX = p.x;
+            if (p.z < minZ) minZ = p.z;
+            if (p.z > maxZ) maxZ = p.z;
+        }
+    }
+    result = { minX * 0.5f + maxX * 0.5f, minY,
+               minZ * 0.5f + maxZ * 0.5f, height, scale };
+    return true;
 }
 
 // 木の共有モデルの初期化
@@ -35,9 +88,45 @@ bool TreeManager::Initialize()
         return true;
     }
 
-    // 読み込み途中で失敗した場合に備え、
-    // 一時的な配列にモデルを保持する
+    // 木だけ色画像を直接サンプリングする
+    auto treePS = std::make_unique<PixelShader>();
+    const char* code = R"HLSL(
+Texture2D treeColor : register(t0);
+SamplerState treeSampler : register(s0);
+float4 main(float2 uv : TEXCOORD0) : SV_TARGET
+{
+    return float4(treeColor.Sample(treeSampler, uv).rgb, 1.0f);
+}
+)HLSL";
+    if (FAILED(treePS->Compile(code)))
+    {
+        MessageBoxA(nullptr, "Tree shader compile failed", "Tree shader", MB_OK);
+        return false;
+    }
+    // モデル側のテクスチャの寿命に依存しないよう、初期化時に一度だけ読み込む
+    const char* const paths[] = {
+        "Assets/Model/tree/sugi_aiStandardSurface2_BaseColor.png",
+        "Assets/Model/tree/sugi_aiStandardSurface3_BaseColor.png",
+        "Assets/Model/tree/sequoiatree_01_aiStandardSurface4_BaseColor.png",
+        "Assets/Model/tree/sequoiatree_01_aiStandardSurface1_AlbedoTransparency.png",
+    };
+    decltype(m_treeColors) colors{};
+    for (unsigned int k = 0; k < colors.size(); ++k)
+    {
+        auto image = std::make_unique<Texture>();
+        const HRESULT hr = image->Create(paths[k]);
+        if (FAILED(hr) || !image->GetResource())
+        {
+            char error[320] = {};
+            std::snprintf(error, sizeof(error), "[TreeColor] FAILED 0x%08lX %s\n",
+                static_cast<unsigned long>(hr), paths[k]);
+            MessageBoxA(nullptr, error, "Tree texture error", MB_OK);
+            return false;
+        }
+        colors[k] = std::move(image);
+    }
     decltype(m_models) models{};
+    decltype(m_geometry) geometry{};
 
     // 木の種類数だけモデルを読み込む
     for (int i = 0; i < TypeCount; ++i)
@@ -60,16 +149,20 @@ bool TreeManager::Initialize()
             return false;
         }
 
-        // 使用する頂点シェーダーを設定
-        models[i]->SetVertexShader(ShaderList::GetVS(ShaderList::VS_WORLD ));
-
-        // 使用するピクセルシェーダーを設定
-        models[i]->SetPixelShader(ShaderList::GetPS(ShaderList::PS_LAMBERT ));
+        // 表示する高さは従来どおり当たり判定の高さに合わせる。
+        if (!CalculateGeometry(*models[i], def.collisionSize.y, geometry[i]))
+        {
+            MessageBoxA(nullptr, def.modelPath, "Invalid tree geometry or height", MB_OK);
+            return false;
+        }
     }
 
     // 全モデルの読み込みに成功した場合のみ
     // 管理用配列に移動する
+    m_geometry = geometry;
     m_models = std::move(models);
+    m_treePS = std::move(treePS);
+    m_treeColors = std::move(colors);
 
     return true;
 }
@@ -83,6 +176,9 @@ void TreeManager::Release()
         // unique_ptrが所有するModelを破棄
         model.reset();
     }
+    for (auto& image : m_treeColors) image.reset();
+    m_treePS.reset();
+    m_geometry = {};
 }
 
 void TreeManager::UpdateWind(const std::vector<StageChip*>& chips, float playerZ)
@@ -196,22 +292,15 @@ void TreeManager::DrawTree(const Tree& tree,float chipZ)
         return;
     }
 
-    // 種類ごとの共通パラメータを取得
-    const auto& def =
-        GetTreeDefinition(tree.GetType());
-
-    // チップの相対座標から
-    // ワールド座標を取得
-    const auto pos =
-        tree.GetWorldPos(chipZ);
-
-    // モデルの拡大率を取得
-    const auto& scale = def.scale;
-
-    // ワールド変換行列の作成
-    DirectX::XMMATRIX S =DirectX::XMMatrixScaling( scale.x, scale.y, scale.z );
-    DirectX::XMMATRIX T =DirectX::XMMatrixTranslation( pos.x,  pos.y,  pos.z  );
-    DirectX::XMMATRIX mat = S * T;
+    // 初期化時に保存した値を全ての木で共有する。
+    const auto pos = tree.GetWorldPos(chipZ);
+    const auto& g = m_geometry[index];
+    const float scale = g.scale;
+    // 根元を原点に移動し、等倍比で拡縮してからマップ上に配置する。
+    const auto root = DirectX::XMMatrixTranslation(-g.x, -g.y, -g.z);
+    const auto S = DirectX::XMMatrixScaling(scale, scale, scale);
+    const auto T = DirectX::XMMatrixTranslation(pos.x, pos.y, pos.z);
+    DirectX::XMMATRIX mat = root * S * T;
 
     mat = DirectX::XMMatrixTranspose(mat);
     DirectX::XMFLOAT4X4 fMat;
@@ -233,30 +322,33 @@ void TreeManager::DrawTree(const Tree& tree,float chipZ)
             continue;
         }
 
-        // メッシュに対応する
-        // マテリアルを取得
-        const Model::Material* material = model->GetMaterial(mesh->materialID);
-
-        if (!material)
-        {
-            continue;
-        }
-
-        // シェーダーにマテリアルを設定
-        ShaderList::SetMaterial(*material);
-
-        // メッシュを描画
-        model->Draw(i);
+        // 添付FBXのマテリアル順。トウヒだけ葉、幹の順
+        static constexpr unsigned int slots[TypeCount][2] = {
+            { 0, 1 }, { 2, 3 }, { 1, 0 }
+        };
+        if (mesh->materialID >= 2) continue;
+        const auto slot = slots[index][mesh->materialID];
+        Texture* tex = m_treeColors[slot].get();
+        auto* srv = tex ? tex->GetResource() : nullptr;
+        if (!mesh->pMesh || !m_treePS) continue;
+        if (!srv) continue;
+        // Bind後に画像を設定し、再バインドを挟まず描画
+        ShaderList::GetVS(ShaderList::VS_WORLD)->Bind();
+        m_treePS->Bind();
+        auto* context = GetContext();
+        ID3D11SamplerState* previous = nullptr;
+        context->PSGetSamplers(0, 1, &previous);
+        SetSamplerState(SAMPLER_LINEAR);
+        context->PSSetShaderResources(0, 1, &srv);
+        mesh->pMesh->Draw();
+        context->PSSetSamplers(0, 1, &previous);
+        if (previous) previous->Release();
     }
 
-#if _DEBUG
-
-    // 木の当たり判定をワールド座標で表示
-    Collision::Draw(
-        tree.GetCollisionBox(chipZ)
-    );
-
-#endif
+//デバック用当たり判定描画処理
+//#if _DEBUG
+//    Collision::Draw(tree.GetCollisionBox(chipZ));
+//#endif
 }
 
 // プレイヤーと木の衝突判定

@@ -22,6 +22,21 @@ private:
     // 木の種類数
     static constexpr int TypeCount = 3;
 
+    // 各モデルのローカル座標系で測った根元、全高、表示倍率
+    struct TreeGeometry
+    {
+        float x, y, z;
+        float height;
+        float scale;
+    };
+    std::array<TreeGeometry, TypeCount> m_geometry{};
+
+    static bool CalculateGeometry(Model& model, float targetHeight, TreeGeometry& result);
+
+    std::unique_ptr<PixelShader> m_treePS;
+    // スギとトウヒは同じ2枚を共有。セコイア用に残り2枚を保持
+    std::array<std::unique_ptr<Texture>, 4> m_treeColors{};
+
     // 種類ごとの共有モデル
     // 0 : スギ
     // 1 : セコイア

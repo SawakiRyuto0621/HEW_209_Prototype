@@ -1,4 +1,4 @@
-#include "Model.h"
+﻿#include "Model.h"
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
@@ -128,7 +128,11 @@ void Model::MakeMaterial(const void* ptr, std::string directory)
 		aiString path;
 
 		// テクスチャのパス情報を読み込み
-		m_materials[i].pTexture = nullptr; //m_pDefTex
+		m_materials[i].pTexture = nullptr;
+		// 木の画像は TreeManager が読み込み、幹と葉に割り当てる
+		if (directory == "Assets\\Model\\tree\\") {
+			continue;
+		}
 		if (pScene->mMaterials[i]->Get(AI_MATKEY_TEXTURE_DIFFUSE(0), path) != AI_SUCCESS) {
 			continue;
 		}

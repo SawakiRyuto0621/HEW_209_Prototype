@@ -5,8 +5,9 @@ Cabin::Cabin()
 	: m_pos{ 0.0f, 0.0f, 0.0f }
 	, m_scale{ 1.0f, 1.0f, 1.0f }
 {
+	// ƒ‚ƒfƒ‹i‰¼j
 	m_pModel = new Model();
-	if (!m_pModel->Load("Assets/Model/kokoko", 1.0f, Model::None)) {
+	if (!m_pModel->Load("Assets/Model/tileSlopeMediumHigh_teamRed.fbx", 1.0f, Model::None)) {
 		MessageBox(NULL, "Cabin", "error", MB_OK);
 	}
 }

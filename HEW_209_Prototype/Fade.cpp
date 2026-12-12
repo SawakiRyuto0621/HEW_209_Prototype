@@ -1,4 +1,5 @@
 #include "Fade.h"
+#include "Defines.h"
 
 Fade::Fade()
 	: m_isFadeIn(false)
@@ -17,7 +18,7 @@ void Fade::Update()
 	if (m_time <= 0.0f) return;
 
 	// タイマーのカウントダウン 
-	m_time -= 1.0f / 60.0f;
+	m_time -= 1.0f / FPS;
 	if (m_time < 0.0f)
 		m_time = 0.0f;
 }
