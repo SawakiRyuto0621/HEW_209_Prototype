@@ -56,9 +56,9 @@ WindParticles::WindParticles(float posZ, bool directionRight,float width,
 {
 	m_pModel = new Model();
 	if (!m_pModel->Load
-	("Assets/Model/happa.fbx", 2.0f)) // 倍率と反転は省略可
+	("Assets/Model/happa2.fbx", 2.0f)) // 倍率と反転は省略可
 	{
-		MessageBox(NULL, "WindParticles.cpp, happa.fbx", "Error", MB_OK);
+		MessageBox(NULL, "WindParticles.cpp, happa2.fbx", "Error", MB_OK);
 	};
 
 	switch(strength) // 強度によるベジェ曲線制御点初期化
