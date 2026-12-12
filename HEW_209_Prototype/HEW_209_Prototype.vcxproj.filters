@@ -147,9 +147,6 @@
     <ClCompile Include="WindWave.cpp">
       <Filter>ソース ファイル\Stage</Filter>
     </ClCompile>
-    <ClCompile Include="Stone.cpp">
-      <Filter>ソース ファイル\Work</Filter>
-    </ClCompile>
     <ClCompile Include="UI.cpp">
       <Filter>ソース ファイル\System\UI</Filter>
     </ClCompile>
@@ -213,12 +210,6 @@
     <ClCompile Include="Fade.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="StoneDefinition.cpp">
-      <Filter>ソース ファイル\Work</Filter>
-    </ClCompile>
-    <ClCompile Include="StoneManager.cpp">
-      <Filter>ソース ファイル\Work</Filter>
-    </ClCompile>
     <ClCompile Include="Model.cpp">
       <Filter>ソース ファイル\System\Model</Filter>
     </ClCompile>
@@ -236,6 +227,9 @@
     </ClCompile>
     <ClCompile Include="Cabin.cpp">
       <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="StageObjectManager.cpp">
+      <Filter>ソース ファイル\Stage</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -320,9 +314,6 @@
     <ClInclude Include="WindWave.h">
       <Filter>ヘッダー ファイル\Stage</Filter>
     </ClInclude>
-    <ClInclude Include="Stone.h">
-      <Filter>ヘッダー ファイル\System</Filter>
-    </ClInclude>
     <ClInclude Include="UI.h">
       <Filter>ヘッダー ファイル\System\UI</Filter>
     </ClInclude>
@@ -389,14 +380,14 @@
     <ClInclude Include="TreeWind.h">
       <Filter>ヘッダー ファイル\System\Tree</Filter>
     </ClInclude>
-    <ClInclude Include="StoneDefinition.h">
-      <Filter>ヘッダー ファイル\System</Filter>
-    </ClInclude>
-    <ClInclude Include="StoneManager.h">
-      <Filter>ヘッダー ファイル\System</Filter>
-    </ClInclude>
     <ClInclude Include="Cabin.h">
       <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="StageObject.h">
+      <Filter>ヘッダー ファイル\Stage</Filter>
+    </ClInclude>
+    <ClInclude Include="StageObjectManager.h">
+      <Filter>ヘッダー ファイル\Stage</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -7,18 +7,18 @@
 #include "Ground.h"
 #include "Model.h"
 #include "Prey.h"
-#include "Stone.h"
 #include "Bush.h"
 #include "DirectXMath.h"
 #include "StageChip.h" 
 #include "TreeManager.h"
 #include "Sound.h"
-#include "StoneManager.h"
 #include "CameraPlayer.h"
 #include "Cabin.h"
 #include "Texture.h"
 #include <memory>
 
+//#include "Stone.h"
+//#include "StoneManager.h"
 
 class Stage;
 class UI;
@@ -54,7 +54,7 @@ private:
 	TreeManager m_treeManager;			// 木の共有モデル・処理管理
 	DirectX::XMFLOAT3 m_prevPlayerPos{};// 移動前のプレイヤー衝突判定中心
 	bool m_hitTreeThisFrame = false;	// 木への衝突状態
-	StoneManager m_stoneManager;
+	//StoneManager m_stoneManager;
 	Cabin* m_pCabin;
 
 	IXAudio2SourceVoice* m_pSpeaker;

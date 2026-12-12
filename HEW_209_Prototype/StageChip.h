@@ -1,110 +1,76 @@
-#pragma once
+ï»¿#pragma once
 
 #include <iostream>
 #include <string>
 #include <vector>
 #include "Tree.h"
 #include "TreePair.h"
-#include "Stone.h"
+#include "StageObject.h"
+
 using namespace std;
 
 class StageChip
 {
 private:
 
-    // ƒ}ƒbƒvƒf[ƒ^‚ÌŒ^
+    // ãƒãƒƒãƒ—ãƒ‡ãƒ¼ã‚¿ã®å‹
     using MapData = vector<vector<int>>;
 
-    // –Ø‚Ìí—Ş‚ğw’è‚·‚éƒ}ƒbƒv
-    // 0 : ‚È‚µ
-    // 1 : ƒXƒM
-    // 2 : ƒZƒRƒCƒA
-    // 3 : ƒgƒEƒq
     MapData m_map;
-
-    // ƒyƒAID‚ğw’è‚·‚éƒ}ƒbƒv
-    // 0 : ’P‘Ì”z’u
-    // 1ˆÈã : ƒyƒAID
-    MapData m_pairMap;
-
-    // Î‚Ì”z’u‚ğw’è‚·‚éƒ}ƒbƒv
-    // 0 : ‚È‚µ
-    // 1 : ÎiRockAj
-    MapData m_stoneMap;
-
-    // ƒ`ƒbƒv‚Ìƒ[ƒ‹ƒhZÀ•W
     float m_posZ = 0.0f;
 
-    // ƒ`ƒbƒv“à‚Ì–Ø‚Ìƒf[ƒ^
+    //==================================
+    //==ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆè¿½åŠ ã®éš›è¿½åŠ å¿˜ã‚Œãš==
+    // å‡¦ç†ã‚’æŒã¤ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
     std::vector<Tree> m_trees;
-
-    // —LŒø‚È‰Á‘¬ƒGƒŠƒA
     std::vector<TreePair> m_pairs;
 
-    // ƒ`ƒbƒv“à‚ÌÎ‚Ìƒf[ƒ^
-    std::vector<Stone> m_stones;
 
-    // ƒ}ƒbƒv‚ÌŠeƒ}ƒX‚É‘Î‰‚·‚é–Ø‚Ì”z—ñ”Ô†
-    // -1 : –Ø‚ª‘¶İ‚µ‚È‚¢
-    MapData m_treeIndices;
-
-    // CSV“Ç‚İ‚İ‚Ì‹¤’Êˆ—
+    //===================================
+    // è£…é£¾ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®ç®¡ç†
+    std::vector<StageObject> m_objects;
+   
+    float m_minZ = 0, m_maxZ = 0;
     bool LoadCSV(const std::string& filename, MapData& result);
 
-    // ƒyƒAŠÔ‚Ì‹——£‚ğ•â³‚·‚é
-    bool AdjustPairPosition(Tree& treeA, Tree& treeB, float playerWidth);
-
-    // ‘¼‚Ì–Ø‚ª‰Á‘¬ƒGƒŠƒA‚ğ
-    // Ç‚¢‚Å‚¢‚È‚¢‚©Šm”F‚·‚é
-    bool IsPairBlocked(const TreePair& pair, int indexA, int indexB) const;
-
 public:
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
-    StageChip();
+    enum { Rows = 10, Columns = 12 };
+    static constexpr float Length() { return 60.0f; }
+    static constexpr float PitchX() { return 40.0f / (Columns - 1); }
 
-    // ƒfƒXƒgƒ‰ƒNƒ^
-    ~StageChip();
-
-    // –Ø‚Ìí—ŞCSV‚ğ“Ç‚İ‚Ş
-    bool LoadMap(const string& filename);
-
-    // ƒyƒAID‚ÌCSV‚ğ“Ç‚İ‚Ş
-    bool LoadPairMap(const string& filename);
-
-    // Î‚Ì”z’uCSV‚ğ“Ç‚İ‚Ş
-    bool LoadStoneMap(const string& filename);
-
-    // ƒ}ƒbƒvƒf[ƒ^‚ğæ“¾‚·‚é
+    // å¤±æ•—ã—ãŸå ´åˆã¯å…ƒã®ãƒãƒƒãƒ—ã‚’ä¿æŒã™ã‚‹
+    bool LoadMap(const std::string& filename, float playerWidth);
     const MapData& GetMap() const;
+    bool MayHitTree(const Collision::Box& player) const
+    {
+        const float z = player.center.z - m_posZ;
+        const float half = player.size.z * 0.5f;
+        return !m_trees.empty() && z + half >= m_minZ && z - half <= m_maxZ;
+    }
 
-    // ƒ}ƒbƒv‚©‚ç–Ø‚ğ¶¬‚·‚é
-    void BuildTrees();
-
-    // —LŒø‚È‰Á‘¬ƒyƒA‚ğ¶¬‚·‚é
-    void BuildPairs(float playerWidth);
-
-    // ƒ}ƒbƒv‚©‚çÎ‚ğ¶¬‚·‚é
-    void BuildStones();
-
-    // ƒ`ƒbƒv‚Ì‰ŠúÀ•W‚ğİ’è‚·‚é
+    // ãƒãƒƒãƒ—ã®åˆæœŸåº§æ¨™ã‚’è¨­å®šã™ã‚‹
     void SetPosZ(float z);
 
-    // ƒ`ƒbƒv‚Ìƒ[ƒ‹ƒhZÀ•W‚ğæ“¾‚·‚é
+    // ãƒãƒƒãƒ—ã®ãƒ¯ãƒ¼ãƒ«ãƒ‰Zåº§æ¨™ã‚’å–å¾—ã™ã‚‹
     float GetPosZ() const;
 
-    // ƒ`ƒbƒv‚ğ‘O•û‚ÖÄ”z’u‚·‚é
+    // ãƒãƒƒãƒ—ã‚’å‰æ–¹ã¸å†é…ç½®ã™ã‚‹
     void MoveChip(float posZ);
 
-    // –Ø‚Ìƒf[ƒ^‚ğæ“¾‚·‚é
+    //==============================================
+    //===å‡¦ç†ã‚’æŒã¤ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆå–å¾—ç”¨é–¢æ•°ã¯ã“ã“ã¸===
+    // æœ¨ã®ãƒ‡ãƒ¼ã‚¿ã‚’å–å¾—ã™ã‚‹
     const std::vector<Tree>& GetTrees() const;
 
-    // ‰Á‘¬ƒyƒA‚ğæ“¾‚·‚éi•ÏX‰Â”\j
+    // åŠ é€Ÿãƒšã‚¢ã‚’å–å¾—ã™ã‚‹ï¼ˆå¤‰æ›´å¯èƒ½ï¼‰
     std::vector<TreePair>& GetPairs();
 
-    // ‰Á‘¬ƒyƒA‚Ìƒf[ƒ^‚ğæ“¾‚·‚é(“Ç‚İæ‚èê—pj
+    // åŠ é€Ÿãƒšã‚¢ã®ãƒ‡ãƒ¼ã‚¿ã‚’å–å¾—ã™ã‚‹(èª­ã¿å–ã‚Šå°‚ç”¨ï¼‰
     const std::vector<TreePair>& GetPairs() const;
 
-    // Î‚Ìƒf[ƒ^‚ğæ“¾‚·‚é
-    const std::vector<Stone>& GetStones() const;
+
+    //===============================================
+    // ãƒãƒƒãƒ—å†…ã®è£…é£¾ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’å–å¾—
+    const std::vector<StageObject>& GetObjects() const;
 
 };

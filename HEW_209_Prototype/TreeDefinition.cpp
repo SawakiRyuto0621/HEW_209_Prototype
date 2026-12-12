@@ -1,31 +1,32 @@
-//–Ø‚Ìí—Ş•Ê‚Ìƒpƒ‰ƒ[ƒ^’è‹`
+ï»¿//æœ¨ã®ç¨®é¡åˆ¥ã®ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿å®šç¾©
 #include "TreeDefinition.h"
-#include <array>    //ƒRƒ“ƒeƒiŠÇ—
-#include <stdexcept> //ŒŸo‰Â”\‚ÈƒGƒ‰[•\¦
+#include "StageChip.h"
+#include <array>    //ã‚³ãƒ³ãƒ†ãƒŠç®¡ç†
+#include <stdexcept> //æ¤œå‡ºå¯èƒ½ãªã‚¨ãƒ©ãƒ¼è¡¨ç¤º
 
 namespace
 {
     const std::array<TreeDefinition, 3> g_treeDefinitions =
     {
-        // ƒXƒM
+        // ã‚¹ã‚®
         TreeDefinition {
             "Assets/Model/tree/sugi.fbx",
             { 2.8f, 2.8f, 2.8f },
-            { 1.4f, 14.0f, 1.4f },
+            { StageChip::PitchX(), 14.0f, 1.4f },
             { 0.0f, 7.0f, 0.0f },
             true
         },
 
-        // ƒZƒRƒCƒA
+        // ã‚»ã‚³ã‚¤ã‚¢
          TreeDefinition{
             "Assets/Model/tree/sequoia.fbx",
             { 4.0f, 4.0f, 4.0f },
-            { 3.0f, 20.0f, 3.0f },
+            { StageChip::PitchX(), 20.0f, 3.0f },
             { 0.0f, 10.0f, 0.0f },
             true
         },
 
-        // ƒgƒEƒq
+        // ãƒˆã‚¦ãƒ’
         TreeDefinition {
             "Assets/Model/tree/another.fbx",
             { 3.5f, 2.0f, 3.5f },
@@ -44,7 +45,7 @@ const TreeDefinition& GetTreeDefinition(TreeType type)
         index >= static_cast<int>(
             g_treeDefinitions.size()))
     {
-        throw std::out_of_range("Invalid TreeType" ); // ˆø”‚ª—LŒø”ÍˆÍŠO‚Ìê‡‚ÌƒGƒ‰[
+        throw std::out_of_range("Invalid TreeType" ); // å¼•æ•°ãŒæœ‰åŠ¹ç¯„å›²å¤–ã®å ´åˆã®ã‚¨ãƒ©ãƒ¼
     }
 
     return g_treeDefinitions[index];

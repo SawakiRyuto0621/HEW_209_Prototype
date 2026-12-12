@@ -1,5 +1,5 @@
-// –Ø‚ÌŠÇ—ƒNƒ‰ƒX
-// ƒ‚ƒfƒ‹‹¤—LE•`‰æEÕ“Ë”»’èEŒ„ŠÔ‰Á‘¬
+ï»¿// æœ¨ã®ç®¡ç†ã‚¯ãƒ©ã‚¹
+// ãƒ¢ãƒ‡ãƒ«å…±æœ‰ãƒ»æç”»ãƒ»è¡çªåˆ¤å®šãƒ»éš™é–“åŠ é€Ÿ
 
 #include "TreeManager.h"
 #include "TreeDefinition.h"
@@ -8,15 +8,15 @@
 
 #include <cstdio>
 #include <cfloat>
-#include <cmath>    //‹——£ŒvZEâ‘Î’lŒvZ
-#include <utility>  //ƒ‚ƒfƒ‹”z—ñ‚ÌˆÚ“®
+#include <cmath>    //è·é›¢è¨ˆç®—ãƒ»çµ¶å¯¾å€¤è¨ˆç®—
+#include <utility>  //ãƒ¢ãƒ‡ãƒ«é…åˆ—ã®ç§»å‹•
 namespace
 {
-    // ƒp[ƒeƒBƒNƒ‹‚ğˆ—‚·‚é‹——£
+    // ãƒ‘ãƒ¼ãƒ†ã‚£ã‚¯ãƒ«ã‚’å‡¦ç†ã™ã‚‹è·é›¢
     constexpr float WindVisibleDistance = 80.0f;
 }
 
-// •`‰æ‚Ég‚¤’¸“_‚Æ“¯‚¶À•WŒn‚ÅAƒ‚ƒfƒ‹‚²‚Æ‚É‰‰ñ‚¾‚¯‘ª’è‚·‚éB
+// æç”»ã«ä½¿ã†é ‚ç‚¹ã¨åŒã˜åº§æ¨™ç³»ã§ã€ãƒ¢ãƒ‡ãƒ«ã”ã¨ã«åˆå›ã ã‘æ¸¬å®šã™ã‚‹ã€‚
 bool TreeManager::CalculateGeometry(Model& model, float targetHeight, TreeGeometry& result)
 {
     if (!std::isfinite(targetHeight) || targetHeight <= 0.0f) return false;
@@ -24,7 +24,7 @@ bool TreeManager::CalculateGeometry(Model& model, float targetHeight, TreeGeomet
     const unsigned int count = model.GetMeshNum();
     float minY = FLT_MAX, maxY = -FLT_MAX;
 
-    // Š²‚Æ—t‚ª•ÊƒƒbƒVƒ…‚Å‚àAªŒ³‚©‚ç—t‚Ìæ‚Ü‚Å‚ğ‘S‚‚Æ‚·‚éB
+    // å¹¹ã¨è‘‰ãŒåˆ¥ãƒ¡ãƒƒã‚·ãƒ¥ã§ã‚‚ã€æ ¹å…ƒã‹ã‚‰è‘‰ã®å…ˆã¾ã§ã‚’å…¨é«˜ã¨ã™ã‚‹ã€‚
     for (unsigned int i = 0; i < count; ++i)
     {
         const auto* mesh = model.GetMesh(i);
@@ -38,14 +38,14 @@ bool TreeManager::CalculateGeometry(Model& model, float targetHeight, TreeGeomet
             if (p.y > maxY) maxY = p.y;
         }
     }
-    if (maxY <= minY) return false;  // ’¸“_‚È‚µA‚Ü‚½‚Í‚‚³ƒ[ƒ
+    if (maxY <= minY) return false;  // é ‚ç‚¹ãªã—ã€ã¾ãŸã¯é«˜ã•ã‚¼ãƒ­
     const float height = maxY - minY;
     if (!std::isfinite(height)) return false;
     const float scale = targetHeight / height;
     if (!std::isfinite(scale) || scale <= 0.0f) return false;
 
-    // ‰º’[1%‚Ì’¸“_‚¾‚¯‚Å’ê–Ê‚Ì’†S‚ğ‹‚ßA}‚Ì’£‚èo‚µ‚ğœ‚­B
-    // •½‹Ï’l‚Å‚Í‚È‚­”ÍˆÍ‚Ì’†S‚ğg‚¢Ad•¡’¸“_‚Ì‰e‹¿‚ğ”ğ‚¯‚éB
+    // ä¸‹ç«¯1%ã®é ‚ç‚¹ã ã‘ã§åº•é¢ã®ä¸­å¿ƒã‚’æ±‚ã‚ã€æã®å¼µã‚Šå‡ºã—ã‚’é™¤ãã€‚
+    // å¹³å‡å€¤ã§ã¯ãªãç¯„å›²ã®ä¸­å¿ƒã‚’ä½¿ã„ã€é‡è¤‡é ‚ç‚¹ã®å½±éŸ¿ã‚’é¿ã‘ã‚‹ã€‚
     const float baseTop = minY + height * 0.01f;
     float minX = FLT_MAX, maxX = -FLT_MAX;
     float minZ = FLT_MAX, maxZ = -FLT_MAX;
@@ -67,11 +67,11 @@ bool TreeManager::CalculateGeometry(Model& model, float targetHeight, TreeGeomet
     return true;
 }
 
-// –Ø‚Ì‹¤—Lƒ‚ƒfƒ‹‚Ì‰Šú‰»
+// æœ¨ã®å…±æœ‰ãƒ¢ãƒ‡ãƒ«ã®åˆæœŸåŒ–
 bool TreeManager::Initialize()
 {
-    // Šù‚É‚·‚×‚Ä‚Ìƒ‚ƒfƒ‹‚ª“Ç‚İ‚Ü‚ê‚Ä‚¢‚éê‡
-    // Ä“Ç‚İ‚İ‚ğs‚í‚È‚¢
+    // æ—¢ã«ã™ã¹ã¦ã®ãƒ¢ãƒ‡ãƒ«ãŒèª­ã¿è¾¼ã¾ã‚Œã¦ã„ã‚‹å ´åˆ
+    // å†èª­ã¿è¾¼ã¿ã‚’è¡Œã‚ãªã„
     bool loaded = true;
 
     for (const auto& model : m_models)
@@ -88,7 +88,7 @@ bool TreeManager::Initialize()
         return true;
     }
 
-    // –Ø‚¾‚¯F‰æ‘œ‚ğ’¼ÚƒTƒ“ƒvƒŠƒ“ƒO‚·‚é
+    // æœ¨ã ã‘è‰²ç”»åƒã‚’ç›´æ¥ã‚µãƒ³ãƒ—ãƒªãƒ³ã‚°ã™ã‚‹
     auto treePS = std::make_unique<PixelShader>();
     const char* code = R"HLSL(
 Texture2D treeColor : register(t0);
@@ -103,7 +103,7 @@ float4 main(float2 uv : TEXCOORD0) : SV_TARGET
         MessageBoxA(nullptr, "Tree shader compile failed", "Tree shader", MB_OK);
         return false;
     }
-    // ƒ‚ƒfƒ‹‘¤‚ÌƒeƒNƒXƒ`ƒƒ‚Ìõ–½‚ÉˆË‘¶‚µ‚È‚¢‚æ‚¤A‰Šú‰»‚Éˆê“x‚¾‚¯“Ç‚İ‚Ş
+    // ãƒ¢ãƒ‡ãƒ«å´ã®ãƒ†ã‚¯ã‚¹ãƒãƒ£ã®å¯¿å‘½ã«ä¾å­˜ã—ãªã„ã‚ˆã†ã€åˆæœŸåŒ–æ™‚ã«ä¸€åº¦ã ã‘èª­ã¿è¾¼ã‚€
     const char* const paths[] = {
         "Assets/Model/tree/sugi_aiStandardSurface2_BaseColor.png",
         "Assets/Model/tree/sugi_aiStandardSurface3_BaseColor.png",
@@ -128,28 +128,28 @@ float4 main(float2 uv : TEXCOORD0) : SV_TARGET
     decltype(m_models) models{};
     decltype(m_geometry) geometry{};
 
-    // –Ø‚Ìí—Ş”‚¾‚¯ƒ‚ƒfƒ‹‚ğ“Ç‚İ‚Ş
+    // æœ¨ã®ç¨®é¡æ•°ã ã‘ãƒ¢ãƒ‡ãƒ«ã‚’èª­ã¿è¾¼ã‚€
     for (int i = 0; i < TypeCount; ++i)
     {
-        // ”z—ñ”Ô†‚ğƒ}ƒbƒvID‚É•ÏŠ·
-        // 0`2 ¨ 1`3
+        // é…åˆ—ç•ªå·ã‚’ãƒãƒƒãƒ—IDã«å¤‰æ›
+        // 0ï½2 â†’ 1ï½3
         const TreeType type = static_cast<TreeType>(i + 1);
 
-        // í—Ş‚²‚Æ‚Ìİ’è‚ğæ“¾
+        // ç¨®é¡ã”ã¨ã®è¨­å®šã‚’å–å¾—
         const auto& def =GetTreeDefinition(type);
 
-        // ƒ‚ƒfƒ‹‚Ì¶¬
+        // ãƒ¢ãƒ‡ãƒ«ã®ç”Ÿæˆ
         models[i] = std::make_unique<Model>();
 
-        // í—Ş‚É‘Î‰‚µ‚½FBX‚ğ“Ç‚İ‚Ş
+        // ç¨®é¡ã«å¯¾å¿œã—ãŸFBXã‚’èª­ã¿è¾¼ã‚€
         if (!models[i]->Load(def.modelPath,1.0f,Model::None))
         {
-            // ƒ‚ƒfƒ‹‚Ì“Ç‚İ‚İ‚É¸”s
+            // ãƒ¢ãƒ‡ãƒ«ã®èª­ã¿è¾¼ã¿ã«å¤±æ•—
             MessageBoxA(nullptr,def.modelPath,"Tree Model Load Error",MB_OK );
             return false;
         }
 
-        // •\¦‚·‚é‚‚³‚Í]—ˆ‚Ç‚¨‚è“–‚½‚è”»’è‚Ì‚‚³‚É‡‚í‚¹‚éB
+        // è¡¨ç¤ºã™ã‚‹é«˜ã•ã¯å¾“æ¥ã©ãŠã‚Šå½“ãŸã‚Šåˆ¤å®šã®é«˜ã•ã«åˆã‚ã›ã‚‹ã€‚
         if (!CalculateGeometry(*models[i], def.collisionSize.y, geometry[i]))
         {
             MessageBoxA(nullptr, def.modelPath, "Invalid tree geometry or height", MB_OK);
@@ -157,8 +157,8 @@ float4 main(float2 uv : TEXCOORD0) : SV_TARGET
         }
     }
 
-    // ‘Sƒ‚ƒfƒ‹‚Ì“Ç‚İ‚İ‚É¬Œ÷‚µ‚½ê‡‚Ì‚İ
-    // ŠÇ——p”z—ñ‚ÉˆÚ“®‚·‚é
+    // å…¨ãƒ¢ãƒ‡ãƒ«ã®èª­ã¿è¾¼ã¿ã«æˆåŠŸã—ãŸå ´åˆã®ã¿
+    // ç®¡ç†ç”¨é…åˆ—ã«ç§»å‹•ã™ã‚‹
     m_geometry = geometry;
     m_models = std::move(models);
     m_treePS = std::move(treePS);
@@ -167,13 +167,13 @@ float4 main(float2 uv : TEXCOORD0) : SV_TARGET
     return true;
 }
 
-// –Ø‚Ì‹¤—Lƒ‚ƒfƒ‹‚Ì‰ğ•ú
+// æœ¨ã®å…±æœ‰ãƒ¢ãƒ‡ãƒ«ã®è§£æ”¾
 void TreeManager::Release()
 {
-    // í—Ş‚²‚Æ‚Ì‹¤—Lƒ‚ƒfƒ‹‚ğ‰ğ•ú‚·‚é
+    // ç¨®é¡ã”ã¨ã®å…±æœ‰ãƒ¢ãƒ‡ãƒ«ã‚’è§£æ”¾ã™ã‚‹
     for (auto& model : m_models)
     {
-        // unique_ptr‚ªŠ—L‚·‚éModel‚ğ”jŠü
+        // unique_ptrãŒæ‰€æœ‰ã™ã‚‹Modelã‚’ç ´æ£„
         model.reset();
     }
     for (auto& image : m_treeColors) image.reset();
@@ -190,22 +190,22 @@ void TreeManager::UpdateWind(const std::vector<StageChip*>& chips, float playerZ
             continue;
         }
 
-        // ƒ`ƒbƒv‚Ìƒ[ƒ‹ƒhÀ•W
+        // ãƒãƒƒãƒ—ã®ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™
         const float chipZ = chip->GetPosZ();
 
         for (auto& pair : chip->GetPairs())
         {
-            // ƒyƒA‚Ìƒ[ƒ‹ƒhZÀ•W
+            // ãƒšã‚¢ã®ãƒ¯ãƒ¼ãƒ«ãƒ‰Zåº§æ¨™
             const float worldZ =
                 chipZ + pair.boostArea.center.z;
 
-            // ‰“‚­‚Ìƒp[ƒeƒBƒNƒ‹‚Íˆ—‚µ‚È‚¢
+            // é ãã®ãƒ‘ãƒ¼ãƒ†ã‚£ã‚¯ãƒ«ã¯å‡¦ç†ã—ãªã„
             if (std::abs(worldZ - playerZ) > WindVisibleDistance)
             {
                 continue;
             }
 
-            // ƒp[ƒeƒBƒNƒ‹‚ÌXV
+            // ãƒ‘ãƒ¼ãƒ†ã‚£ã‚¯ãƒ«ã®æ›´æ–°
             pair.wind.Update();
         }
     }
@@ -220,46 +220,46 @@ void TreeManager::DrawWind(const std::vector<StageChip*>& chips, float playerZ)
             continue;
         }
 
-        // ƒ`ƒbƒv‚Ìƒ[ƒ‹ƒhÀ•W
+        // ãƒãƒƒãƒ—ã®ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™
         const float chipZ = chip->GetPosZ();
 
         for (const auto& pair : chip->GetPairs())
         {
-            // ƒyƒA‚Ìƒ[ƒ‹ƒhZÀ•W
+            // ãƒšã‚¢ã®ãƒ¯ãƒ¼ãƒ«ãƒ‰Zåº§æ¨™
             const float worldZ =
                 chipZ + pair.boostArea.center.z;
 
-            // ‰“‚­‚Ìƒp[ƒeƒBƒNƒ‹‚Í•`‰æ‚µ‚È‚¢
+            // é ãã®ãƒ‘ãƒ¼ãƒ†ã‚£ã‚¯ãƒ«ã¯æç”»ã—ãªã„
             if (std::abs(worldZ - playerZ)> WindVisibleDistance)
             {
                 continue;
             }
 
-            // ƒp[ƒeƒBƒNƒ‹‚Ì•`‰æ
+            // ãƒ‘ãƒ¼ãƒ†ã‚£ã‚¯ãƒ«ã®æç”»
             pair.wind.Draw(chipZ);
         }
     }
 }
 
-// StageChip‚É”z’u‚³‚ê‚½–Ø‚Ì•`‰æ
+// StageChipã«é…ç½®ã•ã‚ŒãŸæœ¨ã®æç”»
 void TreeManager::Draw(const std::vector<StageChip*>& chips)
 {
-    // ‚·‚×‚Ä‚Ìƒ}ƒbƒvƒ`ƒbƒv‚ğŠm”F
+    // ã™ã¹ã¦ã®ãƒãƒƒãƒ—ãƒãƒƒãƒ—ã‚’ç¢ºèª
     for (const auto* chip : chips)
     {
-        // –³Œø‚Èƒ`ƒbƒv‚Íˆ—‚µ‚È‚¢
+        // ç„¡åŠ¹ãªãƒãƒƒãƒ—ã¯å‡¦ç†ã—ãªã„
         if (!chip)
         {
             continue;
         }
 
-        // ƒ`ƒbƒv‚Ìƒ[ƒ‹ƒhZÀ•W‚ğæ“¾
+        // ãƒãƒƒãƒ—ã®ãƒ¯ãƒ¼ãƒ«ãƒ‰Zåº§æ¨™ã‚’å–å¾—
         const float chipZ = chip->GetPosZ();
 
-        // ƒ`ƒbƒv‚É”z’u‚³‚ê‚Ä‚¢‚é–Ø‚ğæ“¾
+        // ãƒãƒƒãƒ—ã«é…ç½®ã•ã‚Œã¦ã„ã‚‹æœ¨ã‚’å–å¾—
         const auto& trees = chip->GetTrees();
 
-        // ƒ`ƒbƒv“à‚Ì–Ø‚ğ•`‰æ
+        // ãƒãƒƒãƒ—å†…ã®æœ¨ã‚’æç”»
         for (const auto& tree : trees)
         {
             DrawTree(tree, chipZ);
@@ -267,36 +267,36 @@ void TreeManager::Draw(const std::vector<StageChip*>& chips)
     }
 }
 
-// –Ø1–{•ª‚Ì•`‰æ
+// æœ¨1æœ¬åˆ†ã®æç”»
 void TreeManager::DrawTree(const Tree& tree,float chipZ)
 {
-    // –Ø‚Ìí—Ş‚ğƒ‚ƒfƒ‹”z—ñ”Ô†‚É•ÏŠ·
-    // ƒXƒM     : 1 ¨ 0
-    // ƒZƒRƒCƒA : 2 ¨ 1
-    // ƒgƒEƒq   : 3 ¨ 2
+    // æœ¨ã®ç¨®é¡ã‚’ãƒ¢ãƒ‡ãƒ«é…åˆ—ç•ªå·ã«å¤‰æ›
+    // ã‚¹ã‚®     : 1 â†’ 0
+    // ã‚»ã‚³ã‚¤ã‚¢ : 2 â†’ 1
+    // ãƒˆã‚¦ãƒ’   : 3 â†’ 2
     const int index =
         static_cast<int>(tree.GetType()) - 1;
 
-    // ”z—ñ‚Ì”ÍˆÍŠOƒAƒNƒZƒX‚ğ–h~
+    // é…åˆ—ã®ç¯„å›²å¤–ã‚¢ã‚¯ã‚»ã‚¹ã‚’é˜²æ­¢
     if (index < 0 || index >= TypeCount)
     {
         return;
     }
 
-    // í—Ş‚É‘Î‰‚µ‚½‹¤—Lƒ‚ƒfƒ‹‚ğæ“¾
+    // ç¨®é¡ã«å¯¾å¿œã—ãŸå…±æœ‰ãƒ¢ãƒ‡ãƒ«ã‚’å–å¾—
     Model* model = m_models[index].get();
 
-    // ƒ‚ƒfƒ‹‚ª‘¶İ‚µ‚È‚¢ê‡‚Í•`‰æ‚µ‚È‚¢
+    // ãƒ¢ãƒ‡ãƒ«ãŒå­˜åœ¨ã—ãªã„å ´åˆã¯æç”»ã—ãªã„
     if (!model)
     {
         return;
     }
 
-    // ‰Šú‰»‚É•Û‘¶‚µ‚½’l‚ğ‘S‚Ä‚Ì–Ø‚Å‹¤—L‚·‚éB
+    // åˆæœŸåŒ–æ™‚ã«ä¿å­˜ã—ãŸå€¤ã‚’å…¨ã¦ã®æœ¨ã§å…±æœ‰ã™ã‚‹ã€‚
     const auto pos = tree.GetWorldPos(chipZ);
     const auto& g = m_geometry[index];
     const float scale = g.scale;
-    // ªŒ³‚ğŒ´“_‚ÉˆÚ“®‚µA“™”{”ä‚ÅŠgk‚µ‚Ä‚©‚çƒ}ƒbƒvã‚É”z’u‚·‚éB
+    // æ ¹å…ƒã‚’åŸç‚¹ã«ç§»å‹•ã—ã€ç­‰å€æ¯”ã§æ‹¡ç¸®ã—ã¦ã‹ã‚‰ãƒãƒƒãƒ—ä¸Šã«é…ç½®ã™ã‚‹ã€‚
     const auto root = DirectX::XMMatrixTranslation(-g.x, -g.y, -g.z);
     const auto S = DirectX::XMMatrixScaling(scale, scale, scale);
     const auto T = DirectX::XMMatrixTranslation(pos.x, pos.y, pos.z);
@@ -307,14 +307,14 @@ void TreeManager::DrawTree(const Tree& tree,float chipZ)
     DirectX::XMStoreFloat4x4( &fMat, mat );
     ShaderList::SetWorld(fMat);
 
-    // ƒ‚ƒfƒ‹‚Ì•`‰æ
-    // ƒ‚ƒfƒ‹‚ÌƒƒbƒVƒ…”‚ğæ“¾
+    // ãƒ¢ãƒ‡ãƒ«ã®æç”»
+    // ãƒ¢ãƒ‡ãƒ«ã®ãƒ¡ãƒƒã‚·ãƒ¥æ•°ã‚’å–å¾—
     const auto meshCount = model->GetMeshNum();
 
-    // ƒƒbƒVƒ…‚²‚Æ‚É•`‰æ‚·‚é
+    // ãƒ¡ãƒƒã‚·ãƒ¥ã”ã¨ã«æç”»ã™ã‚‹
     for (unsigned int i = 0;i < meshCount; ++i)
     {
-        // •`‰æ‚·‚éƒƒbƒVƒ…‚ğæ“¾
+        // æç”»ã™ã‚‹ãƒ¡ãƒƒã‚·ãƒ¥ã‚’å–å¾—
         const Model::Mesh* mesh =model->GetMesh(i);
 
         if (!mesh)
@@ -322,7 +322,7 @@ void TreeManager::DrawTree(const Tree& tree,float chipZ)
             continue;
         }
 
-        // “Y•tFBX‚Ìƒ}ƒeƒŠƒAƒ‹‡BƒgƒEƒq‚¾‚¯—tAŠ²‚Ì‡
+        // æ·»ä»˜FBXã®ãƒãƒ†ãƒªã‚¢ãƒ«é †ã€‚ãƒˆã‚¦ãƒ’ã ã‘è‘‰ã€å¹¹ã®é †
         static constexpr unsigned int slots[TypeCount][2] = {
             { 0, 1 }, { 2, 3 }, { 1, 0 }
         };
@@ -332,7 +332,7 @@ void TreeManager::DrawTree(const Tree& tree,float chipZ)
         auto* srv = tex ? tex->GetResource() : nullptr;
         if (!mesh->pMesh || !m_treePS) continue;
         if (!srv) continue;
-        // BindŒã‚É‰æ‘œ‚ğİ’è‚µAÄƒoƒCƒ“ƒh‚ğ‹²‚Ü‚¸•`‰æ
+        // Bindå¾Œã«ç”»åƒã‚’è¨­å®šã—ã€å†ãƒã‚¤ãƒ³ãƒ‰ã‚’æŒŸã¾ãšæç”»
         ShaderList::GetVS(ShaderList::VS_WORLD)->Bind();
         m_treePS->Bind();
         auto* context = GetContext();
@@ -345,45 +345,45 @@ void TreeManager::DrawTree(const Tree& tree,float chipZ)
         if (previous) previous->Release();
     }
 
-//ƒfƒoƒbƒN—p“–‚½‚è”»’è•`‰æˆ—
+//ãƒ‡ãƒãƒƒã‚¯ç”¨å½“ãŸã‚Šåˆ¤å®šæç”»å‡¦ç†
 //#if _DEBUG
 //    Collision::Draw(tree.GetCollisionBox(chipZ));
 //#endif
 }
 
-// ƒvƒŒƒCƒ„[‚Æ–Ø‚ÌÕ“Ë”»’è
+// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã¨æœ¨ã®è¡çªåˆ¤å®š
 bool TreeManager::CheckCollision(const std::vector<StageChip*>& chips,const Collision::Box& playerBox)
 {
-    // ƒ}ƒbƒvƒ`ƒbƒv‚ğ‡”Ô‚ÉŠm”F
+    // ãƒãƒƒãƒ—ãƒãƒƒãƒ—ã‚’é †ç•ªã«ç¢ºèª
     for (const auto* chip : chips)
     {
-        if (!chip)
+        if (!chip || !chip->MayHitTree(playerBox))
         {
             continue;
         }
-        // ƒ`ƒbƒv‚Ìƒ[ƒ‹ƒhZÀ•W
+        // ãƒãƒƒãƒ—ã®ãƒ¯ãƒ¼ãƒ«ãƒ‰Zåº§æ¨™
         const float chipZ = chip->GetPosZ();
-        // ƒ`ƒbƒv“à‚Ì–Ø‚ğŠm”F
+        // ãƒãƒƒãƒ—å†…ã®æœ¨ã‚’ç¢ºèª
         for (const auto& tree : chip->GetTrees())
         {
-            // –Ø‚Ì“–‚½‚è”»’è‚ğƒ[ƒ‹ƒhÀ•W‚Åæ“¾
+            // æœ¨ã®å½“ãŸã‚Šåˆ¤å®šã‚’ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã§å–å¾—
             const auto treeBox =tree.GetCollisionBox(chipZ);
 
-            // Z•ûŒü‚ÌŠÈˆÕ”»’è
-            // ƒvƒŒƒCƒ„[‚Æ–Ø‚ÌZ•ûŒü‚Ì‹——£
+            // Zæ–¹å‘ã®ç°¡æ˜“åˆ¤å®š
+            // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã¨æœ¨ã®Zæ–¹å‘ã®è·é›¢
             const float distanceZ =std::abs( playerBox.center.z - treeBox.center.z);
 
-            // Õ“Ë‚·‚é‰Â”\«‚Ì‚ ‚éÅ‘å‹——£
+            // è¡çªã™ã‚‹å¯èƒ½æ€§ã®ã‚ã‚‹æœ€å¤§è·é›¢
             const float rangeZ =(playerBox.size.z + treeBox.size.z) * 0.5f;
 
-            // Z•ûŒü‚É—£‚ê‚Ä‚¢‚é–Ø‚ÍÕ“Ë”»’è‚ğs‚í‚È‚¢
+            // Zæ–¹å‘ã«é›¢ã‚Œã¦ã„ã‚‹æœ¨ã¯è¡çªåˆ¤å®šã‚’è¡Œã‚ãªã„
             if (distanceZ > rangeZ)
             {
                 continue;
             }
-            // Õ“Ë”»’è
+            // è¡çªåˆ¤å®š
             const auto result = Collision::Hit(playerBox,treeBox );
-            // –Ø‚ÉÕ“Ë‚µ‚½ê‡
+            // æœ¨ã«è¡çªã—ãŸå ´åˆ
             if (result.isHit)
             {
                 return true;
@@ -391,26 +391,26 @@ bool TreeManager::CheckCollision(const std::vector<StageChip*>& chips,const Coll
         }
     }
 
-    // ‚Ç‚Ì–Ø‚É‚àÕ“Ë‚µ‚Ä‚¢‚È‚¢
+    // ã©ã®æœ¨ã«ã‚‚è¡çªã—ã¦ã„ãªã„
     return false;
 }
 
-// –Ø‚ÌŒ„ŠÔ‚ğ’Ê‰ß‚µ‚½‚©”»’è‚·‚é
+// æœ¨ã®éš™é–“ã‚’é€šéã—ãŸã‹åˆ¤å®šã™ã‚‹
 bool TreeManager::CheckBoost(
     const std::vector<StageChip*>& chips,
     const DirectX::XMFLOAT3& prevPos,
     const DirectX::XMFLOAT3& currentPos,
     const DirectX::XMFLOAT3& playerHalfSize)
 {
-    // ‘OƒtƒŒ[ƒ€‚©‚ç‚ÌZ•ûŒü‚ÌˆÚ“®—Ê
+    // å‰ãƒ•ãƒ¬ãƒ¼ãƒ ã‹ã‚‰ã®Zæ–¹å‘ã®ç§»å‹•é‡
     const float moveZ = currentPos.z - prevPos.z;
 
-    // ‘O•û‚ÉˆÚ“®‚µ‚Ä‚¢‚È‚¢ê‡‚Í‰Á‘¬”»’è‚ğs‚í‚È‚¢
+    // å‰æ–¹ã«ç§»å‹•ã—ã¦ã„ãªã„å ´åˆã¯åŠ é€Ÿåˆ¤å®šã‚’è¡Œã‚ãªã„
     if (moveZ <= 0.0f)
     {
         return false;
     }
-    // Šeƒ}ƒbƒvƒ`ƒbƒv‚ğŠm”F
+    // å„ãƒãƒƒãƒ—ãƒãƒƒãƒ—ã‚’ç¢ºèª
     for (auto* chip : chips)
     {
         if (!chip)
@@ -418,63 +418,63 @@ bool TreeManager::CheckBoost(
             continue;
         }
 
-        // ƒ`ƒbƒv‚Ìƒ[ƒ‹ƒhZÀ•W‚ğæ“¾
+        // ãƒãƒƒãƒ—ã®ãƒ¯ãƒ¼ãƒ«ãƒ‰Zåº§æ¨™ã‚’å–å¾—
         const float chipZ = chip->GetPosZ();
 
-        // —LŒø‚È‰Á‘¬ƒyƒA‚Ì‚İŠm”F
+        // æœ‰åŠ¹ãªåŠ é€Ÿãƒšã‚¢ã®ã¿ç¢ºèª
         for (auto& pair : chip->GetPairs())
         {
-            // Šù‚É‰Á‘¬‚µ‚½ƒyƒA‚ÍœŠO
+            // æ—¢ã«åŠ é€Ÿã—ãŸãƒšã‚¢ã¯é™¤å¤–
             if (pair.used)
             {
                 continue;
             }
-            // ‰Á‘¬ƒGƒŠƒA‚Ìƒ[ƒ‹ƒhZÀ•W
+            // åŠ é€Ÿã‚¨ãƒªã‚¢ã®ãƒ¯ãƒ¼ãƒ«ãƒ‰Zåº§æ¨™
             const float areaZ = pair.boostArea.center.z + chipZ;
 
-            // ‰Á‘¬ƒGƒŠƒA‚Ì’Ê‰ß”»’è
-            // ‘OƒtƒŒ[ƒ€‚ÆŒ»İƒtƒŒ[ƒ€‚ÌŠÔ‚Å‰Á‘¬ƒGƒŠƒA’†‰›‚ğ‰¡Ø‚Á‚½‚©Šm”F
+            // åŠ é€Ÿã‚¨ãƒªã‚¢ã®é€šéåˆ¤å®š
+            // å‰ãƒ•ãƒ¬ãƒ¼ãƒ ã¨ç¾åœ¨ãƒ•ãƒ¬ãƒ¼ãƒ ã®é–“ã§åŠ é€Ÿã‚¨ãƒªã‚¢ä¸­å¤®ã‚’æ¨ªåˆ‡ã£ãŸã‹ç¢ºèª
             if (prevPos.z >= areaZ || currentPos.z < areaZ)
             {
                 continue;
             }
-            // ‰Á‘¬ƒGƒŠƒA‚ğ’Ê‰ß‚µ‚½uŠÔ‚ÌˆÚ“®Š„‡‚ğŒvZ
-            // t = 0 : ˆÚ“®‘O
-            // t = 1 : ˆÚ“®Œã
+            // åŠ é€Ÿã‚¨ãƒªã‚¢ã‚’é€šéã—ãŸç¬é–“ã®ç§»å‹•å‰²åˆã‚’è¨ˆç®—
+            // t = 0 : ç§»å‹•å‰
+            // t = 1 : ç§»å‹•å¾Œ
             const float t = (areaZ - prevPos.z) / moveZ;
 
-            // ’Ê‰ß‚µ‚½uŠÔ‚ÌXÀ•W
+            // é€šéã—ãŸç¬é–“ã®Xåº§æ¨™
             const float crossX = prevPos.x + (currentPos.x - prevPos.x) * t;
 
-            // ’Ê‰ß‚µ‚½uŠÔ‚ÌYÀ•W
+            // é€šéã—ãŸç¬é–“ã®Yåº§æ¨™
             const float crossY = prevPos.y + (currentPos.y - prevPos.y) * t;
 
-            // Œ„ŠÔ‚Éû‚Ü‚Á‚Ä‚¢‚é‚©Šm”F
-            // ‰Á‘¬ƒGƒŠƒA‚Ì”¼•ª‚Ì‰¡•
+            // éš™é–“ã«åã¾ã£ã¦ã„ã‚‹ã‹ç¢ºèª
+            // åŠ é€Ÿã‚¨ãƒªã‚¢ã®åŠåˆ†ã®æ¨ªå¹…
             const float areaHalfX = pair.boostArea.size.x * 0.5f;
 
-            // ‰Á‘¬ƒGƒŠƒA‚Ì”¼•ª‚Ì‚‚³
+            // åŠ é€Ÿã‚¨ãƒªã‚¢ã®åŠåˆ†ã®é«˜ã•
             const float areaHalfY = pair.boostArea.size.y * 0.5f;
 
-            // ƒvƒŒƒCƒ„[‚Ì’†S‚©‚ç‰Á‘¬ƒGƒŠƒA‚Ì’†S‚Ü‚Å‚Ì‰¡•ûŒü‹——£
+            // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ä¸­å¿ƒã‹ã‚‰åŠ é€Ÿã‚¨ãƒªã‚¢ã®ä¸­å¿ƒã¾ã§ã®æ¨ªæ–¹å‘è·é›¢
             const float distanceX =std::abs(crossX -pair.boostArea.center.x);
 
-            // ƒvƒŒƒCƒ„[‚Ì’†S‚©‚ç‰Á‘¬ƒGƒŠƒA‚Ì’†S‚Ü‚Å‚Ìc•ûŒü‹——£
+            // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ä¸­å¿ƒã‹ã‚‰åŠ é€Ÿã‚¨ãƒªã‚¢ã®ä¸­å¿ƒã¾ã§ã®ç¸¦æ–¹å‘è·é›¢
             const float distanceY =std::abs(crossY -pair.boostArea.center.y);
 
-            // ƒvƒŒƒCƒ„[‘S‘Ì‚ª‰¡•‚Éû‚Ü‚é‚©
+            // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼å…¨ä½“ãŒæ¨ªå¹…ã«åã¾ã‚‹ã‹
             const bool insideX =distanceX + playerHalfSize.x<= areaHalfX;
 
-            // ƒvƒŒƒCƒ„[‘S‘Ì‚ª‚‚³‚Éû‚Ü‚é‚©
+            // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼å…¨ä½“ãŒé«˜ã•ã«åã¾ã‚‹ã‹
             const bool insideY = distanceY + playerHalfSize.y <= areaHalfY;
 
-			// ‘S•”‚ÌğŒ‚ğ–‚½‚µ‚Ä‚¢‚éê‡‚Í‰Á‘¬¬Œ÷
+			// å…¨éƒ¨ã®æ¡ä»¶ã‚’æº€ãŸã—ã¦ã„ã‚‹å ´åˆã¯åŠ é€ŸæˆåŠŸ
             if (insideX && insideY)
             {
-                // “¯‚¶ƒyƒA‚ÅŒJ‚è•Ô‚µ‰Á‘¬‚µ‚È‚¢‚æ‚¤‚É‚·‚é
+                // åŒã˜ãƒšã‚¢ã§ç¹°ã‚Šè¿”ã—åŠ é€Ÿã—ãªã„ã‚ˆã†ã«ã™ã‚‹
                 pair.used = true;
 
-                // SceneGame‚É‰Á‘¬¬Œ÷‚ğ•Ô‚·
+                // SceneGameã«åŠ é€ŸæˆåŠŸã‚’è¿”ã™
                 return true;
             }
         }

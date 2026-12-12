@@ -1,70 +1,48 @@
-#include "StageChip.h" 
+ï»¿#include "StageChip.h" 
 #include "TreeDefinition.h"
-#include "TreeBoostConfig.h"
-#include "Defines.h"
-#include <fstream> // ƒtƒ@ƒCƒ‹“Ç‚İ‚İ
-#include <sstream> // •¶š—ñ‚ğ•ª‰ğE‰ğÍ
-#include <unordered_map>
+#include <fstream>
+#include <sstream>
 #include <algorithm>
-#include <cmath>
 #include <utility>
 
 namespace
 {
-	// ƒ}ƒbƒv1ƒ}ƒX•ª‚ÌƒTƒCƒY
-	const float CellSize = METER(10.0f);
-
-	// ƒ}ƒbƒvè‘O‘¤‚Ì”z’u•â³
-	const float StartOffsetZ = METER(10.0f);
-
-	// –Ø‚ª‘¶İ‚µ‚È‚¢ƒ}ƒX‚Ì”z—ñ”Ô†
-	constexpr int InvalidTreeIndex = -1;
-
-	// ƒyƒAŒó•â‚Ìî•ñ
-	struct PairCandidate
-	{
-		int treeIndex;
-		int row;
-		int col;
-	};
+    // CSVã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆIDä¸€è¦§
+    // ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆè¿½åŠ ã®éš›ã¯æ•°å­—ã‚’è¿½åŠ ã—ã¦
+    // è£…é£¾ç”¨ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã¯StageObject.hã«ãƒ¢ãƒ‡ãƒ«ã‚’è¨˜è¼‰
+    enum Cell 
+    {   Empty = 0,       // ä½•ã‚‚ãªã—
+        Cedar = 1,       // ã‚¹ã‚®
+        Sequoia = 2,     // ã‚»ã‚³ã‚¤ã‚¢
+        Spruce = 3,      // ãƒˆã‚¦ãƒ’
+   
+        Gate = 9         // åŠ é€Ÿç”¨éš™é–“
+        //8ã¾ã§ããŸã‚‰10ï½è¿½åŠ ã—ã¦ã„ã£ã¦
+    };
 }
 
-StageChip::StageChip()
-	:m_posZ(0.0f)
-{
-}
-
-StageChip::~StageChip()
-{
-	m_trees.clear();
-	m_pairs.clear();
-	m_treeIndices.clear();
-    m_stones.clear();
-}
-
-
-// CSVƒtƒ@ƒCƒ‹‚Ì‹¤’Ê“Ç‚İ‚İˆ—
+// CSVãƒ•ã‚¡ã‚¤ãƒ«ã®å…±é€šèª­ã¿è¾¼ã¿å‡¦ç†
 bool StageChip::LoadCSV(const std::string& filename,MapData& result)
 {
-    // CSVƒtƒ@ƒCƒ‹‚ğŠJ‚­
+    // CSVãƒ•ã‚¡ã‚¤ãƒ«ã‚’é–‹ã
     std::ifstream file(filename);
 
-    // ƒtƒ@ƒCƒ‹‚ª‘¶İ‚µ‚È‚¢ê‡
+    // ãƒ•ã‚¡ã‚¤ãƒ«ãŒå­˜åœ¨ã—ãªã„å ´åˆ
     if (!file.is_open())
     {
         return false;
     }
 
-    // “Ç‚İ‚İ“r’†‚Å¸”s‚µ‚½ê‡‚É”õ‚¦A
-    // ˆê“I‚È”z—ñ‚É•Û‘¶‚·‚é
+    // èª­ã¿è¾¼ã¿é€”ä¸­ã§å¤±æ•—ã—ãŸå ´åˆã«å‚™ãˆã€
+    // ä¸€æ™‚çš„ãªé…åˆ—ã«ä¿å­˜ã™ã‚‹
     MapData data;
 
     std::string line;
 
-    // CSV‚ğ1s‚¸‚Â“Ç‚İ‚Ş
+    // CSVã‚’1è¡Œãšã¤èª­ã¿è¾¼ã‚€
     while (std::getline(file, line))
     {
-        // UTF-8‚ÌBOM‚ğœ‹‚·‚é
+        // UTF-8ã®BOMã‚’é™¤å»ã™ã‚‹
         if (line.size() >= 3 &&
             static_cast<unsigned char>(line[0]) == 0xEF &&
             static_cast<unsigned char>(line[1]) == 0xBB &&
@@ -73,13 +51,13 @@ bool StageChip::LoadCSV(const std::string& filename,MapData& result)
             line.erase(0, 3);
         }
 
-        // ‹ós‚Í“Ç‚İ‚İ¸”s‚Æ‚µ‚Äˆµ‚¤
+        // ç©ºè¡Œã¯èª­ã¿è¾¼ã¿å¤±æ•—ã¨ã—ã¦æ‰±ã†
         if (line.empty())
         {
             return false;
         }
 
-        // ––”ö‚É‹ó‚ÌƒZƒ‹‚ª‚ ‚éê‡‚Í¸”s
+        // æœ«å°¾ã«ç©ºã®ã‚»ãƒ«ãŒã‚ã‚‹å ´åˆã¯å¤±æ•—
         if (line.back() == ',')
         {
             return false;
@@ -90,19 +68,19 @@ bool StageChip::LoadCSV(const std::string& filename,MapData& result)
 
         std::vector<int> row;
 
-        // ƒJƒ“ƒ}‹æØ‚è‚ÅƒZƒ‹‚ğ“Ç‚İ‚Ş
+        // ã‚«ãƒ³ãƒåŒºåˆ‡ã‚Šã§ã‚»ãƒ«ã‚’èª­ã¿è¾¼ã‚€
         while (std::getline(ss, cell, ','))
         {
             try
             {
-                // •¶š—ñ‚ğ®”‚É•ÏŠ·‚·‚é
+                // æ–‡å­—åˆ—ã‚’æ•´æ•°ã«å¤‰æ›ã™ã‚‹
                 size_t readCount = 0;
 
                 const int value =
                     std::stoi(cell, &readCount);
 
-                // ”šˆÈŠO‚Ì•¶š‚ªŠÜ‚Ü‚ê‚Ä‚¢‚È‚¢‚©
-                // Šm”F‚·‚éi––”ö‚Ì‹ó”’‚Í‹–‰Âj
+                // æ•°å­—ä»¥å¤–ã®æ–‡å­—ãŒå«ã¾ã‚Œã¦ã„ãªã„ã‹
+                // ç¢ºèªã™ã‚‹ï¼ˆæœ«å°¾ã®ç©ºç™½ã¯è¨±å¯ï¼‰
                 if (cell.find_first_not_of(
                     " \t\r",
                     readCount) != std::string::npos)
@@ -110,701 +88,321 @@ bool StageChip::LoadCSV(const std::string& filename,MapData& result)
                     return false;
                 }
 
-                // •‰‚Ì”Ô†‚Íg—p‚µ‚È‚¢
+                // è² ã®ç•ªå·ã¯ä½¿ç”¨ã—ãªã„
                 if (value < 0)
                 {
                     return false;
                 }
 
-                // sƒf[ƒ^‚É’Ç‰Á
+                // è¡Œãƒ‡ãƒ¼ã‚¿ã«è¿½åŠ 
                 row.push_back(value);
             }
             catch (...)
             {
-                // ”’l‚Ö‚Ì•ÏŠ·‚É¸”s
+                // æ•°å€¤ã¸ã®å¤‰æ›ã«å¤±æ•—
                 return false;
             }
         }
 
-        // ‹ó‚Ìs‚Í‹–‰Â‚µ‚È‚¢
+        // ç©ºã®è¡Œã¯è¨±å¯ã—ãªã„
         if (row.empty())
         {
             return false;
         }
 
-        // ‘Ss‚Ì—ñ”‚ªˆê’v‚µ‚Ä‚¢‚é‚©Šm”F
+        // å…¨è¡Œã®åˆ—æ•°ãŒä¸€è‡´ã—ã¦ã„ã‚‹ã‹ç¢ºèª
         if (!data.empty() &&
             row.size() != data.front().size())
         {
             return false;
         }
 
-        // ƒ}ƒbƒvƒf[ƒ^‚És‚ğ’Ç‰Á
+        // ãƒãƒƒãƒ—ãƒ‡ãƒ¼ã‚¿ã«è¡Œã‚’è¿½åŠ 
         data.push_back(std::move(row));
     }
 
-    // “Ç‚İ‚İƒGƒ‰[‚Ü‚½‚Í‹ó‚ÌCSV
+    // èª­ã¿è¾¼ã¿ã‚¨ãƒ©ãƒ¼ã¾ãŸã¯ç©ºã®CSV
     if (file.bad() || data.empty())
     {
         return false;
     }
 
-    // “Ç‚İ‚İ‚É¬Œ÷‚µ‚½ƒf[ƒ^‚ğ•Û‘¶
+    // èª­ã¿è¾¼ã¿ã«æˆåŠŸã—ãŸãƒ‡ãƒ¼ã‚¿ã‚’ä¿å­˜
     result = std::move(data);
 
     return true;
 }
 
-// –Ø‚Ìí—Ş‚ğw’è‚·‚éCSV‚Ì“Ç‚İ‚İ
-bool StageChip::LoadMap(const std::string& filename)
+
+// ãƒãƒƒãƒ—ã®èª­ã¿è¾¼ã¿ãƒ»ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®ç”Ÿæˆ
+bool StageChip::LoadMap(
+    const std::string& filename,
+    float playerWidth)
 {
+    // CSVã®ä¸€æ™‚ä¿å­˜
     MapData data;
 
-    // CSV“Ç‚İ‚İ
-    if (!LoadCSV(filename, data))
+    // ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼å¹…ãƒ»CSVãƒ»ãƒãƒƒãƒ—ã‚µã‚¤ã‚ºã®ç¢ºèª
+    if (!(playerWidth > 0) ||
+        !LoadCSV(filename, data) ||
+        data.size() != Rows ||
+        data.front().size() != Columns)
     {
         return false;
     }
 
-    // ƒ}ƒbƒv”Ô†‚ª³‚µ‚¢‚©Šm”F
-    for (const auto& row : data)
+    // æœ¨ã®ä¸€æ™‚ä¿å­˜
+    std::vector<Tree> trees;
+
+    // è£…é£¾ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®ä¸€æ™‚ä¿å­˜
+    std::vector<StageObject> objects;
+
+    // åŠ é€Ÿãƒšã‚¢ã®ä¸€æ™‚ä¿å­˜
+    std::vector<TreePair> pairs;
+
+    // æœ¨ã®é…åˆ—å®¹é‡ã‚’äº‹å‰ã«ç¢ºä¿
+    trees.reserve(Rows * Columns);
+
+    // æœ¨ã®å½“ãŸã‚Šåˆ¤å®šã®æœ€å°ãƒ»æœ€å¤§Zåº§æ¨™
+    float minZ = Length();
+    float maxZ = 0.0f;
+
+    //==================================================
+    // ãƒãƒƒãƒ—ã®è¡Œæ–¹å‘ã®å‡¦ç†
+    //==================================================
+    for (int r = 0; r < Rows; ++r)
     {
-        for (const int value : row)
+        // CSVã®ä¸Šå´ãŒã‚¹ãƒ†ãƒ¼ã‚¸ã®å¥¥ã«ãªã‚‹ã‚ˆã†ã«è¨ˆç®—
+        const float z =
+            (Rows - r) * Length() / Rows;
+
+        // 1è¡Œåˆ†ã®æœ¨ã®é…åˆ—ç•ªå·
+        int index[Columns];
+
+        //==============================================
+        // ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®ç”Ÿæˆ
+        //==============================================
+        for (int c = 0; c < Columns; ++c)
         {
-            // Œ»İg—p‚·‚é”Ô†‚Í0`3
-            if (value < 0 || value > 3)
+            // åˆæœŸçŠ¶æ…‹ã§ã¯æœ¨ãŒå­˜åœ¨ã—ãªã„
+            index[c] = -1;
+
+            // ãƒãƒƒãƒ—ã®ä¸­å¤®ã‚’Xåº§æ¨™ã®0ã¨ã™ã‚‹
+            const float x =
+                (c - (Columns - 1) * 0.5f) * PitchX();
+
+            // CSVã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆIDã‚’å–å¾—
+            const int id = data[r][c];
+
+            switch (id)
+            {
+                // ç©ºç™½ãƒ»åŠ é€Ÿé€šè·¯
+                case Empty:
+                case Gate:
+                break;
+
+                //==========================================
+                // æœ¨ã®ç”Ÿæˆ
+                //==========================================
+                case Cedar:
+                case Sequoia:
+                case Spruce:
+                {
+                // CSVã®IDã‹ã‚‰æœ¨ã®ç¨®é¡ã‚’å–å¾—
+                const TreeType type =
+                    id == Cedar ? TreeType::Cedar :
+                    id == Sequoia ? TreeType::Sequoia :
+                    TreeType::Spruce;
+
+                // æœ¨ã®é…åˆ—ç•ªå·ã‚’ä¿å­˜
+                index[c] =
+                    static_cast<int>(trees.size());
+
+                // æœ¨ã‚’ç”Ÿæˆ
+                trees.emplace_back(
+                    type,
+                    DirectX::XMFLOAT3{ x, 0.0f, z }
+                );
+
+                // ç”Ÿæˆã—ãŸæœ¨ã®å½“ãŸã‚Šåˆ¤å®šã‚’å–å¾—
+                const auto box =
+                    trees.back().GetCollisionBox(0.0f);
+
+                // å½“ãŸã‚Šåˆ¤å®šã®æœ€å°Zåº§æ¨™ã‚’æ›´æ–°
+                minZ = (std::min)(
+                    minZ,
+                    box.center.z - box.size.z * 0.5f
+                    );
+
+                // å½“ãŸã‚Šåˆ¤å®šã®æœ€å¤§Zåº§æ¨™ã‚’æ›´æ–°
+                maxZ = (std::max)(
+                    maxZ,
+                    box.center.z + box.size.z * 0.5f
+                    );
+
+                break;
+
+                }
+
+                //==========================================
+                // è£…é£¾ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®ç”Ÿæˆ
+                //==========================================
+                default:
+                {
+                    // è£…é£¾ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®è¨­å®šç•ªå·
+                    std::size_t indexInTable;
+
+                    // CSVã®IDã«å¯¾å¿œã™ã‚‹è¨­å®šã‚’æ¤œç´¢
+                    if (!StageDecor::FindIndex(id, indexInTable))
+                    {
+                         // æœªç™»éŒ²ã®IDã®å ´åˆã¯èª­ã¿è¾¼ã¿å¤±æ•—
+                         return false;
+                     }
+
+                    // è£…é£¾ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®è¨­å®šã‚’å–å¾—
+                    std::size_t count;
+
+                    const auto& def =
+                        StageDecor::Definitions(count)
+                        [indexInTable];
+
+                     // é«˜ã•è£œæ­£ã‚’åæ˜ ã—ã¦ç”Ÿæˆ
+                     objects.push_back(  StageObject{indexInTable, { x, def.offsetY, z } } );
+                     break;
+                }
+
+            } 
+        }
+
+        //==============================================
+        // åŠ é€Ÿãƒšã‚¢ã®ç”Ÿæˆ
+        // 1è¡Œåˆ†ã®ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆç”Ÿæˆå®Œäº†å¾Œã«å®Ÿè¡Œ
+        //==============================================
+        for (int c = 0; c < Columns; ++c)
+        {
+            // åŠ é€Ÿé€šè·¯ä»¥å¤–ã¯å‡¦ç†ã—ãªã„
+            if (data[r][c] != Gate)
+            {
+                continue;
+            }
+
+            // å·¦å³ã«æœ¨ãŒå­˜åœ¨ã™ã‚‹ã‹ç¢ºèª
+            if (c == 0 ||
+                c == Columns - 1 ||
+                index[c - 1] < 0 ||
+                index[c + 1] < 0)
             {
                 return false;
             }
-        }
-    }
 
-    // ƒ}ƒbƒvƒf[ƒ^‚ğ•Û‘¶
+            // åŠ é€Ÿãƒšã‚¢ã®æƒ…å ±
+            TreePair pair{};
+
+            // å·¦å³ã®æœ¨ã‹ã‚‰åŠ é€Ÿã‚¨ãƒªã‚¢ã‚’ç”Ÿæˆ
+            if (!TryCreateTreePair(
+                trees[index[c - 1]],
+                trees[index[c + 1]],
+                playerWidth,
+                pair))
+            {
+                return false;
+            }
+
+            // åŠ é€Ÿãƒšã‚¢ã‚’ç™»éŒ²
+            pairs.push_back(std::move(pair));
+
+            // åŒã˜æœ¨ã®äºŒé‡ç™»éŒ²ã‚’é˜²æ­¢
+            index[c + 1] = -1;
+
+        } 
+    } 
+    //==================================================
+    // å…¨ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®ç”Ÿæˆå®Œäº†å¾Œã«ãƒ‡ãƒ¼ã‚¿ã‚’ä¿å­˜
+    //==================================================
+
+    // ãƒãƒƒãƒ—ãƒ‡ãƒ¼ã‚¿ã‚’ä¿å­˜
     m_map = std::move(data);
 
-    // ŒÃ‚¢”z’uƒf[ƒ^‚ğ”jŠü‚·‚é
-    m_pairMap.clear();
-    m_trees.clear();
-    m_pairs.clear();
-    m_treeIndices.clear();
+    // æœ¨ã®ãƒ‡ãƒ¼ã‚¿ã‚’ä¿å­˜
+    m_trees = std::move(trees);
 
+    // è£…é£¾ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®ãƒ‡ãƒ¼ã‚¿ã‚’ä¿å­˜
+    m_objects = std::move(objects);
+
+    // åŠ é€Ÿãƒšã‚¢ã®ãƒ‡ãƒ¼ã‚¿ã‚’ä¿å­˜
+    m_pairs = std::move(pairs);
+
+    // å½“ãŸã‚Šåˆ¤å®šã®ç¯„å›²ã‚’ä¿å­˜
+    m_minZ = minZ;
+    m_maxZ = maxZ;
+
+    // ã™ã¹ã¦ã®èª­ã¿è¾¼ã¿ã¨ç”Ÿæˆã«æˆåŠŸ
     return true;
 }
 
-// ƒyƒAID‚ğw’è‚·‚éCSV‚Ì“Ç‚İ‚İ
-bool StageChip::LoadPairMap(const std::string& filename)
-{
-    MapData data;
-
-    // –Ø‚Ìí—ŞCSV‚ª–¢“Ç‚İ‚İ‚Ìê‡
-    if (m_map.empty())
-    {
-        return false;
-    }
-
-    // ƒyƒACSV‚ğ“Ç‚İ‚Ş
-    if (!LoadCSV(filename, data))
-    {
-        return false;
-    }
-
-    // ƒ}ƒbƒv‚Ìs”‚ªˆê’v‚µ‚Ä‚¢‚é‚©
-    if (data.size() != m_map.size())
-    {
-        return false;
-    }
-
-    // ƒ}ƒbƒv‚Ì—ñ”‚ªˆê’v‚µ‚Ä‚¢‚é‚©
-    for (size_t row = 0;
-        row < m_map.size();
-        ++row)
-    {
-        if (data[row].size() != m_map[row].size())
-        {
-            return false;
-        }
-    }
-
-    // ƒyƒAƒ}ƒbƒv‚ğ•Û‘¶
-    m_pairMap = std::move(data);
-
-    // ŒÃ‚¢‰Á‘¬ƒGƒŠƒA‚ğ”jŠü‚·‚é
-    m_pairs.clear();
-
-    return true;
-}
-
-bool StageChip::LoadStoneMap(const string& filename)
-{
-    MapData data;
-
-    // CSV“Ç‚İ‚İ
-    if (!LoadCSV(filename, data))
-    {
-        return false;
-    }
-
-    // ƒ}ƒbƒv”Ô†‚ª³‚µ‚¢‚©Šm”Fi0:‚È‚µ, 1:Îj
-    for (const auto& row : data)
-    {
-        for (const int value : row)
-        {
-            if (value < 0 || value > 1)
-            {
-                return false;
-            }
-        }
-    }
-
-    // Îƒ}ƒbƒvƒf[ƒ^‚ğ•Û‘¶
-    m_stoneMap = std::move(data);
-
-    // ŒÃ‚¢”z’uƒf[ƒ^‚ğ”jŠü‚·‚é
-    m_stones.clear();
-
-    return true;
-}
-
-// ƒ}ƒbƒvƒf[ƒ^‚©‚ç–Ø‚ğ¶¬‚·‚é
-void StageChip::BuildTrees()
-{
-    // ŒÃ‚¢”z’uƒf[ƒ^‚ğ”jŠü‚·‚é
-    m_trees.clear();
-    m_pairs.clear();
-    m_treeIndices.clear();
-
-    // ƒ}ƒbƒv‚Ìs”
-    const int rowCount = static_cast<int>(m_map.size());
-
-    // ”z—ñ‚ÌŠm•Û
-    // ¶¬‚·‚é–Ø‚Ì–{”
-    size_t treeCount = 0;
-
-    // –Ø‚Ì–{”‚ğ–‘O‚É”‚¦‚é
-    for (const auto& row : m_map)
-    {
-        for (const int mapID : row)
-        {
-            if (mapID >= 1 && mapID <= 3)
-            {
-                ++treeCount;
-            }
-        }
-    }
-
-    // •K—v‚È—e—Ê‚ğ–‘O‚ÉŠm•Û‚·‚é
-    // –Ø‚Ì’Ç‰Á‚Ìƒƒ‚ƒŠÄŠm•Û‚ğ–h‚®
-    m_trees.reserve(treeCount);
-
-    // ƒ}ƒbƒv‚Æ–Ø‚Ì”z—ñ”Ô†‚Ì‘Î‰•\
-    m_treeIndices.resize(rowCount);
-
-    // –Ø‚Ì¶¬
-    for (int row = 0; row < rowCount; ++row)
-    {
-        // Œ»İ‚Ìs‚Ì—ñ”
-        const int colCount = static_cast<int>(m_map[row].size());
-
-        // ‰Šúó‘Ô‚Í–Ø‚ª‘¶İ‚µ‚È‚¢
-        m_treeIndices[row].assign(colCount,InvalidTreeIndex);
-
-        for (int col = 0; col < colCount; ++col)
-        {
-            // ƒ}ƒbƒv”Ô†‚ğæ“¾
-            const int mapID = m_map[row][col];
-
-            // –ØˆÈŠO‚Ì”Ô†‚Íˆ—‚µ‚È‚¢
-            if (mapID < 1 || mapID > 3)
-            {
-                continue;
-            }
-
-            // ƒ}ƒbƒv”Ô†‚ğ–Ø‚Ìí—Ş‚É•ÏŠ·
-            const TreeType type =static_cast<TreeType>(mapID);
-
-            // XÀ•WFƒ}ƒbƒv‚Ì’†‰›‚ğ0‚Æ‚·‚é
-            const float posX =(col - (colCount - 1) / 2.0f) * CellSize;
-
-            // YÀ•WF’n–Ê‚ğŠî€‚Æ‚·‚é
-            const float posY = 0.0f;
-
-            // ZÀ•WFExcel‚Ìã‘¤‚ª‰œ
-            // ƒ`ƒbƒvÀ•W‚Í‰ÁZ‚µ‚È‚¢
-            const float posZ =(rowCount - 1 - row) * CellSize+ StartOffsetZ;
-
-            // ƒ`ƒbƒv“à‚Ì‘Š‘ÎÀ•W
-            const DirectX::XMFLOAT3 localPos = {posX,posY, posZ };
-
-            // ¶¬‚·‚é–Ø‚Ì”z—ñ”Ô†
-            const int treeIndex = static_cast<int>(m_trees.size());
-
-            // –Ø‚ğ”z—ñ‚É’¼Ú¶¬‚·‚é
-            m_trees.emplace_back(type,localPos);
-
-            // ƒ}ƒbƒv‚Ìƒ}ƒX‚Æ–Ø‚Ì”z—ñ”Ô†‚ğ‘Î‰‚³‚¹‚é
-            m_treeIndices[row][col] = treeIndex;
-        }
-    }
-}
-
-// ƒyƒAŠÔ‚Ì‹——£‚ğ•â³‚·‚é
-bool StageChip::AdjustPairPosition(Tree& treeA, Tree& treeB,float playerWidth)
-{
-    // •s³‚ÈƒvƒŒƒCƒ„[•
-    if (playerWidth <= 0.0f)
-    {
-        return false;
-    }
-
-    // ¶‰E‚Ì–Ø‚ğæ“¾
-    Tree* leftTree = &treeA;
-    Tree* rightTree = &treeB;
-
-    // XÀ•W‚ª¬‚³‚¢–Ø‚ğ¶‘¤‚É‚·‚é
-    if (leftTree->GetCollisionBox(0.0f).center.x >
-        rightTree->GetCollisionBox(0.0f).center.x)
-    {
-        std::swap(leftTree, rightTree);
-    }
-
-    // ¶‰E‚Ì–Ø‚Ì“–‚½‚è”»’è
-    const auto leftBox = leftTree->GetCollisionBox(0.0f);
-    const auto rightBox = rightTree->GetCollisionBox(0.0f);
-
-    // ‘OŒã‚É—£‚ê‚Ä‚¢‚é–Ø‚Í•â³‚µ‚È‚¢
-    if (std::abs(leftBox.center.z - rightBox.center.z)> 
-        TreeBoostConfig::MaxZDifference)
-    {
-        return false;
-    }
-
-    // ¶‰E‚Ì–Ø‚Ì”»’è•‚Ì”¼•ª
-    const float leftHalf =leftBox.size.x * 0.5f;
-    const float rightHalf = rightBox.size.x * 0.5f;
-
-    // Œ»İ‚ÌŒ„ŠÔ
-    const float currentGap =(rightBox.center.x - rightHalf) - (leftBox.center.x + leftHalf);
-
-    // ‹–‰Â‚·‚éŒ„ŠÔ‚Ì”ÍˆÍ
-    const float minGap = playerWidth * TreeBoostConfig::MinGapRatio;
-    const float maxGap =playerWidth * TreeBoostConfig::MaxGapRatio;
-
-    // Šù‚É“KØ‚ÈŒ„ŠÔ‚È‚ç•â³‚µ‚È‚¢
-    if (currentGap >= minGap && currentGap <= maxGap)
-    {
-        return true;
-    }
-
-    // –Ú•W‚Æ‚È‚éŒ„ŠÔ
-    const float targetGap = playerWidth * TreeBoostConfig::TargetGapRatio;
-
-    // –Ú•W’l‚ª‹–‰Â”ÍˆÍŠO‚È‚ç¸”s
-    if (targetGap < minGap || targetGap > maxGap)
-    {
-        return false;
-    }
-
-    // Œ»İ‚ÌŒ„ŠÔ‚Ì’†‰›À•W
-    const float centerX = ((leftBox.center.x + leftHalf) + 
-                           (rightBox.center.x - rightHalf)) * 0.5f;
-
-    // •â³Œã‚Ì¶‘¤‚Ì”»’è’†S
-    const float targetLeftX =  centerX - targetGap * 0.5f - leftHalf;
-
-    // •â³Œã‚Ì‰E‘¤‚Ì”»’è’†S
-    const float targetRightX = centerX + targetGap * 0.5f + rightHalf;
-
-    // Œ»İ‚Ì–Ø‚Ì‘Š‘ÎÀ•W‚ğæ“¾
-    auto leftPos = leftTree->GetLocalPos();
-    auto rightPos = rightTree->GetLocalPos();
-
-    // ”»’è’†S‚ÌˆÚ“®—Ê‚ğ–Ø‚ÌÀ•W‚É”½‰f
-    leftPos.x += targetLeftX - leftBox.center.x;
-    rightPos.x += targetRightX - rightBox.center.x;
-
-    // –Ø‚ÌÀ•W‚Æ“–‚½‚è”»’è‚ğXV
-    leftTree->SetLocalPos(leftPos);
-    rightTree->SetLocalPos(rightPos);
-
-    return true;
-}
-
-// ‘¼‚Ì–Ø‚ªƒyƒA‚ÌŒ„ŠÔ‚ğÇ‚¢‚Å‚¢‚È‚¢‚©
-bool StageChip::IsPairBlocked(const TreePair& pair,int indexA,int indexB) const
-{
-    // ‰Á‘¬ƒGƒŠƒA‚ğæ“¾
-    const auto& area = pair.boostArea;
-
-    // ƒyƒA‚ğ\¬‚·‚é–Ø‚Ì“–‚½‚è”»’è
-    const auto boxA =m_trees[indexA].GetCollisionBox(0.0f);
-    const auto boxB =m_trees[indexB].GetCollisionBox(0.0f);
-
-    // AABB“¯m‚Ìd‚È‚è”»’è
-    const auto overlaps =[](const Collision::Box& a, const Collision::Box& b)
-        {
-            const bool overlapX =std::abs(a.center.x - b.center.x) < (a.size.x + b.size.x) * 0.5f;
-            const bool overlapY =std::abs(a.center.y - b.center.y) < (a.size.y + b.size.y) * 0.5f;
-            const bool overlapZ = std::abs(a.center.z - b.center.z) < (a.size.z + b.size.z) * 0.5f;
-
-            return overlapX && overlapY && overlapZ;
-        };
-
-    // ƒ`ƒbƒv“à‚Ì–Ø‚ğŠm”F
-    for (int i = 0; i < static_cast<int>(m_trees.size());++i)
-    {
-        // ƒyƒA‚ğ\¬‚·‚é–Ø©g‚ÍœŠO
-        if (i == indexA || i == indexB)
-        {
-            continue;
-        }
-
-        // ‘¼‚Ì–Ø‚Ì“–‚½‚è”»’è‚ğæ“¾
-        const auto box = m_trees[i].GetCollisionBox(0.0f);
-
-        // ‰Á‘¬ƒGƒŠƒA‚ªÇ‚ª‚ê‚Ä‚¢‚éê‡
-        if (overlaps(area, box))
-        {
-            return true;
-        }
-
-        // ˆÊ’u•â³‚µ‚½–Ø‚ª‘¼‚Ì–Ø‚Æ
-        // d‚È‚Á‚Ä‚¢‚éê‡
-        if (overlaps(boxA, box) || overlaps(boxB, box))
-        {
-            return true;
-        }
-    }
-
-    // Œ„ŠÔ‚ğÇ‚¢‚Å‚¢‚é–Ø‚Í‘¶İ‚µ‚È‚¢
-    return false;
-}
-
-// ‰Á‘¬ƒyƒA‚ğ¶¬‚·‚é
-void StageChip::BuildPairs(float playerWidth)
-{
-    // –Ø‚Ì”z’u‚ğŒ³‚Ìƒ}ƒbƒvÀ•W‚É–ß‚·
-    // ÄÀs‚É‘O‰ñ‚ÌˆÊ’u•â³‚ªc‚é‚Ì‚ğ–h‚®
-    BuildTrees();
-
-    // ƒyƒACSV‚ª‘¶İ‚µ‚È‚¢ê‡
-    if (m_pairMap.empty())
-    {
-        return;
-    }
-
-    // ƒvƒŒƒCƒ„[•‚ª•s³‚Èê‡
-    if (playerWidth <= 0.0f)
-    {
-        return;
-    }
-
-    // ƒyƒAŒó•â‚Ì“o˜^
-    // ƒyƒAID‚²‚Æ‚É–Ø‚ÌŒó•â‚ğŠÇ—‚·‚é
-    std::unordered_map<int, std::vector<PairCandidate> > candidates;
-
-    // –³Œø‚ÈƒyƒAID‚ğ‹L˜^‚·‚é
-    std::unordered_map<int, bool> invalidPairs;
-
-    // ƒyƒACSV‚ğ‡”Ô‚ÉŠm”F
-    for (int row = 0;row < static_cast<int>(m_pairMap.size());++row)
-    {
-        for (int col = 0;col < static_cast<int>(m_pairMap[row].size());++col)
-        {
-            // ƒyƒAID‚ğæ“¾
-            const int pairID =m_pairMap[row][col];
-
-            // 0‚Í’P‘Ì”z’u
-            if (pairID <= 0)
-            {
-                continue;
-            }
-
-            // –Ø‚Ì”z—ñ”Ô†‚ğæ“¾
-            const int treeIndex = m_treeIndices[row][col];
-
-            // –Ø‚ª‘¶İ‚µ‚È‚¢ƒ}ƒX
-            if (treeIndex == InvalidTreeIndex)
-            {
-                invalidPairs[pairID] = true;
-                continue;
-            }
-
-            // –Ø‚Ìí—Ş‚ğæ“¾
-            const auto type =m_trees[treeIndex].GetType();
-
-            // í—Ş‚²‚Æ‚Ìİ’è‚ğæ“¾
-            const auto& def =GetTreeDefinition(type);
-
-            // ƒgƒEƒq‚È‚Ç‚ÌƒyƒA‘ÎÛŠO‚Ì–Ø
-            if (!def.canPair)
-            {
-                invalidPairs[pairID] = true;
-                continue;
-            }
-
-            // ƒyƒAŒó•â‚Æ‚µ‚Ä“o˜^‚·‚é
-            candidates[pairID].push_back({treeIndex,row, col});
-        }
-    }
-
-    // ƒyƒAID‚ğˆ—‡‚É•À‚×‚é
-    // unordered_map‚Ìˆ—‡‚Í•ÛØ‚³‚ê‚È‚¢‚½‚ßA
-    // ƒyƒAID‚Ì¬‚³‚¢‡‚É¶¬‚·‚é
-    std::vector<int> pairIDs;
-
-    pairIDs.reserve(candidates.size());
-
-    for (const auto& entry : candidates)
-    {
-        pairIDs.push_back(entry.first);
-    }
-
-    std::sort(pairIDs.begin(), pairIDs.end() );
-
-    // ƒyƒA”z—ñ‚Ì—e—Ê‚ğ–‘OŠm•Û
-    m_pairs.reserve(pairIDs.size());
-
-    // ƒyƒA‚Ì¶¬
-    for (const int pairID : pairIDs)
-    {
-        // –³Œø‚ÈƒyƒAID‚Íˆ—‚µ‚È‚¢
-        if (invalidPairs.find(pairID)
-            != invalidPairs.end())
-        {
-            continue;
-        }
-
-        // “¯‚¶ID‚Ì–Ø‚ğæ“¾
-        const auto& group = candidates.at(pairID);
-
-        // ƒyƒA‚Í•K‚¸2–{‚Å\¬‚·‚é
-        if (group.size() != 2)
-        {
-            continue;
-        }
-
-        const auto& candidateA = group[0];
-        const auto& candidateB = group[1];
-
-        // “¯‚¶s‚É”z’u‚³‚ê‚Ä‚¢‚é‚©
-        if (candidateA.row != candidateB.row)
-        {
-            continue;
-        }
-
-        // —×Ú‚·‚éƒ}ƒX‚É”z’u‚³‚ê‚Ä‚¢‚é‚©
-        if (std::abs(
-            candidateA.col - candidateB.col) != 1)
-        {
-            continue;
-        }
-
-        // –Ø‚Ì”z—ñ”Ô†‚ğæ“¾
-        const int indexA = candidateA.treeIndex;
-
-        const int indexB = candidateB.treeIndex;
-
-        // ƒyƒA‚ğ\¬‚·‚é–Ø‚ğæ“¾
-        Tree& treeA = m_trees[indexA];
-        Tree& treeB = m_trees[indexB];
-
-        // •â³‚É¸”s‚µ‚½ê‡‚É”õ‚¦‚Ä
-        // Œ³‚ÌÀ•W‚ğ•Û‘¶‚·‚é
-        const auto oldPosA = treeA.GetLocalPos();
-
-        const auto oldPosB = treeB.GetLocalPos();
-
-        // ƒyƒAŠÔ‚Ì‹——£‚ğ•â³
-        if (!AdjustPairPosition(treeA, treeB, playerWidth))
-        {
-            continue;
-        }
-
-        // ‰Á‘¬ƒGƒŠƒA‚ğ¶¬
-        TreePair pair{};
-
-        if (!TryCreateTreePair(treeA, treeB, playerWidth, pair))
-        {
-            // ¶¬¸”s‚ÍÀ•W‚ğŒ³‚É–ß‚·
-            treeA.SetLocalPos(oldPosA);
-            treeB.SetLocalPos(oldPosB);
-
-            continue;
-        }
-
-        // ‘¼‚Ì–Ø‚Æ‚Ìd‚È‚è‚ğŠm”F
-        if (IsPairBlocked( pair, indexA, indexB))
-        {
-            // Œ„ŠÔ‚ªÇ‚ª‚ê‚Ä‚¢‚éê‡‚Í
-            // À•W‚ğŒ³‚É–ß‚·
-            treeA.SetLocalPos(oldPosA);
-            treeB.SetLocalPos(oldPosB);
-
-            continue;
-        }
-
-        // ¶¬Ï‚İ‚Ì‰Á‘¬ƒGƒŠƒA‚ğŠm”F
-        bool blocksExistingPair = false;
-
-        // •â³Œã‚Ì–Ø‚Ì“–‚½‚è”»’è
-        const auto boxA = treeA.GetCollisionBox(0.0f);
-
-        const auto boxB = treeB.GetCollisionBox(0.0f);
-
-        // Šù‘¶‚Ì‰Á‘¬ƒGƒŠƒA‚ğÇ‚ª‚È‚¢‚©Šm”F
-        for (const auto& existing : m_pairs)
-        {
-            if (Collision::Hit( existing.boostArea, boxA).isHit ||
-                Collision::Hit(existing.boostArea, boxB).isHit)
-            {
-                blocksExistingPair = true;
-                break;
-            }
-        }
-
-        if (blocksExistingPair)
-        {
-            treeA.SetLocalPos(oldPosA);
-            treeB.SetLocalPos(oldPosB);
-
-            continue;
-        }
-
-        // —LŒø‚È‰Á‘¬ƒyƒA‚ğ“o˜^
-        m_pairs.push_back(pair);
-    }
-
-    // ƒyƒAŒó•â‚Ì”z—ñ‚ÍŠÖ”I—¹‚É
-    // ©“®“I‚É”jŠü‚³‚ê‚é
-}
-
-void StageChip::BuildStones()
-{
-    // ŒÃ‚¢”z’uƒf[ƒ^‚ğ”jŠü‚·‚é
-    m_stones.clear();
-
-    // ƒ}ƒbƒv‚Ìs”
-    const int rowCount =
-        static_cast<int>(m_stoneMap.size());
-
-    // ¶¬‚·‚éÎ‚Ì”‚ğ–‘O‚É”‚¦‚é
-    size_t stoneCount = 0;
-
-    for (const auto& row : m_stoneMap)
-    {
-        for (const int mapID : row)
-        {
-            if (mapID == 1)
-            {
-                ++stoneCount;
-            }
-        }
-    }
-
-    // •K—v‚È—e—Ê‚ğ–‘O‚ÉŠm•Û‚·‚é
-    m_stones.reserve(stoneCount);
-
-    // Î‚Ì¶¬
-    for (int row = 0; row < rowCount; ++row)
-    {
-        // Œ»İ‚Ìs‚Ì—ñ”
-        const int colCount =
-            static_cast<int>(m_stoneMap[row].size());
-
-        for (int col = 0; col < colCount; ++col)
-        {
-            // ƒ}ƒbƒv”Ô†‚ğæ“¾
-            const int mapID = m_stoneMap[row][col];
-
-            // ÎˆÈŠO‚Ì”Ô†‚Íˆ—‚µ‚È‚¢
-            if (mapID != 1)
-            {
-                continue;
-            }
-
-            // ƒ}ƒbƒv”Ô†‚ğÎ‚Ìí—Ş‚É•ÏŠ·
-            const StoneType type =
-                static_cast<StoneType>(mapID);
-
-            // XÀ•WFƒ}ƒbƒv‚Ì’†‰›‚ğ0‚Æ‚·‚é
-            const float posX =
-                (col - (colCount - 1) / 2.0f) * CellSize;
-
-            // YÀ•WF’n–Ê‚ğŠî€‚Æ‚·‚é
-            const float posY = 0.25f;
-
-            // ZÀ•WFExcel‚Ìã‘¤‚ª‰œ
-            // ƒ`ƒbƒvÀ•W‚Í‰ÁZ‚µ‚È‚¢
-            const float posZ =
-                (rowCount - 1 - row) * CellSize + StartOffsetZ;
-
-            // ƒ`ƒbƒv“à‚Ì‘Š‘ÎÀ•W
-            const DirectX::XMFLOAT3 localPos =
-            { posX, posY, posZ };
-
-            // Î‚ğ”z—ñ‚É’¼Ú¶¬‚·‚é
-            m_stones.emplace_back(type, localPos);
-        }
-    }
-}
-
-// ƒ`ƒbƒv‚Ì‰ŠúÀ•W‚ğİ’è‚·‚é
+// ãƒãƒƒãƒ—ã®åˆæœŸåº§æ¨™ã‚’è¨­å®šã™ã‚‹
 void StageChip::SetPosZ(float z)
 {
     m_posZ = z;
 }
 
-// ƒ`ƒbƒv‚Ìƒ[ƒ‹ƒhZÀ•W‚ğæ“¾‚·‚é
+// ãƒãƒƒãƒ—ã®ãƒ¯ãƒ¼ãƒ«ãƒ‰Zåº§æ¨™ã‚’å–å¾—ã™ã‚‹
 float StageChip::GetPosZ() const
 {
     return m_posZ;
 }
 
-// ƒ}ƒbƒvƒ`ƒbƒv‚ğ‘O•û‚ÉÄ”z’u‚·‚é
+// ãƒãƒƒãƒ—ãƒãƒƒãƒ—ã‚’å‰æ–¹ã«å†é…ç½®ã™ã‚‹
 void StageChip::MoveChip(float posZ)
 {
-    // “¯‚¶À•W‚Ìê‡‚Íˆ—‚µ‚È‚¢
+    // åŒã˜åº§æ¨™ã®å ´åˆã¯å‡¦ç†ã—ãªã„
     if (m_posZ == posZ)
     {
         return;
     }
 
-    // ƒ`ƒbƒv‚Ìƒ[ƒ‹ƒhÀ•W‚ğ•ÏX‚·‚é
+    // ãƒãƒƒãƒ—ã®ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã‚’å¤‰æ›´ã™ã‚‹
     m_posZ = posZ;
 
-    // ƒ`ƒbƒv‚ğÄ—˜—p‚·‚é‚½‚ßA
-    // ‰Á‘¬Ï‚İó‘Ô‚ğƒŠƒZƒbƒg‚·‚é
+    // ãƒãƒƒãƒ—ã‚’å†åˆ©ç”¨ã™ã‚‹ãŸã‚ã€
+    // åŠ é€Ÿæ¸ˆã¿çŠ¶æ…‹ã‚’ãƒªã‚»ãƒƒãƒˆã™ã‚‹
     for (auto& pair : m_pairs)
     {
         pair.Reset();
     }
 }
 
-// ƒ}ƒbƒvƒf[ƒ^‚ğæ“¾‚·‚é
+//================================================
+// ãƒ‡ãƒ¼ã‚¿å–å¾—ã¯ã“ã“ã¸
+// ãƒãƒƒãƒ—ãƒ‡ãƒ¼ã‚¿ã‚’å–å¾—ã™ã‚‹
 const StageChip::MapData& StageChip::GetMap() const
 {
     return m_map;
 }
-// ƒ`ƒbƒv“à‚Ì–Ø‚ğæ“¾‚·‚é
+
+// ãƒãƒƒãƒ—å†…ã®æœ¨ã‚’å–å¾—ã™ã‚‹
 const std::vector<Tree>& StageChip::GetTrees() const
 {
     return m_trees;
 }
 
-// ‰Á‘¬ƒyƒA‚ğæ“¾‚·‚é
-// ‰Á‘¬Ï‚İƒtƒ‰ƒO‚È‚Ç‚ğXV‚·‚é‚Æ‚«‚Ég—p‚·‚é
+// åŠ é€Ÿãƒšã‚¢ã‚’å–å¾—ã™ã‚‹
+// åŠ é€Ÿæ¸ˆã¿ãƒ•ãƒ©ã‚°ãªã©ã‚’æ›´æ–°ã™ã‚‹ã¨ãã«ä½¿ç”¨ã™ã‚‹
 std::vector<TreePair>& StageChip::GetPairs()
 {
     return m_pairs;
 }
-// •`‰æ‚âƒfƒoƒbƒO•\¦‚È‚Ç‚Åg—p
+// æç”»ã‚„ãƒ‡ãƒãƒƒã‚°è¡¨ç¤ºãªã©ã§ä½¿ç”¨
 const std::vector<TreePair>&StageChip::GetPairs() const
 {
     return m_pairs;
 }
 
-const std::vector<Stone>& StageChip::GetStones() const
+// ãƒãƒƒãƒ—å†…ã®è£…é£¾ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’å–å¾—ã™ã‚‹
+const std::vector<StageObject>& StageChip::GetObjects() const
 {
-    return m_stones;
+    return m_objects;
 }
 
+
+//==========================================================

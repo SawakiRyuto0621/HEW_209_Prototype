@@ -34,7 +34,7 @@ constexpr float AddSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60); // ‰¡•—‚Æ“
 constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60); // ‹tŒü‚«‚ÌŒ¸‘¬“x
 constexpr float TreeBoostSpeed = 80.0f * 1000.0f / (FPS * 60 * 60);
 constexpr float TreeDevideSpeed = -1.0f * (METER(10.0f) * 100 / FPS); //i•ÏX‚·‚é‹³‚¦‚Äj
-constexpr float chipLength = METER(60.0f);	// ƒ}ƒbƒvƒ`ƒbƒv‚Ì’·‚³iZ•ûŒüj
+constexpr float chipLength = StageChip::Length();	// ƒ}ƒbƒvƒ`ƒbƒv‚Ì’·‚³iZ•ûŒüj
 bool g_bEscapeFlag = false; // ”s–k‰‰oƒtƒ‰ƒO
 
 namespace
@@ -79,7 +79,7 @@ SceneGame::SceneGame()
 	, m_pStage(nullptr), m_pPrey(nullptr)/*, m_pStone(nullptr) */, m_pCabin(nullptr),m_pUI(nullptr)
 	, m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_ScreenBlur(nullptr)
 	, m_blurPower(0.0f), m_isBoostBlur(false), m_prevPlayerPos{ 0.0f, 0.0f, 0.0f }, m_hitTreeThisFrame(false)
-	, m_treeManager(), m_stoneManager(), m_pFadeOld(nullptr), m_pSpeaker(nullptr), m_GameBGM(nullptr), m_WindSE(nullptr)
+	, m_treeManager(), m_pFadeOld(nullptr), m_pSpeaker(nullptr), m_GameBGM(nullptr), m_WindSE(nullptr)
 {
 	for (int i = 0; i < 3; i++)
 	{
@@ -110,21 +110,8 @@ SceneGame::SceneGame()
 
 	m_pStage = new Stage();
 
-	//chipLength = METER(60.0f);
-	// 1ƒ}ƒX‚ÌŠÔŠu
-	//const float cellSize = METER(10.0f);
-	// 1ƒ}ƒX‚ÌŠÔŠu
-	// –Ø
 	// ƒvƒŒƒCƒ„[‚Ì“–‚½‚è”»’è•‚ğæ“¾
-	// –Ø‚ÌƒyƒAŠÔŠu‚ğŒvZ‚·‚é‚½‚ß‚Ég—p‚·‚é
-	//const float playerWidth = m_pPlayer->GetCollisionBox().size.x;
-
-	// 1ƒ}ƒX‚ÌŠÔŠu
-	const float cellSize = METER(10.0f);
-
-	// –Ø
-	// ƒvƒŒƒCƒ„[‚Ì“–‚½‚è”»’è•‚ğæ“¾
-	// –Ø‚ÌƒyƒAŠÔŠu‚ğŒvZ‚·‚é‚½‚ß‚Ég—p‚·‚é
+	// ‰Á‘¬ƒyƒA‚Ì¶¬‚Ég—p‚·‚é
 	const float playerWidth = m_pPlayer->GetCollisionBox().size.x;
 
 	// –Ø‚Ì‹¤—Lƒ‚ƒfƒ‹‚ğ‰Šú‰»‚·‚é
@@ -133,72 +120,47 @@ SceneGame::SceneGame()
 		MessageBoxA(nullptr,"Tree Manager Initialization Failed","Error",MB_OK);
 	}
 	// Î‚Ì‹¤—Lƒ‚ƒfƒ‹‚ğ‰Šú‰»‚·‚é
-	if(!m_stoneManager.Initialize()) 
-	{
-		MessageBoxA(nullptr, "Stone Manager Initialization Failed", "Error", MB_OK);
-	}
+	//if(!m_stoneManager.Initialize()) 
+	//{
+	//	MessageBoxA(nullptr, "Stone Manager Initialization Failed", "Error", MB_OK);
+	//}
 
 	//========ƒ}ƒbƒvƒ`ƒbƒv‚Ì¶¬=======
-	// –Ø‚Ì”z’uCSV‚ÆƒyƒACSV‚ğƒZƒbƒg‚ÅŠÇ—‚·‚é
-	struct MapFile
-	{
-		const char* treeMap;
-		const char* pairMap;
-		const char* stoneMap;
-	};
 
 	// g—p‚·‚éƒ}ƒbƒvƒ`ƒbƒv‚Ìˆê——
+	// –ØEÎE‰Á‘¬ƒyƒA‚ğ1‚Â‚ÌCSV‚ÅŠÇ—‚·‚é
 	// ƒ}ƒbƒv‚ğ‘‚â‚·ê‡‚Í‚±‚±‚É’Ç‹L‚·‚é
-	const MapFile mapFiles[] =
+	const char* maps[] =
 	{
-		{ "Maps/map.csv",  "Maps/map_pair.csv",  "Maps/map_stone.csv"  }, 
-		{ "Maps/map2.csv", "Maps/map2_pair.csv", "Maps/map2_stone.csv" }, 
-		{ "Maps/map3.csv", "Maps/map3_pair.csv", "Maps/map3_stone.csv" },
+		"Maps/map.csv",
+		"Maps/map2.csv",
+		"Maps/map3.csv",
 	};
 
 	// “o˜^‚³‚ê‚Ä‚¢‚éƒ}ƒbƒv‚ğ‡”Ô‚É¶¬‚·‚é
-	for (const auto& file : mapFiles)
+	for (const char* path : maps)
 	{
 		// ƒ}ƒbƒvƒ`ƒbƒv‚ğ¶¬
 		StageChip* chip = new StageChip();
 
-		// –Ø‚Ìí—Ş‚Æ”z’u‚ğ“Ç‚İ‚Ş
-		if (!chip->LoadMap(file.treeMap))
+		// CSV‚ğ“Ç‚İ‚İA–ØEÎE‰Á‘¬ƒGƒŠƒA‚ğ¶¬‚·‚é
+		if (!chip->LoadMap(path, playerWidth))
 		{
-			// “Ç‚İ‚İ‚É¸”s‚µ‚½ê‡‚Í”jŠü‚·‚é
+			// “Ç‚İ‚İ‚É¸”s‚µ‚½ƒtƒ@ƒCƒ‹–¼‚ğ•\¦‚·‚é
+			MessageBoxA(nullptr,path,"Invalid 10x12 map or boost gate",MB_OK);
+
+			// ¶¬‚É¸”s‚µ‚½ƒ`ƒbƒv‚ğ‰ğ•ú‚·‚é
 			delete chip;
 			continue;
 		}
 
-		// “Ç‚İ‚İ‚É¬Œ÷‚µ‚½ƒ`ƒbƒv‚ğ
-		// 60mŠÔŠu‚Å”z’u‚·‚é
-		chip->SetPosZ(
-			static_cast<float>(m_stageChips.size())
-			* chipLength
-		);
-
-		// ƒyƒAw’èCSV‚ğ“Ç‚İ‚Ş
-		if (chip->LoadPairMap(file.pairMap))
-		{
-			// –Ø‚Æ—LŒø‚È‰Á‘¬ƒGƒŠƒA‚ğ¶¬‚·‚é
-			chip->BuildPairs(playerWidth);
-		}
-		else
-		{
-			// ƒyƒACSV‚ª“Ç‚İ‚ß‚È‚¢ê‡‚Í
-			// ’P‘Ì‚Ì–Ø‚¾‚¯‚ğ¶¬‚·‚é
-			chip->BuildTrees();
-		}
-
-		// Î‚Ì”z’uCSV‚ğ“Ç‚İ‚ñ‚Å¶¬‚·‚é(‚¨ü‚è—p‚Ì‚½‚ß¸”s‚µ‚Ä‚àƒ`ƒbƒv¶¬‚ÍŒp‘±)
-		if (chip->LoadStoneMap(file.stoneMap))
-		{
-			chip->BuildStones();
-		}
+		// “Ç‚İ‚İ‚É¬Œ÷‚µ‚½ƒ`ƒbƒv‚ğ60mŠÔŠu‚Å”z’u‚·‚é
+		chip->SetPosZ(static_cast<float>(m_stageChips.size())* chipLength);
 
 		// ¶¬‚µ‚½ƒ`ƒbƒv‚ğŠÇ—”z—ñ‚É“o˜^‚·‚é
 		m_stageChips.push_back(chip);
 	}
+
 	//===============================
 
 	// Šl•¨ƒIƒuƒWƒFƒNƒg
@@ -314,7 +276,7 @@ SceneGame::~SceneGame()
 
 	m_stageChips.clear();
 
-	m_stoneManager.Release();
+	//m_stoneManager.Release();
 
 	if (m_pStage) { delete m_pStage; m_pStage = nullptr; }
 
@@ -570,7 +532,7 @@ void SceneGame::Draw()
 	m_pPlayer->Draw();
 	m_pStage->Draw();
 	m_treeManager.Draw(m_stageChips);//–Ø‚Ì•`‰æ
-	m_stoneManager.Draw(m_stageChips);//Î‚Ì•`‰æ
+	//m_stoneManager.Draw(m_stageChips);//Î‚Ì•`‰æ
 	if (!g_bEscapeFlag)
 	{
 		/*for (Tree* tree : m_pTree)
