@@ -119,8 +119,6 @@ SceneGame::SceneGame()
 	// 木のペア間隔を計算するために使用する
 	//const float playerWidth = m_pPlayer->GetCollisionBox().size.x;
 
-	// 木の共有モデルを初期化する
-	if (!m_treeManager.Initialize())
 	// 1マスの間隔
 	const float cellSize = METER(10.0f);
 

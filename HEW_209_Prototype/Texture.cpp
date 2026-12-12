@@ -33,7 +33,26 @@ HRESULT Texture::Create(const wchar_t* fileName)
 
 	if (std::wcsstr(fileName, L".tga"))
 	{
-		hr = DirectX::LoadFromTGAFile(fileName, &mdata, image);
+#if !defined(_DEBUG) && defined(_WIN64)
+
+		// Release / x64：新しいDirectXTexを使用
+		hr = DirectX::LoadFromTGAFile(
+			fileName,
+			DirectX::TGA_FLAGS_NONE,
+			&mdata,
+			image
+		);
+
+#else
+
+		// Debug・Win32：従来のDirectXTexを使用
+		hr = DirectX::LoadFromTGAFile(
+			fileName,
+			&mdata,
+			image
+		);
+
+#endif
 	}
 	else
 	{
