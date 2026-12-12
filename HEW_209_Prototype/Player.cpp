@@ -7,6 +7,7 @@
 constexpr float g_MinimumSpeed = METER(3.0f) / FPS; //最低限速度
 bool g_bEscape = false; // 獲物が逃走したときの移動フラグ
 bool g_bEscapeTurn = false;
+bool g_bCatch = false;
 
 Player::Player()
 	: m_pos(0.0f, 0.0f, 0.0f)
@@ -33,7 +34,7 @@ Player::Player()
 	m_collision.size = DirectX::XMFLOAT3(5.0f, 5.0f, 5.0f);
 
 	m_pModel = new Model();
-	if (!m_pModel->Load("Assets/Model/Falcon.fbx", 0.03f)) {
+	if (!m_pModel->Load("Assets/Model/Falcon2.fbx", 0.03f)) {
 		MessageBox(NULL, "Falcon.fbx.fbx", "error", MB_OK);
 	}
 
@@ -55,6 +56,8 @@ Player::~Player()
 
 void Player::Update()
 {
+	//if (g_bCatch)
+	//	return;
 	// プレイヤー前進（仮）
 	m_pos.z += m_moveSpeed.z;
 	// スピードが上がっていたら徐々に減速
@@ -145,6 +148,19 @@ void Player::Update()
 		m_moveSpeed.x = 0.0f;
 	}
 
+	// 捕獲演出中
+	if (g_bCatch)
+	{
+		// 前方に飛び込む
+		m_pos.z += METER(6.0f) / FPS;
+
+		// 少し浮き上がる
+		m_pos.y += METER(4.0f) / FPS;
+
+		// 通常操作は行わない
+		return;
+	}
+
 	// プレイヤーの当たり判定
 	m_collision.center = m_pos;
 
@@ -179,7 +195,7 @@ void Player::Draw()
 	// Falconモデルの向きを調整
 	DirectX::XMMATRIX ModelRotation =
 		DirectX::XMMatrixRotationX(
-			DirectX::XMConvertToRadians(90.0f));
+			DirectX::XMConvertToRadians(-45.0f));
 
 	DirectX::XMMATRIX ModelRotationY =
 		DirectX::XMMatrixRotationY(
@@ -357,6 +373,11 @@ float Player::GetPosZ()
 	return m_pos.z;
 }
 
+float Player::GetPosY()
+{
+	return m_pos.y;
+}
+
 void Player::SetScale(float x, float y, float z)
 {
 	m_scale.x = x;
@@ -496,3 +517,15 @@ void Player::StartEscape(float targetZ)
 	m_shadowCollision.center = m_shadowPos;
 }
 
+void Player::StartCatch()
+{
+	if (g_bCatch)
+		return;
+
+	g_bCatch = true;
+	//float nowPos = m_pos.z;
+	//if()
+	/*g_bCatch = true;
+	m_pos.y += METER(4.0f) / FPS;
+	m_pos.z += METER(9.0f) / FPS;*/
+}

@@ -39,6 +39,7 @@ public:
 	void SetPos(DirectX::XMFLOAT3 pos);
 	DirectX::XMFLOAT3 GetPos();
 	float GetPosZ();
+	float GetPosY();
 	void SetScale(float x, float y, float z);
 	bool GetKeyPress(); // キーが押されたかを取得
 	DirectX::XMFLOAT3 GetPlayerSpeed(); // Playerの速度を取得(現在は主にX)
@@ -50,4 +51,5 @@ public:
 	void StartBlink();	// 点滅開始
 	bool IsBlink();		//点滅中フラグ
 	void StartEscape(float targetZ); // 獲物が逃げられたときの移動処理
+	void StartCatch(); // 捕獲時の移動処理
 };

@@ -149,10 +149,10 @@ void Prey::Draw()
 	////描画処理
 	//Geometory::SetWorld(fMat);
 	//Geometory::DrawBox();
-#if _DEBUG
-	// 当たり判定のデバッグ表示
-	Collision::Draw(m_collision);
-#endif
+//#if _DEBUG
+//	// 当たり判定のデバッグ表示
+//	Collision::Draw(m_collision);
+//#endif
 }
 
 void Prey::SetPos(Player* player)
@@ -211,6 +211,12 @@ void Prey::Escape(float targetZ)
 		m_bAppear = false;
 	}
 	
+}
+
+void Prey::Catch(float playerY, float playerZ)
+{
+	m_pos[1] = playerY;
+	m_pos[2] = playerZ;
 }
 
 bool Prey::IsCatch()

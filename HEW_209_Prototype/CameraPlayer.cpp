@@ -6,7 +6,7 @@
 
 CameraPlayer::CameraPlayer()
     : m_radXZ(0.0f), m_radY(0.0f), m_radius(8.0f)
-    , m_bEscapeFlag(nullptr)
+    , m_bEscapeFlag(false), m_bCatchFlag(false)
 	, m_pPlayer(nullptr), m_pPrey(nullptr)
 {
 }
@@ -18,6 +18,9 @@ CameraPlayer::~CameraPlayer()
 void CameraPlayer::Update()
 {
     if (m_bEscapeFlag)
+        return;
+
+    if (m_bCatchFlag)
         return;
     // プレイヤーの位置を注視点として設定 
     m_look = m_pPlayer->GetPos();
@@ -58,7 +61,17 @@ void CameraPlayer::SetEscapeCamera(float bushZ)
     m_pos.z = bushZ + 6.0f;
 }
 
-void CameraPlayer::SetCatchCamera()
+void CameraPlayer::SetCatchCamera(float playerZ)
 {
+   // m_bEscapeFlag = true;
+    m_bCatchFlag = true;
+    // プレイヤーと獲物の位置を見る
+    m_look.x = 0.0f;
+    m_look.y = 2.0f;
+    m_look.z = playerZ;
 
+    // 横から見るカメラ位置
+    m_pos.x = 15.0f;
+    m_pos.y = 5.0f;
+    m_pos.z = playerZ;
 }
