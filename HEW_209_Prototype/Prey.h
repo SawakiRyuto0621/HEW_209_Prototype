@@ -34,6 +34,7 @@ public:
 	void PreyAppearFlag(); // 獲物の出現フラグ
 	void PreyAppear(); // 獲物の出現処理
 	void Escape(float targetZ); // 獲物が逃げる演出
+	void Catch(float playerY, float playerZ);  // 捕獲時の演出
 	bool IsCatch();
 	const Collision::Box& GetCollisionBox();  //Box当たり判定
 };

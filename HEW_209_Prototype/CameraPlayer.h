@@ -12,6 +12,7 @@ private:
 	float m_radius; //  カメラと注視点の距離
 
 	bool m_bEscapeFlag; // 逃走時のカメラ切り替え
+	bool m_bCatchFlag;
 	Player* m_pPlayer; // 追いかけるプレイヤー 
 	Prey* m_pPrey; // 追いかける獲物
 
@@ -27,5 +28,5 @@ public:
 	void SetPlayer(Player* player);
 
 	void SetEscapeCamera(float bushZ);
-	void SetCatchCamera();
+	void SetCatchCamera(float playerZ);
 };

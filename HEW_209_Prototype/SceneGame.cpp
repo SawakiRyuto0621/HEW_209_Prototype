@@ -34,6 +34,7 @@ constexpr float TreeBoostSpeed = 80.0f * 1000.0f / (FPS * 60 * 60);
 constexpr float TreeDevideSpeed = -1.0f * (METER(10.0f) * 100 / FPS); //（変更する時教えて）
 constexpr float chipLength = METER(60.0f);	// マップチップの長さ（Z方向）
 bool g_bEscapeFlag = false; // 敗北演出フラグ
+bool g_bCatchFlag = false;  // 捕獲演出フラグ
 
 // テスト用
 static bool fadingOut = false;
@@ -417,7 +418,7 @@ void SceneGame::Update()
 	m_prevPlayerPos = m_pPlayer->GetCollisionBox().center;
 	m_hitTreeThisFrame = false;
 
-	if (!g_bEscapeFlag)
+	if (g_bEscapeFlag == false && g_bCatchFlag == false)
 	{
 		m_pPlayer->Update();
 	}
@@ -444,15 +445,23 @@ void SceneGame::Update()
 	AccBlur(); // 画面ブラー
 
 	m_pPrey->Update();
-
-	Collision::Box playerCollision = m_pPlayer->GetCollisionBox();
-	Collision::Box preyCollision = m_pPrey->GetCollisionBox();
-
-	// 当たり判定を元に衝突判定を実施
-	Collision::Result result = Collision::Hit(playerCollision, preyCollision);
-	if (result.isHit)
+	if (!g_bEscapeFlag && !g_bCatchFlag)
 	{
-		//m_pCameraPlayer->SetEscapeCamera(m_pBush->GetPosZ());
+		Collision::Box playerCollision = m_pPlayer->GetCollisionBox();
+		Collision::Box preyCollision = m_pPrey->GetCollisionBox();
+
+		// 当たり判定を元に衝突判定を実施
+		Collision::Result result = Collision::Hit(playerCollision, preyCollision);
+		//if (!g_bCatchFlag)
+		//{
+		if (result.isHit)
+		{
+			g_bCatchFlag = true;
+			m_pCameraPlayer->SetCatchCamera(m_pPlayer->GetPosZ());
+			m_pPrey->Catch(m_pPlayer->GetPosY(), m_pPlayer->GetPosZ());
+			m_pPlayer->StartCatch();
+		}
+		//}
 	}
 	//m_pStone->Update();
 	/*for (Stone* stone : m_pStones)
