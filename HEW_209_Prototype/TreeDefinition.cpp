@@ -1,6 +1,7 @@
+//木の種類別のパラメータ定義
 #include "TreeDefinition.h"
-#include <array>
-#include <stdexcept>
+#include <array>    //コンテナ管理
+#include <stdexcept> //検出可能なエラー表示
 
 namespace
 {
@@ -8,7 +9,7 @@ namespace
     {
         // スギ
         TreeDefinition {
-            "Assets/Model/tree_forest.fbx",
+            "Assets/Model/tree/sugi.fbx",
             { 2.8f, 2.8f, 2.8f },
             { 1.4f, 14.0f, 1.4f },
             { 0.0f, 7.0f, 0.0f },
@@ -17,7 +18,7 @@ namespace
 
         // セコイア
          TreeDefinition{
-            "Assets/Model/tree_forest.fbx",
+            "Assets/Model/tree/sequoia.fbx",
             { 4.0f, 4.0f, 4.0f },
             { 3.0f, 20.0f, 3.0f },
             { 0.0f, 10.0f, 0.0f },
@@ -26,7 +27,7 @@ namespace
 
         // トウヒ
         TreeDefinition {
-            "Assets/Model/tree_forest.fbx",
+            "Assets/Model/tree/another.fbx",
             { 3.5f, 2.0f, 3.5f },
             { 6.0f, 6.0f, 5.0f },
             { 0.0f, 3.0f, 0.0f },
@@ -35,19 +36,15 @@ namespace
     };
 }
 
-const TreeDefinition& GetTreeDefinition(
-    TreeType type)
+const TreeDefinition& GetTreeDefinition(TreeType type)
 {
-    const int index =
-        static_cast<int>(type) - 1;
+    const int index = static_cast<int>(type) - 1;
 
     if (index < 0 ||
         index >= static_cast<int>(
             g_treeDefinitions.size()))
     {
-        throw std::out_of_range(
-            "Invalid TreeType"
-        );
+        throw std::out_of_range("Invalid TreeType" ); // 引数が有効範囲外の場合のエラー
     }
 
     return g_treeDefinitions[index];

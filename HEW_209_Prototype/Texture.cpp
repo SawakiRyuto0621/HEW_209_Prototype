@@ -17,30 +17,41 @@ Texture::~Texture()
 }
 HRESULT Texture::Create(const char* fileName)
 {
-	HRESULT hr = S_OK;
-
-	// 文字変換
 	wchar_t wPath[MAX_PATH];
-	size_t wLen = 0;
-	MultiByteToWideChar(0, 0, fileName, -1, wPath, MAX_PATH);
+	if (MultiByteToWideChar(CP_ACP, 0, fileName, -1, wPath, MAX_PATH) == 0)
+	{
+		return HRESULT_FROM_WIN32(GetLastError());
+	}
+	return Create(wPath);
+}
 
-	// ファイル別読み込み
+HRESULT Texture::Create(const wchar_t* fileName)
+{
 	DirectX::TexMetadata mdata;
 	DirectX::ScratchImage image;
-	if (strstr(fileName, ".tga"))
-		hr = DirectX::LoadFromTGAFile(wPath, &mdata, image);
+	HRESULT hr = S_OK;
+
+	if (std::wcsstr(fileName, L".tga"))
+	{
+		hr = DirectX::LoadFromTGAFile(fileName, &mdata, image);
+	}
 	else
-		hr = DirectX::LoadFromWICFile(wPath, DirectX::WIC_FLAGS::WIC_FLAGS_IGNORE_SRGB, &mdata, image);
-	if (FAILED(hr)) {
+	{
+		hr = DirectX::LoadFromWICFile(
+			fileName, DirectX::WIC_FLAGS::WIC_FLAGS_IGNORE_SRGB, &mdata, image);
+	}
+
+	if (FAILED(hr))
+	{
 		return E_FAIL;
 	}
 
-	// シェーダリソース生成
-	hr = CreateShaderResourceView(GetDevice(), image.GetImages(), image.GetImageCount(), mdata, &m_pSRV);
+	hr = CreateShaderResourceView(
+		GetDevice(), image.GetImages(), image.GetImageCount(), mdata, &m_pSRV);
 	if (SUCCEEDED(hr))
 	{
-		m_width = (UINT)mdata.width;
-		m_height = (UINT)mdata.height;
+		m_width = static_cast<UINT>(mdata.width);
+		m_height = static_cast<UINT>(mdata.height);
 	}
 	return hr;
 }

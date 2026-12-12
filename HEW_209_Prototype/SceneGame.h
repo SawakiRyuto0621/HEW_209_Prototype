@@ -15,6 +15,8 @@
 #include "Sound.h"
 #include "StoneManager.h"
 #include "CameraPlayer.h"
+#include "Texture.h"
+#include <memory>
 
 
 class Stage;
@@ -81,6 +83,12 @@ void AccBlur(); // ‰Á‘¬‰æ–Êƒuƒ‰[
 private:
 	float m_blurPower;
 	bool m_isBoostBlur;
+	void LoadTreeBoostAnimation();
+	void UpdateTreeBoostAnimation();
+	void DrawTreeBoostAnimation();
+
+	std::unique_ptr<Texture> m_treeBoostTexture;
+	int m_treeBoostElapsedFrames = -1; // -1 ‚ÍÄ¶’â~’†
 
 };
 

@@ -5,9 +5,7 @@
 
 #include "Tree.h"
 
-Tree::Tree(
-    TreeType type,
-    const DirectX::XMFLOAT3& pos)
+Tree::Tree( TreeType type, const DirectX::XMFLOAT3& pos)
     : m_type(type)
     , m_localPos(pos)
     , m_collision{}
@@ -20,19 +18,16 @@ TreeType Tree::GetType() const
     return m_type;
 }
 
-const DirectX::XMFLOAT3&
-Tree::GetLocalPos() const
+const DirectX::XMFLOAT3& Tree::GetLocalPos() const
 {
     return m_localPos;
 }
 
-void Tree::SetLocalPos(
-    const DirectX::XMFLOAT3& pos)
+void Tree::SetLocalPos(const DirectX::XMFLOAT3& pos)
 {
     m_localPos = pos;
 
-    const auto& def =
-        GetTreeDefinition(m_type);
+    const auto& def = GetTreeDefinition(m_type);
 
     m_collision.center = {
         pos.x + def.collisionOffset.x,
@@ -44,8 +39,7 @@ void Tree::SetLocalPos(
     m_collision.rotationZ = 0.0f;
 }
 
-DirectX::XMFLOAT3
-Tree::GetWorldPos(float chipZ) const
+DirectX::XMFLOAT3 Tree::GetWorldPos(float chipZ) const
 {
     auto pos = m_localPos;
     pos.z += chipZ;
@@ -53,8 +47,7 @@ Tree::GetWorldPos(float chipZ) const
     return pos;
 }
 
-Collision::Box
-Tree::GetCollisionBox(float chipZ) const
+Collision::Box Tree::GetCollisionBox(float chipZ) const
 {
     auto box = m_collision;
     box.center.z += chipZ;
