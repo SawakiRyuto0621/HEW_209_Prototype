@@ -210,7 +210,7 @@ SceneGame::SceneGame()
 
 	// Fade(‚Ü‚¾‘OŠú‚ÌŽd—l)
 	m_pFadeOld = new FadeOld();
-	m_pFadeOld->Start(2.0f, true);
+	m_pFadeOld->Start(0.0f, true); // FadeOut Skip‚Å2.0 -> 0.0
 
 	fadingOut = true;
 
