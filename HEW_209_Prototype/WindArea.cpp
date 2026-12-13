@@ -31,7 +31,7 @@ WindArea::WindArea(float posZ, bool directionRight, float width, int strength)
 	, m_WindEffectPos{0.0f, 5.0f, posZ} // 風の２Dエフェクトの位置
 {
 	m_pWindTex = new Texture();
-	if (FAILED(m_pWindTex->Create("Assets/Texture/SideWindEffectA.png")))
+	if (FAILED(m_pWindTex->Create("Assets/Texture/SideWindEffect2A.png")))
 	{
 		MessageBox(NULL, "Wind Areaテクスチャの読み込みに失敗しました。", "エラー", MB_OK);
 	}

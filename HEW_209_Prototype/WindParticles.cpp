@@ -29,9 +29,9 @@ constexpr float g_leafRotataAngleZ = DirectX::XMConvertToRadians(90.0f);
 constexpr float g_leafRotateAnimStart = 0.0f;
 constexpr float g_leafRotateAnimEnd = DirectX::XMConvertToRadians(360.0f);
 static float g_leafRotateAnim = 0.0f;
-static int g_LeafPattenA = 0;
-static int g_LeafPattenB = 7;
-static int g_LeafPattenC = 14;
+//static int g_LeafPattenA = 0;
+//static int g_LeafPattenB = 7;
+//static int g_LeafPattenC = 14;
 
 constexpr float g_posStartX = 5.0f;
 constexpr float g_posStartY = 6.0f;
@@ -98,9 +98,9 @@ void WindParticles::Update()
 	if (m_fWaveCnt >= 1.0f) // 0から1
 	{
 		m_fWaveCnt = 0.0f;
-		g_LeafPattenA = rand() % 5;
-		g_LeafPattenB = rand() % 5 * 2;
-		g_LeafPattenC = rand() % 5 * 3;
+		//g_LeafPattenA = rand() % 5;
+		//g_LeafPattenB = rand() % 5 * 2;
+		//g_LeafPattenC = rand() % 5 * 3;
 	}
 	else
 	{ // ベジェ曲線移動
@@ -151,9 +151,11 @@ void WindParticles::Draw()
 	DirectX::XMMATRIX Ry = DirectX::XMMatrixRotationY(0.0f);
 	DirectX::XMMATRIX Rz = DirectX::XMMatrixRotationZ(0.0f);
 
-	if (m_nFrontBackPattern == g_LeafPattenA ||
+	if (m_nFrontBackPattern % 2) // Leaf
+		
+		/*(m_nFrontBackPattern == g_LeafPattenA ||
 		m_nFrontBackPattern == g_LeafPattenB ||
-		m_nFrontBackPattern == g_LeafPattenC) // leaf
+		m_nFrontBackPattern == g_LeafPattenC)*/
 	{
 		S = DirectX::XMMatrixScaling(g_leafScale[0], g_leafScale[1], g_leafScale[2]);
 		if(!m_bDirectionRight) Rz = DirectX::XMMatrixRotationZ(g_leafRotataAngleZ + g_leafRotateAnim);
@@ -172,9 +174,10 @@ void WindParticles::Draw()
 	DirectX::XMStoreFloat4x4(&fMat, mat);
 
 	//描画処理
-	if (m_nFrontBackPattern == g_LeafPattenA ||
+	if (m_nFrontBackPattern % 2)
+		/*(m_nFrontBackPattern == g_LeafPattenA ||
 		m_nFrontBackPattern == g_LeafPattenB ||
-		m_nFrontBackPattern == g_LeafPattenC) // leaf
+		m_nFrontBackPattern == g_LeafPattenC) */// leaf
 	{
 		// シェーダーに必要なデータを設定 
 		ShaderList::SetWorld(fMat);
