@@ -487,14 +487,14 @@ bool Player::IsBlink()
 void Player::StartEscape(float targetZ)
 {
 	g_bEscape = true;
-	m_pos.y = 3.0f;
+	m_pos.y = 5.0f;
 
 	if (!g_bEscapeTurn)
 	{
-		if (m_pos.z < targetZ) // –Î‚Ý‚Ì‘O‚Ü‚Å
+		if (m_pos.z < targetZ ) // –Î‚Ý‚Ì‘O‚Ü‚Å
 		{
 			m_pos.x = 0.0f;
-			m_pos.z += METER(13.0f) / FPS;
+			m_pos.z += METER(15.0f) / FPS;
 			if (m_pos.z >= targetZ)
 			{
 				m_pos.z = targetZ;

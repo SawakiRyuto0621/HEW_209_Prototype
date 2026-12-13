@@ -18,6 +18,8 @@ Prey::Prey()
 	m_collision.size = DirectX::XMFLOAT3(5.0f, 5.0f, 5.0f);
 	// 獲物のモデル(仮)
 	m_pModel = new Model();
+	//m_pModel = new Model();
+
 	if (!m_pModel->Load("Assets/Model/character_duck.fbx", 1.0f)) {
 		MessageBox(NULL, "character_duck.fbx", "error", MB_OK);
 	}
@@ -46,7 +48,7 @@ Prey::~Prey()
 
 void Prey::Update()
 {
-	//m_pModel->Step(1.0f / 60.0f);
+	//m_pModel->Step(1.0f / FPS);
 	if (g_bEscapeStart) return;
 
 	//if (m_bCatch) return;
@@ -106,6 +108,10 @@ void Prey::Draw()
 	DirectX::XMFLOAT4X4 fMat;
 	DirectX::XMStoreFloat4x4(&fMat, mat);
 
+	//m_pModel->SetVertexShader(ShaderList::GetVS(ShaderList::VS_WORLD));
+	////m_pModel->SetVertexShader(ShaderList::GetVS(ShaderList::VS_ANIME));
+	//m_pModel->SetPixelShader(ShaderList::GetPS(ShaderList::PS_LAMBERT));
+
 	//描画処理
 	if (m_pModel)
 	{
@@ -122,6 +128,8 @@ void Prey::Draw()
 		for (int i = 0; i < m_pModel->GetMeshNum(); ++i)
 		{
 			// モデルのメッシュを取得 
+			//const Model::Mesh* mesh = m_pModel->GetMesh(i);
+
 			const Model::Mesh* mesh = m_pModel->GetMesh(i);
 
 			/*DirectX::XMFLOAT4X4 bones[200];

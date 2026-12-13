@@ -423,7 +423,7 @@ void SceneGame::Update()
 		g_bEscapeFlag = true;
 		m_pCameraPlayer->SetEscapeCamera(m_pBush->GetPosZ());      // カメラ切り替え
 		m_pPrey->Escape(m_pBush->GetPosZ());                       // 茂みに向かって逃げてく
-		m_pPlayer->StartEscape(m_pBush->GetPosZ() - METER(20.0f)); // 追いかけるのを終える演出
+		m_pPlayer->StartEscape(m_pBush->GetPosZ() - METER(2.0f)); // 追いかけるのを終える演出
 	}
 
 	m_pCamera->Update();

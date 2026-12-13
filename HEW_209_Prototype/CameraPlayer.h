@@ -13,6 +13,11 @@ private:
 
 	bool m_bEscapeFlag; // 逃走時のカメラ切り替え
 	bool m_bCatchFlag;
+
+	bool m_bEscapeCameraMove;
+	float m_escapeTargetZ;
+	float m_escapeStartZ;
+
 	Player* m_pPlayer; // 追いかけるプレイヤー 
 	Prey* m_pPrey; // 追いかける獲物
 
