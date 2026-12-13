@@ -33,10 +33,13 @@ static int g_LeafPattenA = 0;
 static int g_LeafPattenB = 7;
 static int g_LeafPattenC = 14;
 
+constexpr float g_posStartX = 5.0f;
+constexpr float g_posStartY = 6.0f;
+
 WindParticles::WindParticles(float posZ, bool directionRight,float width,
 	int pattern, int strength) // 生成時Z座標, 右向きか、Z座標の幅、違うパーティクルのパターン、強度
 	: m_pModel(nullptr)
-	, m_pos{ 5.0f, 6.0f, posZ} // ***** 初期位置座標を調整
+	, m_pos{ g_posStartX, g_posStartY, posZ} // ***** 初期位置座標を調整
 	, m_scale{ 0.2f, 0.2f, 0.2f } // 0.2f
 	, m_MaterialAmbient{1.0f, 1.0f, 1.0f}
 	//, m_fSpeed{ 0.0f, 0.0f, 0.0f}
@@ -64,13 +67,13 @@ WindParticles::WindParticles(float posZ, bool directionRight,float width,
 	switch(strength) // 強度によるベジェ曲線制御点初期化
 	{
 	case 0:
-		ConstructorWindNormal(); // 普通
+		ConstructorWindNormal(m_fStartZ_Pos); // 普通
 		break;
 	case 1:
-		ConstructorWindStrong(); // 強
+		ConstructorWindStrong(m_fStartZ_Pos); // 強
 		break;
 	case 2:
-		ConstructorWindWeak(); // 弱
+		ConstructorWindWeak(m_fStartZ_Pos); // 弱
 		break;
 	default:
 		break;
@@ -234,17 +237,17 @@ bool WindParticles::bReborn() // Reborn状態の取得
 	return m_bReborn;
 }
 
-void WindParticles::ConstructorWindNormal() // 曲線制御点、終点（強度：普通）
+void WindParticles::ConstructorWindNormal(float posZ) // 曲線制御点、終点（強度：普通）
 {
 	ParticlesLocation();
 	if (m_bDirectionRight) // -------------------------------------------------------------------------- 右向き
 	{
 		m_fPaPos[0] = m_fStartPos[0] + g_WaveX_Move * 0.9f;
 		m_fPaPos[1] = m_fStartPos[1] + g_WaveY_Move_Normal;
-		m_fPaPos[2] = m_fStartPos[2]; // ベジェ曲線制御点 Pa
+		m_fPaPos[2] = posZ/*m_fStartPos[2]*/; // ベジェ曲線制御点 Pa
 		m_fPbPos[0] = m_fStartPos[0] + g_WaveX_Move * 0.1f;
 		m_fPbPos[1] = m_fStartPos[1] - g_WaveY_Move_Normal;
-		m_fPbPos[2] = m_fStartPos[2]; // ベジェ曲線制御点 Pb
+		m_fPbPos[2] = posZ/*m_fStartPos[2]*/; // ベジェ曲線制御点 Pb
 		m_fEndPos[0] = m_fStartPos[0] + g_WaveX_Move;
 		m_fEndPos[1] = m_fStartPos[1];
 		m_fEndPos[2] = m_fStartPos[2]; // ベジェ曲線終点
@@ -253,71 +256,71 @@ void WindParticles::ConstructorWindNormal() // 曲線制御点、終点（強度：普通）
 	{
 		m_fPaPos[0] = m_fStartPos[0] - g_WaveX_Move * 0.9f;
 		m_fPaPos[1] = m_fStartPos[1] + g_WaveY_Move_Normal;
-		m_fPaPos[2] = m_fStartPos[2]; // ベジェ曲線制御点 Pa
+		m_fPaPos[2] = posZ/*m_fStartPos[2]*/; // ベジェ曲線制御点 Pa
 		m_fPbPos[0] = m_fStartPos[0] - g_WaveX_Move * 0.1f;
 		m_fPbPos[1] = m_fStartPos[1] - g_WaveY_Move_Normal;
-		m_fPbPos[2] = m_fStartPos[2]; // ベジェ曲線制御点 Pb
+		m_fPbPos[2] = posZ/*m_fStartPos[2]*/; // ベジェ曲線制御点 Pb
 		m_fEndPos[0] = m_fStartPos[0] - g_WaveX_Move;
 		m_fEndPos[1] = m_fStartPos[1];
-		m_fEndPos[2] = m_fStartPos[2]; // ベジェ曲線終点
+		m_fEndPos[2] = posZ/*m_fStartPos[2]*/; // ベジェ曲線終点
 	}
 }
 
-void WindParticles::ConstructorWindStrong() // 曲線制御点、終点（強度：強）
+void WindParticles::ConstructorWindStrong(float posZ) // 曲線制御点、終点（強度：強）
 {
 	ParticlesLocation();
 	if (m_bDirectionRight) // -------------------------------------------------------------------------- 右向き
 	{
 		m_fPaPos[0] = m_fStartPos[0] + g_WaveX_Move * 1.0f;
 		m_fPaPos[1] = m_fStartPos[1] + g_WaveY_Move_Strong;
-		m_fPaPos[2] = m_fStartPos[2]; // ベジェ曲線制御点 Pa
+		m_fPaPos[2] = posZ/*m_fStartPos[2]*/; // ベジェ曲線制御点 Pa
 		m_fPbPos[0] = m_fStartPos[0] + g_WaveX_Move * 0.0f;
 		m_fPbPos[1] = m_fStartPos[1] - g_WaveY_Move_Strong;
-		m_fPbPos[2] = m_fStartPos[2]; // ベジェ曲線制御点 Pb
+		m_fPbPos[2] = posZ/*m_fStartPos[2]*/; // ベジェ曲線制御点 Pb
 		m_fEndPos[0] = m_fStartPos[0] + g_WaveX_Move;
 		m_fEndPos[1] = m_fStartPos[1];
-		m_fEndPos[2] = m_fStartPos[2]; // ベジェ曲線終点
+		m_fEndPos[2] = posZ/*m_fStartPos[2]*/; // ベジェ曲線終点
 	}
 	else // ---------------------------------------------------------------------------------------- 左向き
 	{
 		m_fPaPos[0] = m_fStartPos[0] - g_WaveX_Move * 1.0f;
 		m_fPaPos[1] = m_fStartPos[1] + g_WaveY_Move_Strong;
-		m_fPaPos[2] = m_fStartPos[2]; // ベジェ曲線制御点 Pa
+		m_fPaPos[2] = posZ/*m_fStartPos[2]*/; // ベジェ曲線制御点 Pa
 		m_fPbPos[0] = m_fStartPos[0] - g_WaveX_Move * 0.0f;
 		m_fPbPos[1] = m_fStartPos[1] - g_WaveY_Move_Strong;
-		m_fPbPos[2] = m_fStartPos[2]; // ベジェ曲線制御点 Pb
+		m_fPbPos[2] = posZ/*m_fStartPos[2]*/; // ベジェ曲線制御点 Pb
 		m_fEndPos[0] = m_fStartPos[0] - g_WaveX_Move;
 		m_fEndPos[1] = m_fStartPos[1];
-		m_fEndPos[2] = m_fStartPos[2]; // ベジェ曲線終点
+		m_fEndPos[2] = posZ/*m_fStartPos[2]*/; // ベジェ曲線終点
 	}
 }
 
-void WindParticles::ConstructorWindWeak() // 曲線制御点、終点（強度：弱）
+void WindParticles::ConstructorWindWeak(float posZ) // 曲線制御点、終点（強度：弱）
 {
 	ParticlesLocation();
 	if (m_bDirectionRight) // -------------------------------------------------------------------------- 右向き
 	{
 		m_fPaPos[0] = m_fStartPos[0] + g_WaveX_Move * 0.4f;
 		m_fPaPos[1] = m_fStartPos[1] - g_WaveY_Move_Weak;
-		m_fPaPos[2] = m_fStartPos[2]; // ベジェ曲線制御点 Pa
+		m_fPaPos[2] = posZ/*m_fStartPos[2]*/; // ベジェ曲線制御点 Pa
 		m_fPbPos[0] = m_fStartPos[0] + g_WaveX_Move * 0.6f;
 		m_fPbPos[1] = m_fStartPos[1] - g_WaveY_Move_Weak;
-		m_fPbPos[2] = m_fStartPos[2]; // ベジェ曲線制御点 Pb
+		m_fPbPos[2] = posZ/*m_fStartPos[2]*/; // ベジェ曲線制御点 Pb
 		m_fEndPos[0] = m_fStartPos[0] + g_WaveX_Move;
 		m_fEndPos[1] = m_fStartPos[1];
-		m_fEndPos[2] = m_fStartPos[2]; // ベジェ曲線終点
+		m_fEndPos[2] = posZ/*m_fStartPos[2]*/; // ベジェ曲線終点
 	}
 	else // ---------------------------------------------------------------------------------------- 左向き
 	{
 		m_fPaPos[0] = m_fStartPos[0] - g_WaveX_Move * 0.4f;
 		m_fPaPos[1] = m_fStartPos[1] - g_WaveY_Move_Weak;
-		m_fPaPos[2] = m_fStartPos[2]; // ベジェ曲線制御点 Pa
+		m_fPaPos[2] = posZ/*m_fStartPos[2]*/; // ベジェ曲線制御点 Pa
 		m_fPbPos[0] = m_fStartPos[0] - g_WaveX_Move * 0.6f;
 		m_fPbPos[1] = m_fStartPos[1] - g_WaveY_Move_Weak;
-		m_fPbPos[2] = m_fStartPos[2]; // ベジェ曲線制御点 Pb
+		m_fPbPos[2] = posZ/*m_fStartPos[2]*/; // ベジェ曲線制御点 Pb
 		m_fEndPos[0] = m_fStartPos[0] - g_WaveX_Move;
 		m_fEndPos[1] = m_fStartPos[1];
-		m_fEndPos[2] = m_fStartPos[2]; // ベジェ曲線終点
+		m_fEndPos[2] = posZ/*m_fStartPos[2]*/; // ベジェ曲線終点
 	}
 }
 
@@ -325,7 +328,7 @@ void WindParticles::ParticlesLocation() // 左右向きでの初期位置
 {
 	if (m_bDirectionRight) // -------------------------------------------------------------------------- 右向き
 	{
-		m_fStartPos[0] = m_pos[0] * -1.0f; m_fStartPos[1] = m_pos[1]; m_fStartPos[2] = m_pos[2]; // ベジェ曲線の初期位置座標
+		m_fStartPos[0] = g_posStartX * -1.0f; m_fStartPos[1] = g_posStartY; m_fStartPos[2] = m_pos[2]; // ベジェ曲線の初期位置座標
 		switch (m_nFrontBackPattern) // 15個に分ける
 		{
 		case 0: // 真ん中
@@ -408,7 +411,7 @@ void WindParticles::ParticlesLocation() // 左右向きでの初期位置
 	}
 	else // -------------------------------------------------------------------------- 左向き
 	{
-		m_fStartPos[0] = m_pos[0]; m_fStartPos[1] = m_pos[1]; m_fStartPos[2] = m_pos[2];
+		m_fStartPos[0] = g_posStartX; m_fStartPos[1] = g_posStartY; m_fStartPos[2] = m_pos[2];
 		switch (m_nFrontBackPattern) // 15個に分ける
 		{
 		case 0: // 真ん中
@@ -499,19 +502,25 @@ void WindParticles::SetWindReborn(bool b)
 void WindParticles::SetStrength(int strength)
 {
 	m_nStrength = strength;
-	switch (strength)
+}
+
+void WindParticles::SetPosZ(float posZ)
+{
+	m_pos[2] = posZ;
+	switch (m_nStrength)
 	{
 	case 0: // 普通
-		ConstructorWindNormal();
+		ConstructorWindNormal(posZ);
 		break;
 	case 1: // 強
-		ConstructorWindStrong();
+		ConstructorWindStrong(posZ);
 		break;
 	case 2: // 弱
-		ConstructorWindWeak();
+		ConstructorWindWeak(posZ);
 		break;
 	default:
 		break;
 	}
+	m_fWaveCnt = -1.0f / ((rand() % 5 + 1) * 2); // 1.0f / ((1～5) * 2) // 曲線の初期 Countで位置をばらす
 }
 

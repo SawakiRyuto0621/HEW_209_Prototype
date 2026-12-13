@@ -36,12 +36,12 @@ public:
 	void SetScale(float x, float y, float z);
 	//void PosChangeBySpeed(float x, float y, float z); // Playerが加速すると横切る速度に反映(今は機能しない)
 	bool bReborn(); // Reborn状態の取得
-	void ConstructorWindNormal(); // 曲線制御点、終点（強度：普通）
-	void ConstructorWindStrong(); // 曲線制御点、終点（強度：強）
-	void ConstructorWindWeak(); // 曲線制御点、終点（強度：弱）
+	void ConstructorWindNormal(float posZ); // 曲線制御点、終点（強度：普通）
+	void ConstructorWindStrong(float posZ); // 曲線制御点、終点（強度：強）
+	void ConstructorWindWeak(float posZ); // 曲線制御点、終点（強度：弱）
 	void ParticlesLocation(); // 左右向きでの初期位置
 	void SetWindReborn(bool b); // Reborn状態の設定
 	void SetDirectionRight(bool b) { m_bDirectionRight = b; }
 	void SetStrength(int strength);
-	void SetPosZ(float posZ) { m_pos[2] = posZ; }
+	void SetPosZ(float posZ);
 };
