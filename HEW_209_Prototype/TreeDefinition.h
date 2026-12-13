@@ -17,9 +17,9 @@ struct TreeDefinition
 {
     const char* modelPath;  // モデル名
 
-    DirectX::XMFLOAT3 scale;            //大きさ
-    DirectX::XMFLOAT3 collisionSize;    //当たり判定のサイズ
-    DirectX::XMFLOAT3 collisionOffset;  //
+    DirectX::XMFLOAT3 scale;            // 自動計算後のモデルの補正倍率（横幅・高さ・奥行き）
+    DirectX::XMFLOAT3 collisionSize;    // 当たり判定のサイズ
+    DirectX::XMFLOAT3 collisionOffset;  // 当たり判定の中心位置の補正
 
     bool canPair;   //ペアか判定
 };

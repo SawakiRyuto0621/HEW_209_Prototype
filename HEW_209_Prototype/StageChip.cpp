@@ -224,6 +224,28 @@ bool StageChip::LoadMap(
                     DirectX::XMFLOAT3{ x, 0.0f, z }
                 );
 
+                // 横方向にスギが隣り合っている場合
+                if (id == Cedar && c > 0 && data[r][c - 1] == Cedar)
+                {
+                    // 間に追加するスギの本数
+                    constexpr int extraTrees = 2;
+
+                    // 木同士の間隔を均等に分割
+                    const float step = PitchX() / (extraTrees + 1);
+
+                    // 隣り合うスギの間に木を生成
+                    for (int k = 1; k <= extraTrees; ++k)
+                    {
+                        trees.emplace_back ( 
+                            TreeType::Cedar, DirectX::XMFLOAT3{
+                                x - PitchX() + step * k,
+                                0.0f,
+                                z
+                            }
+                        );
+                    }
+                }
+
                 // 生成した木の当たり判定を取得
                 const auto box =
                     trees.back().GetCollisionBox(0.0f);
@@ -297,6 +319,52 @@ bool StageChip::LoadMap(
 
             // 加速ペアの情報
             TreePair pair{};
+
+            // 加速通路の左右の木を取得
+            auto& left = trees[index[c - 1]];
+            auto& right = trees[index[c + 1]];
+
+            // 左右の木がスギか判定
+            const bool leftCedar =
+                left.GetType() == TreeType::Cedar;
+
+            const bool rightCedar =
+                right.GetType() == TreeType::Cedar;
+
+            // 片方でもスギの場合は間隔を調整
+            if (leftCedar || rightCedar)
+            {
+                // 左右の木の座標を取得
+                auto leftPos = left.GetLocalPos();
+                auto rightPos = right.GetLocalPos();
+
+                // 加速通路の中心座標
+                const float centerX =
+                    (leftPos.x + rightPos.x) * 0.5f;
+
+                // 加速通路の幅の半分
+                constexpr float halfGap = 1.5f;
+
+                // 左側の木の半径
+                const float leftHalf =
+                    leftCedar
+                    ? 0.5f
+                    : left.GetCollisionBox(0.0f).size.x * 0.5f;
+
+                // 右側の木の半径
+                const float rightHalf =
+                    rightCedar
+                    ? 0.5f
+                    : right.GetCollisionBox(0.0f).size.x * 0.5f;
+
+                // 木の太さを考慮して配置
+                leftPos.x = centerX - halfGap - leftHalf;
+                rightPos.x = centerX + halfGap + rightHalf;
+
+                // 座標と当たり判定を更新
+                left.SetLocalPos(leftPos);
+                right.SetLocalPos(rightPos);
+            }
 
             // 左右の木から加速エリアを生成
             if (!TryCreateTreePair(

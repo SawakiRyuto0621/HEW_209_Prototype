@@ -294,12 +294,28 @@ void TreeManager::DrawTree(const Tree& tree,float chipZ)
 
     // 初期化時に保存した値を全ての木で共有する。
     const auto pos = tree.GetWorldPos(chipZ);
+
+    // 自動計算したモデル情報を取得
     const auto& g = m_geometry[index];
     const float scale = g.scale;
-    // 根元を原点に移動し、等倍比で拡縮してからマップ上に配置する。
+
+    // 木の種類ごとの設定を取得
+    const auto& def = GetTreeDefinition(tree.GetType());
+
+    // 根元を原点に移動
+
     const auto root = DirectX::XMMatrixTranslation(-g.x, -g.y, -g.z);
-    const auto S = DirectX::XMMatrixScaling(scale, scale, scale);
+
+    // 自動計算した拡大率に種類ごとの補正倍率を適用
+    const auto S = DirectX::XMMatrixScaling(
+        scale * def.scale.x, // 横幅
+        scale * def.scale.y, // 高さ
+        scale * def.scale.z  // 奥行き
+    );
+
+    // マップ上の配置座標に移動
     const auto T = DirectX::XMMatrixTranslation(pos.x, pos.y, pos.z);
+
     DirectX::XMMATRIX mat = root * S * T;
 
     mat = DirectX::XMMatrixTranspose(mat);
