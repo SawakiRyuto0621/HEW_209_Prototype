@@ -15,6 +15,7 @@
 #include "CameraPlayer.h"
 #include "Cabin.h"
 #include "Texture.h"
+#include "Shader.h"
 #include <memory>
 
 //#include "Stone.h"
@@ -83,14 +84,16 @@ void AccBlur(); // 加速時画面ブラー
 
 
 private:
-	float m_blurPower;
-	bool m_isBoostBlur;
-	void LoadTreeBoostAnimation();
-	void UpdateTreeBoostAnimation();
-	void DrawTreeBoostAnimation();
+	float m_blurPower;	// ブラーの強さ
+	bool m_isBoostBlur; // ブラーをかけるフラグ
+	void LoadTreeBoostAnimation();		// 木での加速アニメーション読み込み
+	void UpdateTreeBoostAnimation();	// アニメーション再生
+	void DrawTreeBoostAnimation();		// アニメーション描画
 
 	std::unique_ptr<Texture> m_treeBoostTexture;
 	int m_treeBoostElapsedFrames = -1; // -1 は再生停止中
+	std::unique_ptr<PixelShader> m_treeBoostShader;
+	DirectX::XMFLOAT3 m_treeBoostOrigin{};
 
 };
 

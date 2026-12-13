@@ -2,7 +2,6 @@
 #include "Tree.h"
 #include "TreeDefinition.h"
 #include "TreeBoostConfig.h"
-
 #include <algorithm>
 #include <cmath>
 #include <Defines.h>
@@ -28,6 +27,19 @@ bool TryCreateTreePair(
 
     auto leftBox = treeA.GetCollisionBox(0.0f);
     auto rightBox = treeB.GetCollisionBox(0.0f);
+
+    // ‰Á‘¬ƒGƒŠƒAŒvŽZ—p‚ÌƒXƒM‚Ì•
+    // ŽÀÛ‚ÌÕ“Ë”»’è‚É‚Í‰e‹¿‚µ‚È‚¢
+    if (treeA.GetType() == TreeType::Cedar)
+    {
+        leftBox.size.x = 1.0f;
+    }
+
+    if (treeB.GetType() == TreeType::Cedar)
+    {
+        rightBox.size.x = 1.0f;
+    }
+
 
     // ¶‰E‚ð®‚¦‚é
     if (leftBox.center.x > rightBox.center.x)

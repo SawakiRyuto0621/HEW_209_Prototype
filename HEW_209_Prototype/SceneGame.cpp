@@ -17,6 +17,7 @@ using namespace std;
 #include "Sound.h"
 #include <cwchar>
 #include <utility>
+#include <algorithm>
 
 // ********************  開発履歴  ********************
 // 2026/11/16  *****  陳  *****  風の情報取得、Playerの Z座標が範囲内かチェックする関数を作成
@@ -721,6 +722,7 @@ void SceneGame::TreeAcc()
 		// 木のペアで加速した瞬間に、コンポ１を最初から再生する
 		if (m_treeBoostTexture)
 		{
+			m_treeBoostOrigin = m_pPlayer->GetPos();
 			m_treeBoostElapsedFrames = 0;
 		}
 
@@ -743,6 +745,28 @@ void SceneGame::LoadTreeBoostAnimation()
 		OutputDebugStringA("Tree boost animation: missing or invalid Assets/Model/TreeBoost.png\n");
 		return;
 	}
+	// 6列×6行の各コマ内で上側を薄くし、進行方向を見やすくする。
+	const char* code = R"HLSL(
+Texture2D wind : register(t0);
+SamplerState samp : register(s0);
+
+float4 main(float4 pos : SV_POSITION, float2 uv : TEXCOORD0,
+            float4 color : COLOR0) : SV_TARGET
+{
+    float2 local = frac(uv * 6.0) - 0.5;
+    float side = smoothstep(0.055, 0.26, abs(local.x));
+    float rear = smoothstep(-0.09, 0.12, local.y);
+    float mask = lerp(0.035, 1.0, max(side * 0.85, rear));
+    return float4(wind.Sample(samp, uv).rgb * color.rgb * mask, 1.0);
+}
+)HLSL";
+	auto shader = std::make_unique<PixelShader>();
+	if (FAILED(shader->Compile(code)))
+	{
+		OutputDebugStringA("Tree boost shader compilation failed.\n");
+		return;
+	}
+	m_treeBoostShader = std::move(shader);
 	m_treeBoostTexture = std::move(texture);
 }
 
@@ -752,6 +776,13 @@ void SceneGame::UpdateTreeBoostAnimation()
 	{
 		return;
 	}
+
+	// 横移動と上下移動の軌跡を少し残す。Z方向の流れは描画時に決める。
+	const auto player = m_pPlayer->GetPos();
+	constexpr float follow = 0.16f;
+	m_treeBoostOrigin.x += (player.x - m_treeBoostOrigin.x) * follow;
+	m_treeBoostOrigin.y += (player.y - m_treeBoostOrigin.y) * follow;
+	m_treeBoostOrigin.z = player.z;
 
 	++m_treeBoostElapsedFrames;
 	const int frame = m_treeBoostElapsedFrames * TreeBoostAnimationFps / FPS;
@@ -763,7 +794,7 @@ void SceneGame::UpdateTreeBoostAnimation()
 
 void SceneGame::DrawTreeBoostAnimation()
 {
-	if (m_treeBoostElapsedFrames < 0)
+	if (m_treeBoostElapsedFrames < 0 || !m_treeBoostTexture || !m_treeBoostShader || g_bEscapeFlag)
 	{
 		return;
 	}
@@ -774,25 +805,47 @@ void SceneGame::DrawTreeBoostAnimation()
 	const int column = frame % TreeBoostColumns;
 	const int row = frame / TreeBoostColumns;
 
-	// 元の画像の縦横比を保ち、画面中央に配置する
-	const float width = Scene2DHeight * TreeBoostFrameWidth / TreeBoostFrameHeight;
-	const auto scale = DirectX::XMMatrixScaling(1.0f, -1.0f, 1.0f);
-	const auto center = DirectX::XMMatrixTranslation(
-		Scene2DWidth * 0.5f, Scene2DHeight * 0.5f, 0.0f);
+	// プレイヤーから後方へ流れる発生位置を、現在のカメラで画面に投影する。
+	using namespace DirectX;
+	const float progress = static_cast<float>(m_treeBoostElapsedFrames) * TreeBoostAnimationFps
+		/ (FPS * TreeBoostFrameCount);
+	auto origin = m_treeBoostOrigin;
+	origin.z -= METER(2.8f) * progress;
+
+	const auto view = m_pCamera->GetViewMatrix(false);
+	const auto projection = m_pCamera->GetProjectionMatrix(false);
+	const auto viewProjection = XMLoadFloat4x4(&view) * XMLoadFloat4x4(&projection);
+	const auto clip = XMVector3Transform(XMLoadFloat3(&origin), viewProjection);
+	const float depth = XMVectorGetW(clip);
+	if (depth <= 0.0f || XMVectorGetZ(clip) < 0.0f || XMVectorGetZ(clip) > depth)
+	{
+		return;
+	}
+
+	const float x = (1.0f + XMVectorGetX(clip) / depth) * Scene2DWidth * 0.5f;
+	const float y = (1.0f - XMVectorGetY(clip) / depth) * Scene2DHeight * 0.5f;
+
+	// カメラに近づくにつれて風が広がる。最後の約0.3秒で消す。
+	const float height = (std::min)(Scene2DHeight * 0.84f,
+		METER(6.0f) * projection._22 * Scene2DHeight / (2.0f * depth));
+	const float width = height * TreeBoostFrameWidth / TreeBoostFrameHeight;
+	const float intensity = 0.58f * (std::min)(1.0f, (1.0f - progress) * 4.0f);
+	const auto scale = XMMatrixScaling(1.0f, -1.0f, 1.0f);
+	const auto center = XMMatrixTranslation(x, y, 0.0f);
 	DirectX::XMFLOAT4X4 world;
 	DirectX::XMStoreFloat4x4(&world, DirectX::XMMatrixTranspose(scale * center));
 
 	Sprite::SetVertexShader(nullptr);
-	Sprite::SetPixelShader(nullptr);
+	Sprite::SetPixelShader(m_treeBoostShader.get());
 	Sprite::SetWorld(world);
 	Sprite::SetOffset({ 0.0f, 0.0f });
-	Sprite::SetSize({ width, Scene2DHeight });
+	Sprite::SetSize({ width, height });
 	// 再生中のコマの範囲だけ切り出す
 	Sprite::SetUVPos({
 		(column * TreeBoostCellWidth + TreeBoostPadding) / sheetWidth,
 		(row * TreeBoostCellHeight + TreeBoostPadding) / sheetHeight });
 	Sprite::SetUVScale({ TreeBoostFrameWidth / sheetWidth, TreeBoostFrameHeight / sheetHeight });
-	Sprite::SetColor({ 1.0f, 1.0f, 1.0f, 1.0f });
+	Sprite::SetColor({ intensity, intensity, intensity, 1.0f });
 	Sprite::SetTexture(m_treeBoostTexture.get());
 
 	// 2Dの演出はカリングを切り、黒い背景を加算合成で抜く
@@ -801,11 +854,12 @@ void SceneGame::DrawTreeBoostAnimation()
 	Sprite::Draw();
 	SetBlendMode(BLEND_ALPHA);
 	SetCullingMode(D3D11_CULL_BACK);
+	Sprite::SetPixelShader(nullptr);
+	Sprite::SetColor({ 1.0f, 1.0f, 1.0f, 1.0f });
 	Sprite::SetTexture(nullptr);
 	Sprite::SetUVPos({ 0.0f, 0.0f });
 	Sprite::SetUVScale({ 1.0f, 1.0f });
 }
-
 
 void SceneGame::GetPlayerPosZToStage() // PlayerのZ座標でStageの風の生成Z座標を指定
 {
