@@ -27,5 +27,8 @@ public:
 	float GetPosZ(); // ZÀ•W‚Ìæ“¾
 	void SetScale(float x, float y, float z);
 	void SetWindReborn(bool b); // Rebornó‘Ô‚Ìİ’è
+	void SetDirectionRight(bool b) { m_bDirectionRight = b; }
+	void SetStrength(int strength) { m_nStrength = strength; }
+	void SetPosZ(float posZ) { m_pos[2] = posZ; m_WindEffectPos.z = posZ; }
 
 };

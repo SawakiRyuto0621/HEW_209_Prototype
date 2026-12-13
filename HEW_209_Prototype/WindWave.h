@@ -12,6 +12,7 @@ private:
 	float m_scale[3];
 	//float m_speed[3];
 	bool m_bDirectionRight; // 右向きか
+	int m_nStrength;
 	bool m_bReborn; // Reborn状態
 	WindParticles* m_pWindParticles[WindParticlesNum]; // ***** パーティクルを作成した *****
 
@@ -25,4 +26,7 @@ public:
 	void SetScale(float x, float y, float z);
 	bool bIsReborn(); // Reborn状態の取得
 	void SetWindReborn(bool b); // Reborn状態の設定
+	void SetDirectionRight(bool b);
+	void SetStrength(int strength);
+	void SetPosZ(float posZ);
 };

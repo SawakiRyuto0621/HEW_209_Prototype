@@ -11,6 +11,7 @@ private:
 	float m_scale[3];
 	float m_fWindWidth; // ZÀ•W‚Ì•
 	bool m_bDirectionRight; // ‰EŒü‚«‚©
+	int m_nStrength;
 	bool m_bReborn; // Rebornó‘Ô
 	WindWave* m_pWindWave;
 	WindArea* m_pWindArea;
@@ -29,4 +30,7 @@ public:
 	bool GetWindDirectIonRight(); // ‰EŒü‚«‚©æ“¾
 	bool bIsReborn(); // Rebornó‘Ô‚Ìæ“¾
 	void SetWindReborn(bool b); // Rebornó‘Ô‚Ìİ’è
+	void SetDirectionRight(bool b);
+	void SetStrength(int strength);
+	void SetPosZ(float posZ);
 };

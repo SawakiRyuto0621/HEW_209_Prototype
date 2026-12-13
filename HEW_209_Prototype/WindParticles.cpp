@@ -496,3 +496,22 @@ void WindParticles::SetWindReborn(bool b)
 	m_bReborn = b;
 }
 
+void WindParticles::SetStrength(int strength)
+{
+	m_nStrength = strength;
+	switch (strength)
+	{
+	case 0: // ïÅí 
+		ConstructorWindNormal();
+		break;
+	case 1: // ã≠
+		ConstructorWindStrong();
+		break;
+	case 2: // é„
+		ConstructorWindWeak();
+		break;
+	default:
+		break;
+	}
+}
+

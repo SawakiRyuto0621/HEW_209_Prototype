@@ -64,8 +64,8 @@ void Stage::Update()
 			static bool NextDirectionSet = false;
 			if (NextDirectionSet) m_bWindDirectionRight = NextDirectionRight; // 逆方向に指定(3回同じ方向回避)
 
-			delete m_pWind; // 後片付け
-			m_pWind = nullptr;
+			//delete m_pWind; // 後片付け
+			//m_pWind = nullptr;
 
 			while (!m_bCreateWind) // 完全一致の風が２回生成しないためのフラグ
 			{
@@ -92,8 +92,11 @@ void Stage::Update()
 				m_bCreateWind = true; // ループ脱出
 			}
 			m_bCreateWind = false; // フラグを戻す
-			m_pWind = new Wind(m_bWindDirectionRight, m_nWindStrength, m_fWindCreatePosZ); // 再生成
-			m_pWind->SetWindReborn(false); // Reborn状態をfalseに(保険)
+			m_pWind->SetDirectionRight(m_bWindDirectionRight);
+			m_pWind->SetStrength(m_nWindStrength);
+			m_pWind->SetPosZ(m_fWindCreatePosZ);
+			//m_pWind = new Wind(m_bWindDirectionRight, m_nWindStrength, m_fWindCreatePosZ); // 再生成
+			m_pWind->SetWindReborn(false); // Reborn状態をfalseに
 			m_fWindCreatePosZPre = m_fWindCreatePosZ; // 前の生成Z座標を更新
 		}
 	}

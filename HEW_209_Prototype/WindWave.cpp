@@ -14,6 +14,7 @@ WindWave::WindWave(float posZ, bool directionRight, float width, int strength) /
 						nullptr, nullptr, nullptr, nullptr, nullptr, }
 	, m_pos{ 0.0f, 0.0f, posZ} // Windの Z座標で初期化
 	, m_scale{ 1.0f, 1.0f, 1.0f }
+	, m_nStrength(strength)
 	//, m_speed{ 0.0f, 0.0f, 0.0f }
 	, m_bDirectionRight(directionRight) // 右向きか
 	, m_bReborn(false) // Reborn状態
@@ -39,19 +40,20 @@ WindWave::~WindWave()
 
 void WindWave::Update()
 {
-	if (m_bReborn) // Reborn状態なら消す
-	{
-		for (int i = 0; i < WindParticlesNum; i++)
-		{
-			if (m_pWindParticles[i])
-			{
-				delete m_pWindParticles[i];
-				m_pWindParticles[i] = nullptr;
-			}
-		}
-		return; // 処理を終わる
-	}
+	//if (m_bReborn) // Reborn状態なら消す
+	//{
+	//	for (int i = 0; i < WindParticlesNum; i++)
+	//	{
+	//		if (m_pWindParticles[i])
+	//		{
+	//			delete m_pWindParticles[i];
+	//			m_pWindParticles[i] = nullptr;
+	//		}
+	//	}
+	//	return; // 処理を終わる
+	//}
 	// Rebornじゃない
+	if (m_bReborn) return; // Rebornなら更新しない
 	for (int i = 0; i < WindParticlesNum; i++)
 	{
 		m_pWindParticles[i]->Update();
@@ -96,5 +98,32 @@ void WindWave::SetWindReborn(bool b) // Reborn状態の設定
 	for (int i = 0; i < WindParticlesNum; i++)
 	{
 		m_pWindParticles[i]->SetWindReborn(b);
+	}
+}
+
+void WindWave::SetDirectionRight(bool b)
+{
+	m_bDirectionRight = b;
+	for (int i = 0; i < WindParticlesNum; i++)
+	{
+		m_pWindParticles[i]->SetDirectionRight(b);
+	}
+}
+
+void WindWave::SetStrength(int strength)
+{
+	m_nStrength = strength;
+	for (int i = 0; i < WindParticlesNum; i++)
+	{
+		m_pWindParticles[i]->SetStrength(strength);
+	}
+}
+
+void WindWave::SetPosZ(float posZ)
+{
+	m_pos[2] = posZ;
+	for (int i = 0; i < WindParticlesNum; i++)
+	{
+		m_pWindParticles[i]->SetPosZ(posZ);
 	}
 }

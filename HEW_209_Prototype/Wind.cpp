@@ -16,6 +16,7 @@ Wind::Wind(bool directionRight, int strength, float posZ)
 	, m_pos{ 0.0f, 0.0f, posZ } // 初期 Z座標を設定
 	, m_scale{ 1.0f, 1.0f, 1.0f }
 	, m_fWindWidth(g_fWindWidth) // Z座標の幅
+	, m_nStrength(strength)
 	, m_bDirectionRight(directionRight) // 右向きか
 	, m_bReborn(false) // Reborn状態
 {
@@ -37,18 +38,18 @@ Wind::~Wind()
 
 void Wind::Update()
 {
-	if (m_bReborn) // Reborn状態なら消す
-	{
-		if (m_pWindArea) {
-			delete m_pWindArea;
-			m_pWindArea = nullptr;
-		}
-		if (m_pWindWave) {
-			delete m_pWindWave;
-			m_pWindWave = nullptr;
-		}
-		return; // 処理を終わる
-	}
+	//if (m_bReborn) // Reborn状態なら消す
+	//{
+	//	if (m_pWindArea) {
+	//		delete m_pWindArea;
+	//		m_pWindArea = nullptr;
+	//	}
+	//	if (m_pWindWave) {
+	//		delete m_pWindWave;
+	//		m_pWindWave = nullptr;
+	//	}
+	//	return; // 処理を終わる
+	//}
 
 	m_pWindWave->Update();
 	m_pWindArea->Update();
@@ -107,4 +108,25 @@ void Wind::SetWindReborn(bool b) // Reborn状態を設定
 	m_bReborn = b;
 	m_pWindWave->SetWindReborn(b);
 	m_pWindArea->SetWindReborn(b);
+}
+
+void Wind::SetDirectionRight(bool b)
+{
+	m_bDirectionRight = b;
+	m_pWindWave->SetDirectionRight(b);
+	m_pWindArea->SetDirectionRight(b);
+}
+
+void Wind::SetStrength(int strength)
+{
+	m_nStrength = strength;
+	m_pWindWave->SetStrength(strength);
+	m_pWindArea->SetStrength(strength);
+}
+
+void Wind::SetPosZ(float posZ)
+{
+	m_pos[2] = posZ;
+	m_pWindWave->SetPosZ(posZ);
+	m_pWindArea->SetPosZ(posZ);
 }

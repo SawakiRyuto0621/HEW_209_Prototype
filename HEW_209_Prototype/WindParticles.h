@@ -41,4 +41,7 @@ public:
 	void ConstructorWindWeak(); // 曲線制御点、終点（強度：弱）
 	void ParticlesLocation(); // 左右向きでの初期位置
 	void SetWindReborn(bool b); // Reborn状態の設定
+	void SetDirectionRight(bool b) { m_bDirectionRight = b; }
+	void SetStrength(int strength);
+	void SetPosZ(float posZ) { m_pos[2] = posZ; }
 };
