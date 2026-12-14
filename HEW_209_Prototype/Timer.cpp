@@ -78,7 +78,7 @@ void Timer::Update()
 
 	if (IsKeyPress('0'))
 	{
-		m_fTime = 10.0f;
+		m_fTime = 15.0f;
 	}
 	if (m_fTime < 10.0f)
 	{

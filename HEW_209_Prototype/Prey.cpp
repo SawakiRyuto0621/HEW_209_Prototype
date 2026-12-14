@@ -23,7 +23,7 @@ Prey::Prey()
 	if (!m_pModel->Load("Assets/Model/character_duck.fbx", 1.0f)) {
 		MessageBox(NULL, "character_duck.fbx", "error", MB_OK);
 	}
-	/*if (!m_pModel->Load("Assets/Model/usagi/仮走りアニメーション.fbx", 1.0f)) {
+	/*if (!m_pModel->Load("Assets/Model/Usagi.fbx", 1.0f)) {
 		MessageBox(NULL, "character_duck.fbx.fbx", "error", MB_OK);
 	}*/
 
@@ -132,7 +132,7 @@ void Prey::Draw()
 
 			const Model::Mesh* mesh = m_pModel->GetMesh(i);
 
-			/*DirectX::XMFLOAT4X4 bones[200];
+		/*	DirectX::XMFLOAT4X4 bones[200];
 			for (int boneIdx = 0; boneIdx < mesh->bones.size(); ++boneIdx)
 			{
 				const Model::Bone& bone = mesh->bones[boneIdx];
