@@ -10,6 +10,8 @@ constexpr int g_AnimScoreSplitY = 2; // 画像の分割数(縦)
 constexpr float g_posX = 1400.0f;
 constexpr float g_posY = 50.0f;
 constexpr int g_indexWord = g_DigitTime;
+static int g_nTimePre;
+static int g_nTimeNow;
 
 struct TTIMER {
 	DirectX::XMFLOAT2 m_Numberpos;
@@ -30,6 +32,7 @@ Timer::Timer()
 	, m_pos{ g_posX, g_posY }
 	//, m_posWord{ g_posX, g_posY }
 	, m_fTime(120.0f)
+	, m_nAnimeCnt(0)
 	//, m_bTimeAdded(false)
 {
 	m_pTexture = new Texture();
@@ -71,9 +74,30 @@ Timer::~Timer()
 
 void Timer::Update()
 {
+	g_nTimeNow = (int)m_fTime;
+
 	if (IsKeyPress('0'))
 	{
 		m_fTime = 10.0f;
+	}
+	if (m_fTime < 10.0f)
+	{
+		m_pos.x = 640.0f;
+		m_pos.y = 200.0f;
+		for (int i = 0; i < g_DigitTime; ++i)
+		{
+			g_aTimeDigits[i].m_Numberpos.x = m_pos.x + 80.0f * i /*+ g_TimeSizeX * i*/;
+			g_aTimeDigits[i].m_Numberpos.y = m_pos.y;
+		}
+		if (g_nTimePre != g_nTimeNow)
+		{
+			m_nAnimeCnt = 0;
+			g_nTimePre = g_nTimeNow;
+		}
+		else
+		{
+			m_nAnimeCnt++;
+		}
 	}
 
 	if (m_fTime < 0.0f) m_fTime = 0.0f; // 0以下が 0に
@@ -93,7 +117,21 @@ void Timer::Draw()
 		}
 		if (m_fTime < 100.0f && i == 0) continue;
 		if (m_fTime < 10.0f && i == 1) continue;
-		Sprite::SetSize(DirectX::XMFLOAT2(100.0f, 100.0f)); // Size
+
+		if (m_fTime >= 10.0f)
+		{
+			Sprite::SetSize(DirectX::XMFLOAT2(100.0f, 100.0f)); // Size
+		}
+		else if (m_fTime < 1.0)
+		{
+			Sprite::SetSize(DirectX::XMFLOAT2(180.0f, 250.0f)); // Size
+		}
+		else
+		{
+			// サイズを変化(大きくして徐々に小さくに)
+			Sprite::SetSize(DirectX::XMFLOAT2(100.0f + ((180.0f - 100.0f) * (1 * FPS - m_nAnimeCnt)) / (1 * FPS),
+				100.0f + ((250.0f - 100.0f) * (1 * FPS - m_nAnimeCnt)) / (1 * FPS)));// Size
+		}
 		Sprite::SetUVScale(DirectX::XMFLOAT2(1.0f / g_AnimScoreSplitX, 1.0f / g_AnimScoreSplitY));
 		Sprite::SetUVPos(DirectX::XMFLOAT2(g_aTimeDigits[i].m_posTexCoord.x, g_aTimeDigits[i].m_posTexCoord.y));
 		//  変換行列の計算
