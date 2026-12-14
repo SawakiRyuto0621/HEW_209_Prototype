@@ -668,10 +668,10 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			case 1: // 強
-				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind * 1.2f);
 				break;
 			case 2: // 弱
-				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind * 0.8f);
 				break;
 			}
 			// 風による加速時にブラーを有効にする
@@ -686,10 +686,10 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			case 1: // 強
-				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind * 1.2f);
 				break;
 			case 2: // 弱
-				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind * 0.8f);
 				break;
 			}
 		}
@@ -704,10 +704,10 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			case 1:// 強
-				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind * 1.2f);
 				break;
 			case 2:// 弱
-				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind * 0.8f);
 				break;
 			}
 			// 風による加速時にブラーを有効にする
@@ -722,10 +722,10 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			case 1:// 強
-				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind * 1.2f);
 				break;
 			case 2:// 弱
-				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind * 0.8f);
 				break;
 			}
 		}
