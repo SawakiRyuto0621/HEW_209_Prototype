@@ -36,6 +36,7 @@ constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60); 
 constexpr float TreeBoostSpeed = 80.0f * 1000.0f / (FPS * 60 * 60);
 constexpr float TreeDevideSpeed = -1.0f * (METER(10.0f) * 100 / FPS); //（変更する時教えて）
 constexpr float chipLength = StageChip::Length();	// マップチップの長さ（Z方向）
+constexpr float WindPullPlayerX = METER(20.0f) / FPS;
 bool g_bEscapeFlag = false; // 敗北演出フラグ
 bool g_bCatchFlag = false;  // 捕獲演出フラグ
 int NormalMapCount = 0; // NormalMapCountを初期化
@@ -657,30 +658,67 @@ bool SceneGame::bInWind() // Player Z座標が風の範囲内かチェック
 		return true;
 	}
 	m_pWindAura->SetInWind(false);
+	/*if (m_pPlayer->GetMoveByWindX() != 0.0f) m_pPlayer->SetMoveByWindX(0.0f);*/
 	return false;
 }
 
 void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 {
 	if (!bInWind()) return; // 風の範囲外
+	int windStrength = m_pStage->GetWindStrength();
+	// 風での左右押し出し
+	//if (m_pStage->GetWindDirectionRight()) // 風が右向き
+	//{
+	//	switch (windStrength)
+	//	{
+	//	case 0: // 普通
+	//		m_pPlayer->SetMoveByWindX(WindPullPlayerX);
+	//		break;
+	//	case 1: // 強
+	//		m_pPlayer->SetMoveByWindX(WindPullPlayerX * 1.3f);
+	//		break;
+	//	case 2: // 弱
+	//		m_pPlayer->SetMoveByWindX(WindPullPlayerX * 0.7f);
+	//		break;
+	//	}
+	//	// 風による加速時にブラーを有効にする
+	//	m_isBoostBlur = true;
+	//	PlaySound(m_WindSE); // 風のSE
+	//
+	//}
+	//else if (!m_pStage->GetWindDirectionRight())// 風が左向き
+	//{
+	//	switch (windStrength)
+	//	{
+	//	case 0: // 普通
+	//		m_pPlayer->SetMoveByWindX(-WindPullPlayerX);
+	//		break;
+	//	case 1:// 強
+	//		m_pPlayer->SetMoveByWindX(-WindPullPlayerX * 1.3f);
+	//		break;
+	//	case 2:// 弱
+	//		m_pPlayer->SetMoveByWindX(-WindPullPlayerX * 0.7f);
+	//		break;
+	//	}
+	//}
 
 	if (!m_pPlayer->GetKeyPress()) return; // キーを押していない
+	// 左右旋回でZ加速
 	DirectX::XMFLOAT3 playerSpeed = m_pPlayer->GetPlayerSpeed(); // 速度取得
 	if (m_pStage->GetWindDirectionRight()) // 風が右向き
 	{
 		if (playerSpeed.x > 0) // 右旋回
 		{
-			int windStrength = m_pStage->GetWindStrength();
 			switch (windStrength)
 			{
 			case 0: // 普通
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			case 1: // 強
-				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind * 1.2f);
 				break;
 			case 2: // 弱
-				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind * 0.8f);
 				break;
 			}
 			// 風による加速時にブラーを有効にする
@@ -689,17 +727,16 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 		}
 		else // 左旋回
 		{
-			int windStrength = m_pStage->GetWindStrength();
 			switch (windStrength)
 			{
 			case 0: // 普通
 				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			case 1: // 強
-				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind * 1.2f);
 				break;
 			case 2: // 弱
-				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind * 0.8f);
 				break;
 			}
 		}
@@ -708,17 +745,16 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 	{
 		if (playerSpeed.x < 0) // 左旋回
 		{
-			int windStrength = m_pStage->GetWindStrength();
 			switch (windStrength)
 			{
 			case 0: // 普通
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			case 1:// 強
-				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind * 1.2f);
 				break;
 			case 2:// 弱
-				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind * 0.8f);
 				break;
 			}
 			// 風による加速時にブラーを有効にする
@@ -727,17 +763,16 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 		}
 		if (playerSpeed.x > 0) // 右旋回
 		{
-			int windStrength = m_pStage->GetWindStrength();
 			switch (windStrength)
 			{
 			case 0: // 普通
 				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			case 1:// 強
-				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind * 1.2f);
 				break;
 			case 2:// 弱
-				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind * 0.8f);
 				break;
 			}
 		}

@@ -52,4 +52,6 @@ public:
 	bool IsBlink();		//“_–Å’†ƒtƒ‰ƒO
 	void StartEscape(float targetZ); // Šl•¨‚ª“¦‚°‚ç‚ê‚½‚Æ‚«‚ÌˆÚ“®ˆ—
 	void StartCatch(); // •ßŠl‚ÌˆÚ“®ˆ—
+	//void SetMoveByWindX(float movementX);
+	//float GetMoveByWindX();
 };
