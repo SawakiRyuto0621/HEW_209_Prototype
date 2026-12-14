@@ -8,6 +8,7 @@ constexpr float g_MinimumSpeed = METER(3.0f) / FPS; //最低限速度
 bool g_bEscape = false; // 獲物が逃走したときの移動フラグ
 bool g_bEscapeTurn = false;
 bool g_bCatch = false;
+//float g_MoveByWindX;
 
 Player::Player()
 	: m_pos(0.0f, 0.0f, 0.0f)
@@ -73,6 +74,9 @@ void Player::Update()
 		m_moveSpeed.z = g_MinimumSpeed;
 	}
 
+	// 風の押し出し
+	//if (g_MoveByWindX < 0) { if (m_pos.x > METER(-15.0f)) { m_pos.x += g_MoveByWindX; } }
+	//else if (g_MoveByWindX > 0) { if (m_pos.x < METER(15.0f)) { m_pos.x += g_MoveByWindX; } }
 
 	const float speed = METER(7.0f) / FPS;
 
@@ -529,3 +533,13 @@ void Player::StartCatch()
 	m_pos.y += METER(4.0f) / FPS;
 	m_pos.z += METER(9.0f) / FPS;*/
 }
+
+//void Player::SetMoveByWindX(float movementX)
+//{
+//	g_MoveByWindX = movementX;
+//}
+//
+//float Player::GetMoveByWindX()
+//{
+//	return g_MoveByWindX;
+//}
