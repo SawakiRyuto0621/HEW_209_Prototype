@@ -146,7 +146,7 @@ void SpeedMeter::Draw()
 void SpeedMeter::SetSpeed(int speed)  // 速度記録の設定
 {
 	static int speedPrev = speed; // 初期速度、前の速度を記録
-	m_nSpeed = speed;
+	m_nSpeed = speed * 1.5f; // 盛る
 
 	if (m_nSpeed > 150) m_nSpeed = 150; // 最大 150
 	UpdateSpeedTexcoord();

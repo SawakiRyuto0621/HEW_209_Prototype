@@ -406,7 +406,7 @@ DirectX::XMFLOAT3 Player::GetPlayerSpeed() // Playerの速度を取得(現在は主にX)
 void Player::AddSpeed(float x, float y, float z) //速度変更
 {
 	float minSpeed = METER(20.0f * 1000) / (FPS * 60 * 60); //最低速度
-	float maxSpeed = METER(200.0f * 1000) / (FPS * 60 * 60);//最高速度(200で約55になる...?)
+	float maxSpeed = METER(200.0f * 1000) / (FPS * 60 * 60);//最高速度(200で約80表示になる...?)
 	if (m_moveSpeed.z + z * 2 >= minSpeed)
 	{
 		m_moveSpeed.x += x;
