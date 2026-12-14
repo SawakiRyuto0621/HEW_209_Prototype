@@ -494,7 +494,7 @@ void Player::StartEscape(float targetZ)
 		if (m_pos.z < targetZ ) // –Î‚Ý‚Ì‘O‚Ü‚Å
 		{
 			m_pos.x = 0.0f;
-			m_pos.z += METER(15.0f) / FPS;
+			m_pos.z += METER(10.0f) / FPS;
 			if (m_pos.z >= targetZ)
 			{
 				m_pos.z = targetZ;
@@ -525,7 +525,6 @@ void Player::StartCatch()
 	g_bCatch = true;
 	//float nowPos = m_pos.z;
 	//if()
-	/*g_bCatch = true;
-	m_pos.y += METER(4.0f) / FPS;
+	/*m_pos.y += METER(4.0f) / FPS;
 	m_pos.z += METER(9.0f) / FPS;*/
 }

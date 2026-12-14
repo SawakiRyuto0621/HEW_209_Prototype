@@ -22,7 +22,7 @@ void CameraPlayer::Update()
     {
         if (m_bEscapeCameraMove)
         {
-            float speed = METER(15.0f) / FPS;
+            float speed = METER(18.0f) / FPS;
 
             // ƒJƒƒ‰‚ğ‘Oi
             if (m_pos.z < m_escapeTargetZ)
