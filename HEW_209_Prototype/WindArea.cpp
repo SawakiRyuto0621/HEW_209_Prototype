@@ -7,10 +7,12 @@
 // 2026/11/14  *****  陳  *****  クラス作成
 // 2026/11/18  *****  陳  *****  同じ速度で動く boxを作成
 
-constexpr float g_fAreaLength = METER(45.0f); // X座標の長さ
+
+constexpr float g_fAreaLength = METER(100.0f); // X座標の長さ
 DirectX::XMFLOAT2 g_WindEffectScale = { 1.0f, 1.0f };
 constexpr int g_AnimScoreSplitX = 8; // 画像の分割数(横)
 constexpr int g_AnimScoreSplitY = 8; // 画像の分割数(縦)
+static float g_offsetPosX = g_fAreaLength / 6;
 
 struct TWIND {
 	DirectX::XMFLOAT2 m_posTexCoord;
@@ -36,6 +38,9 @@ WindArea::WindArea(float posZ, bool directionRight, float width, int strength)
 		MessageBox(NULL, "Wind Areaテクスチャの読み込みに失敗しました。", "エラー", MB_OK);
 	}
 	g_WindEffectScale = { g_fAreaLength, 2.0f };
+
+	if (m_bDirectionRight) { m_pos[0] = -g_offsetPosX; m_WindEffectPos.x = -g_offsetPosX; }
+	else { m_pos[0] = g_offsetPosX; m_WindEffectPos.x = g_offsetPosX; }
 
 }
 
@@ -156,4 +161,11 @@ void WindArea::SetScale(float x, float y, float z)
 void WindArea::SetWindReborn(bool b) // Reborn状態の設定
 {
 	m_bWindReborn = b;
+
+	if (!b)
+	{
+		// 座標をずらして開始位置を調整
+		if (m_bDirectionRight) { m_pos[0] = -g_offsetPosX; m_WindEffectPos.x = -g_offsetPosX; }
+		else { m_pos[0] = +g_offsetPosX; m_WindEffectPos.x = +g_offsetPosX; }
+	}
 }
