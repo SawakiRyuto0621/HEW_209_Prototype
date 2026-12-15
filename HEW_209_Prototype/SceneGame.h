@@ -17,6 +17,7 @@
 #include "Texture.h"
 #include "Shader.h"
 #include <memory>
+#include <vector>
 
 //#include "Stone.h"
 //#include "StoneManager.h"
@@ -93,7 +94,7 @@ private:
 	std::unique_ptr<Texture> m_treeBoostTexture;
 	int m_treeBoostElapsedFrames = -1; // -1 は再生停止中
 	std::unique_ptr<PixelShader> m_treeBoostShader;
-	DirectX::XMFLOAT3 m_treeBoostOrigin{};
+	std::vector<DirectX::XMFLOAT3> m_treeBoostPath;// 加速中のプレイヤーの飛行軌跡
 
 };
 

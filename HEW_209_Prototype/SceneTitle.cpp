@@ -1,77 +1,63 @@
-
 #include "SceneTitle.h"
-#include "Sprite.h"
-#include "Texture.h"
-#include <Input.h>
 
-// タイトル画像
-static Texture* g_pTitleTexture = nullptr;
 
-// 初期化処理
-void InitSceneTitle()
+
+SceneTitle::SceneTitle()
+	:m_pLogo(nullptr)
 {
-    // タイトル画像を作成
-    g_pTitleTexture = new Texture();
-
-    // 画像読み込み
-    HRESULT hr = g_pTitleTexture->Create("karititle.png");
-
-    // 読み込み失敗時
-    if (FAILED(hr))
-    {
-        delete g_pTitleTexture;
-        g_pTitleTexture = nullptr;
-    }
+	m_pLogo = new Texture();
+	if (FAILED(m_pLogo->Create("タイトルに表示する画像")))
+	{
+		"画像が読み込めなかった時のエラーメッセージ";
+	}
 }
 
-// 終了処理
-void UninitSceneTitle()
+SceneTitle::~SceneTitle()
 {
-    if (g_pTitleTexture != nullptr)
-    {
-        delete g_pTitleTexture;
-        g_pTitleTexture = nullptr;
-    }
+	if (m_pLogo) {
+		delete m_pLogo;
+		m_pLogo = nullptr;
+	}
 }
 
-// 更新処理
-void UpdateSceneTitle()
+void SceneTitle::Update()
 {
-    // Enterキーでゲーム開始
-    if (IsKeyTrigger(VK_RETURN))
-    {
-        // ここにゲームシーンへの切り替え処理を書く
-    }
+	// キー入力でシーンを切り替え 
+	if (IsKeyTrigger(VK_RETURN)) {
+		SetNext(1); // １はゲームシーンを想定 
+	}
 }
 
-// 描画処理
-void DrawSceneTitle()
+void SceneTitle::Draw()
 {
-    if (g_pTitleTexture == nullptr)
-        return;
+	// フェードの表示設定 
+	SetDepthTest(DEPTH_DISABLE);
 
-    // テクスチャ設定
-    Sprite::SetTexture(g_pTitleTexture);
+	DirectX::XMMATRIX mat[3];
+	mat[0] = DirectX::XMMatrixTranslation(
+		SCREEN_WIDTH * 0.5f, SCREEN_HEIGHT * 0.3f, 0.0f);
+	mat[1] = DirectX::XMMatrixLookAtLH(
+		DirectX::XMVectorSet(0.0f, 0.0f, -2.0f, 0.0f),
+		DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f),
+		DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f)
+	);
 
-    // 画面中央に配置
-    Sprite::SetOffset(
-        DirectX::XMFLOAT2(0.0f, 0.0f)
-    );
+	mat[2] = DirectX::XMMatrixOrthographicOffCenterLH(
+		0.0f, 1.0f, 1.0f, 0.0f, 1.0f, 10.0f);
+		
+	DirectX::XMFLOAT4X4 world, view, proj;
+	DirectX::XMStoreFloat4x4(&world,
+		DirectX::XMMatrixTranspose(mat[0]));
+	DirectX::XMStoreFloat4x4(&view,
+		DirectX::XMMatrixTranspose(mat[1]));
+	DirectX::XMStoreFloat4x4(&proj,
+		DirectX::XMMatrixTranspose(mat[2]));
 
-    // 画面全体に表示（960×540）
-    Sprite::SetSize(
-        DirectX::XMFLOAT2(960.0f, 540.0f)
-    );
-
-    // UV設定
-    Sprite::SetUVPos(
-        DirectX::XMFLOAT2(0.0f, 0.0f)
-    );
-
-    Sprite::SetUVScale(
-        DirectX::XMFLOAT2(1.0f, 1.0f)
-    );
-
-    // 描画
-    Sprite::Draw();
+	// フェードの表示設定 
+	Sprite::SetWorld(world);
+	Sprite::SetView(view);
+	Sprite::SetProjection(proj);
+	Sprite::SetSize({ 1.0f,1.0f });
+	Sprite::SetTexture(nullptr);
+	Sprite::Draw();
 }

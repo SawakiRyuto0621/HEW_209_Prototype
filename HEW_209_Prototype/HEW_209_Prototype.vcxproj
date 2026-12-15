@@ -171,6 +171,7 @@
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="PlayerPaticle.cpp" />
     <ClCompile Include="Prey.cpp" />
+    <ClCompile Include="SceneResult.cpp" />
     <ClCompile Include="SceneTitle.cpp" />
     <ClCompile Include="Scene.cpp" />
     <ClCompile Include="SceneGame.cpp" />
@@ -225,6 +226,7 @@
     <ClInclude Include="Player.h" />
     <ClInclude Include="PlayerPaticle.h" />
     <ClInclude Include="Prey.h" />
+    <ClInclude Include="SceneResult.h" />
     <ClInclude Include="SceneTitle.h" />
     <ClInclude Include="Scene.h" />
     <ClInclude Include="SceneGame.h" />

@@ -1,9 +1,8 @@
 //#pragma once
 //
 //class SceneGame;
-////class SceneTitle;
-////class SceneResult; // Clear, lose
-////
+//class SceneTitle;
+//class SceneResult; 
 //
 //// ブロックやフィールドと同様に、ステートマシンでシーンを切り替える 
 //enum SceneState {
