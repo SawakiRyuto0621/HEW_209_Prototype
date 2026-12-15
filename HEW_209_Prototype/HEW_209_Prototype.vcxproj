@@ -216,6 +216,7 @@
     <ClInclude Include="FadeOld.h" />
     <ClInclude Include="FadeBlack.h" />
     <ClInclude Include="Fade.h" />
+    <ClInclude Include="FlightUI.h" />
     <ClInclude Include="Geometory.h" />
     <ClInclude Include="GoalCamera.h" />
     <ClInclude Include="Ground.h" />

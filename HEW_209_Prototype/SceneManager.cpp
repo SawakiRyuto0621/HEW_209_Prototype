@@ -1,157 +1,155 @@
-//#include "SceneManager.h"
-//#include "SceneTitle.h"
-//#include "SceneGame.h"
-//#include "SceneResult.h"
-//#include <Windows.h>
-//#include "Fade.h"
-//#include "Sound.h"
-//#include "defines.h"
-//
-//// ********************  開発履歴  ********************
-//// 2026/12/7  *****  陳  *****  作成
-//
-////--- グローバル変数 
-//SceneState g_sceneState; // 現在のシーン 
-//SceneState g_next;
-//Fade* g_pFade;
-//SceneTitle* g_pSceneTitle;
-//SceneGame* g_pSceneGame;
-//SceneResult* g_pSceneResult;
-//
-//Scene* g_pScene;
-//
-//int g_soundVolumeFrame;
-//
-//
-//// BGM
-////IXAudio2SourceVoice* pSpeaker;
-////XAUDIO2_BUFFER* g_TitleBGM;
-////XAUDIO2_BUFFER* g_GameBGM;
-//
-//// プロトタイプ宣言 
-//void ChangeScene(SceneState scene);
-//
-//bool InitSceneManager() {
-//	g_pFade = new Fade();
-//	g_pFade->SetFade(1.0f, true);
-//
-//	// シーン
-//	g_pScene = new SceneTitle();
-//	g_pScene->SetFade(g_pFade); // シーンに使用するフェードを設定 
-//
-//	ChangeScene(SCENE_TITLE);
-//	ChangeScene(SCENE_GAME);
-//
-//	//g_soundVolumeFrame = 0;
-//	return true;
-//}
-//void UninitSceneManager() {
-//	// どのタイミングでゲームが終了するか分からないため、ステートに応じた終了処理を実行 
-//	switch (g_sceneState) {
-//	case SCENE_TITLE: 
-//		if (g_pSceneTitle) { delete g_pSceneGame; g_pSceneGame = nullptr; }
-//		break;
-//	case SCENE_GAME:  
-//		if (g_pSceneGame) { delete g_pSceneGame; g_pSceneGame = nullptr; }
-//
-//		break;
-//	}
-//
-//	//if (pSpeaker != nullptr)
-//	//{
-//	//	pSpeaker->Stop();
-//	//	pSpeaker->FlushSourceBuffers();
-//	//	pSpeaker->DestroyVoice();
-//	//	pSpeaker = nullptr;
-//	//}
-//
-//
-//	if (g_pFade) {
-//		delete g_pFade;
-//		g_pFade = nullptr;
-//	}
-//}
-//void UpdateSceneManager() {
-//	// シーン切り替えが発生していなければ以降の処理は行わない 
-//	if (!g_pScene->ChangeScene()) return;
-//
-//	// 次のシーンの情報を取得 
-//	int scene = g_pScene->NextScene();
-//	// 現在のシーンを削除 
-//	delete g_pScene;
-//	// シーンの切り替え 
-//	switch (scene)
-//	{
-//	case 0: g_pScene = new SceneTitle(); break; // TITLE 
-//	case 1: g_pScene = new SceneGame(); break; // GAME 
-//	}
-//	// 次シーンに向けて初期設定 
-//	g_pFade->Start(true);
-//	// フェード開始 
-//	g_pScene->SetFade(g_pFade); // フェードクラスをシーンに設定
-//}
-//
-//void DrawSceneManager() {
-//	switch (g_sceneState) {
-//	case SCENE_TITLE: g_pSceneTitle->Draw(); break;
-//	case SCENE_GAME:  g_pSceneGame->Draw(); break;
-//	}
-//	g_pFade->Draw();
-//}
-//SceneState GetCurrentScene()
-//{
-//	return g_sceneState;
-//}
-//
-//void ChangeScene(SceneState scene)
-//{
-//	 //切り替える前に終了処理を呼び出す 
-//	switch (g_sceneState) {
-//	// ステートに応じてシーンごとの終了処理を呼び出す
-//	case SCENE_TITLE: { delete g_pSceneTitle; g_pSceneTitle = nullptr; }
-//	/*	if (pSpeaker != nullptr)
-//		{
-//			pSpeaker->Stop();
-//			pSpeaker->FlushSourceBuffers();
-//			pSpeaker->DestroyVoice();
-//			pSpeaker = nullptr;
-//		}*/
-//		break;
-//	case SCENE_GAME: 
-//		if (g_pSceneGame) { delete g_pSceneGame; g_pSceneGame = nullptr; }
-//		//if (pSpeaker != nullptr)
-//		//{
-//		//	pSpeaker->Stop();
-//		//	pSpeaker->FlushSourceBuffers();
-//		//	pSpeaker->DestroyVoice();
-//		//	pSpeaker = nullptr;
-//		//}
-//		break;
-//	}
-//
-//	// このタイミングでシーンを切り替える 
-//	g_sceneState = scene;
-//	// 切り替えたシーンで初期化処理を呼び出す 
-//	bool result = false;
-//	switch (g_sceneState) {
-//		// ステートに応じてシーンごとの初期化処理を呼び出す
-//	case SCENE_TITLE: 
-//		result = new SceneTitle();
-//
-//		//g_TitleBGM = LoadSound("maou_bgm_piano39.mp3", true);
-//		//pSpeaker = PlaySound(g_TitleBGM);
-//		break;
-//	case SCENE_GAME:
-//		result = new SceneGame();
-//	
-//		//g_GameBGM = LoadSound("Assets/Sound/maou_bgm_orchestra_sinfonia01.mp3", true);
-//		//pSpeaker = PlaySound(g_GameBGM);
-//		break;
-//	}
-//	if (!result) {
-//		// 初期化に失敗したメッセージを表示
-//		MessageBox(NULL, "ChangeSceneでのシーンの初期化失敗", "エラー", MB_OK);
-//	}
-//
-//	g_pFade->SetFade(1.0f, true);
-//};
+#include "SceneManager.h"
+#include "SceneTitle.h"
+#include "SceneGame.h"
+#include "SceneResult.h"
+#include "FadeBlack.h"
+#include "DirectX.h"
+#include "Sprite.h"
+#include <memory>
+#include <cmath>
+
+namespace
+{
+    std::unique_ptr<Scene> active;
+    std::unique_ptr<PixelShader> solid;
+    FadeBlack fade;
+    SceneState current = SCENE_TITLE;
+    SceneState pending = SCENE_TITLE;
+
+    // Gameを破棄した後もリザルト情報を保持する
+    ResultData resultData;
+
+    // 旧シーンのデストラクタを実行してから次を生成する。
+    void EnterScene(SceneState state)
+    {
+        active.reset();
+        current = pending = state;
+        switch (state)
+        {
+        case SCENE_TITLE:  active = std::make_unique<SceneTitle>(); break;
+        case SCENE_GAME:   active = std::make_unique<SceneGame>(); break;
+        case SCENE_RESULT: active = std::make_unique<SceneResult>(); break;
+        }
+        fade.SetFade(0.4f, true);
+    }
+}
+
+bool InitSceneManager()
+{
+    // テクスチャの有無に関係なく文字と暗転を描けるようにする。
+    solid = std::make_unique<PixelShader>();
+    if (FAILED(solid->Compile("float4 main(float4 c : COLOR0) : SV_TARGET { return c; }")))
+        return false;
+    EnterScene(SCENE_TITLE);
+    return true;
+}
+
+void UninitSceneManager()
+{
+    active.reset();
+    solid.reset();
+}
+
+SceneState GetCurrentScene() { return current; }
+
+void RequestScene(SceneState next)
+{
+    if (!active || pending != current) return;
+    if ((current == SCENE_TITLE && next == SCENE_GAME) ||
+        (current == SCENE_GAME && next == SCENE_RESULT) ||
+        (current == SCENE_RESULT && next == SCENE_TITLE))
+        pending = next;
+}
+
+void UpdateSceneManager()
+{
+    if (!active) return;
+    fade.Update();
+    if (fade.IsFadeOut())
+    {
+        // フェード完了後にシーンを切り替える
+        if (fade.IsFinish())
+        {
+            EnterScene(pending);
+        }
+        // タイトルの暗転中も森の移動を継続
+        else if (current == SCENE_TITLE)
+        {
+            active->Update();
+        }
+
+        return;
+    }
+    // Game 内の開始カウントと演出は従来どおり SceneGame が担当する。
+    active->Update();
+    if (pending != current && fade.IsFinish()) fade.Start(false);
+}
+
+void DrawSceneManager()
+{
+    if (!active)
+        return;
+
+    // 現在のシーンを描画
+    active->Draw();
+
+    // フェード中のみ描画
+    if (!fade.IsFinish())
+    {
+        // 半透明描画の設定
+        SetBlendMode(BLEND_ALPHA);
+        SetCullingMode(D3D11_CULL_NONE);
+
+        // フェード用シェーダー
+        Sprite::SetVertexShader(nullptr);
+        Sprite::SetPixelShader(solid.get());
+        Sprite::SetOffset({ 0, 0 });
+
+        // フェード描画
+        fade.Draw();
+
+        // 描画設定を戻す
+        SetCullingMode(D3D11_CULL_BACK);
+        Sprite::SetPixelShader(nullptr);
+    }
+}
+
+
+void SetResultData(
+    bool success,
+    float clearTime,
+    float remainTime)
+{
+    // 捕獲結果
+    resultData.isSuccess = success;
+
+    // 経過時間がマイナスにならないようにする
+    resultData.clearTime =
+        std::fmax(0.0f, clearTime);
+
+    // 残り時間を小数点以下2桁に丸める
+    float left = success
+        ? std::round(
+            std::fmax(0.0f, remainTime) * 100.0f
+        ) / 100.0f
+        : 0.0f;
+
+    resultData.remainTime = left;
+
+    // ランク判定
+    if (!success)
+        resultData.rank = '-';
+    else if (left >= 90.0f)
+        resultData.rank = 'S';
+    else if (left >= 60.0f)
+        resultData.rank = 'A';
+    else if (left >= 30.0f)
+        resultData.rank = 'B';
+    else
+        resultData.rank = 'C';
+}
+const ResultData& GetResultData()
+{
+    return resultData;
+}
+

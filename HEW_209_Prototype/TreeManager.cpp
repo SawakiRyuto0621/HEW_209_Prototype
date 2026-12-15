@@ -88,16 +88,149 @@ bool TreeManager::Initialize()
         return true;
     }
 
-    // 木だけ色画像を直接サンプリングする
+// ========================================================
+// 木専用のピクセルシェーダー
+// ========================================================
+
     auto treePS = std::make_unique<PixelShader>();
+
     const char* code = R"HLSL(
+
 Texture2D treeColor : register(t0);
 SamplerState treeSampler : register(s0);
-float4 main(float2 uv : TEXCOORD0) : SV_TARGET
+
+// ========================================================
+// Lighting parameters
+// ========================================================
+
+// 光の方向
+static const float3 LIGHT_DIRECTION =
+    float3(-0.44f, 0.82f, -0.36f);
+
+// 光が当たっていない部分の基本的な明るさ
+static const float AMBIENT_POWER = 0.58f;
+
+// 光が当たった部分の明るさ
+static const float DIFFUSE_POWER = 0.47f;
+
+// 木全体の色味補正
+static const float3 TREE_COLOR =
+    float3(0.86f, 1.04f, 0.91f);
+
+// 透明部分の判定基準
+static const float ALPHA_CUTOFF = 0.3f;
+
+// ========================================================
+// Fog parameters
+// ========================================================
+
+// 霧がかかり始める奥行き
+static const float FOG_START = 32.0f;
+
+// 霧が最大になる奥行き
+static const float FOG_END = 118.0f;
+
+// 霧の強さ
+static const float FOG_POWER = 0.87f;
+
+// 霧の色
+static const float3 FOG_COLOR =
+    float3(0.60f, 0.78f, 0.80f);
+
+// ========================================================
+// Vertex shader output
+// ========================================================
+
+struct PS_IN
 {
-    return float4(treeColor.Sample(treeSampler, uv).rgb, 1.0f);
+    float4 pos    : SV_POSITION;
+    float3 normal : NORMAL0;
+    float2 uv     : TEXCOORD0;
+    float4 color  : COLOR0;
+    float4 wPos   : POSITION0;
+};
+
+// ========================================================
+// Pixel shader
+// ========================================================
+
+float4 main(PS_IN input) : SV_TARGET
+{
+    // ----------------------------------------------------
+    // 1. テクスチャの色を取得
+    // ----------------------------------------------------
+
+    float4 albedo =
+        treeColor.Sample(treeSampler, input.uv);
+
+    // 透明な部分は描画しない
+    clip(albedo.a - ALPHA_CUTOFF);
+
+    // ----------------------------------------------------
+    // 2. 法線の正規化
+    // ----------------------------------------------------
+
+    float3 normal = normalize(input.normal);
+
+    // ----------------------------------------------------
+    // 3. 光の当たり具合を計算
+    // ----------------------------------------------------
+
+    // 面の向きと光の方向から明るさを求める
+    float diffuse = saturate(
+        dot(normal, LIGHT_DIRECTION)
+    );
+
+    // 環境光と拡散光を合成
+    float light =
+        AMBIENT_POWER +
+        DIFFUSE_POWER * diffuse;
+
+    // ----------------------------------------------------
+    // 4. 木の色味を調整
+    // ----------------------------------------------------
+
+    float3 rgb =
+        albedo.rgb *
+        light *
+        TREE_COLOR;
+
+    // ----------------------------------------------------
+    // 5. カメラからの奥行きを取得
+    // ----------------------------------------------------
+
+    // 透視投影時のSV_POSITION.wの逆数を利用
+    float viewDepth = rcp(input.pos.w);
+
+    // ----------------------------------------------------
+    // 6. 遠景に霧を適用
+    // ----------------------------------------------------
+
+    // 遠くなるほど霧を強くする
+    float fog = smoothstep(
+        FOG_START,
+        FOG_END,
+        viewDepth
+    );
+
+    // 木の色と霧の色を合成
+    rgb = lerp(
+        rgb,
+        FOG_COLOR,
+        fog * FOG_POWER
+    );
+
+    // ----------------------------------------------------
+    // 7. 最終的な描画色を出力
+    // ----------------------------------------------------
+
+    return float4(rgb, 1.0f);
 }
+
 )HLSL";
+
+//=============================================================
+
     if (FAILED(treePS->Compile(code)))
     {
         MessageBoxA(nullptr, "Tree shader compile failed", "Tree shader", MB_OK);
@@ -244,6 +377,16 @@ void TreeManager::DrawWind(const std::vector<StageChip*>& chips, float playerZ)
 // StageChipに配置された木の描画
 void TreeManager::Draw(const std::vector<StageChip*>& chips)
 {
+    // 木を描画する前のラスタライザー設定を保存
+    ID3D11DeviceContext* context = GetContext();
+
+    ID3D11RasterizerState* previousRasterizer = nullptr;
+
+    context->RSGetState(&previousRasterizer);
+
+    // 葉や枝の裏面も描画する
+    SetCullingMode(D3D11_CULL_NONE);
+
     // すべてのマップチップを確認
     for (const auto* chip : chips)
     {
@@ -265,8 +408,18 @@ void TreeManager::Draw(const std::vector<StageChip*>& chips)
             DrawTree(tree, chipZ);
         }
     }
-}
 
+    // 木の描画前の設定に戻す
+    // プレイヤーや他のオブジェクトへの影響を防ぐ
+    context->RSSetState(previousRasterizer);
+
+    // RSGetStateで取得した参照を解放
+    if (previousRasterizer)
+    {
+        previousRasterizer->Release();
+    }
+
+}
 // 木1本分の描画
 void TreeManager::DrawTree(const Tree& tree,float chipZ)
 {
