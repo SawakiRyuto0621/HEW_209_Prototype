@@ -1,5 +1,6 @@
 #include <iostream>
 using namespace std;
+#include "SceneManager.h"
 #include "SceneGame.h"
 #include "CameraDebug.h"
 #include "Geometory.h"
@@ -86,18 +87,22 @@ namespace
 static bool fadingOut = false;
 static bool fadingIn = false;
 static bool fadedIn = false;
+// 捕獲・逃走演出の経過フレーム数
+static int resultFrames = 0;
+// ゲーム開始からの経過フレーム数
+static int playFrames = 0;
+
 //========マップチップの生成=======
-
 // 使用するマップチップの一覧
-// 木・石・加速ペアを1つのCSVで管理する
+// 全てのオブジェクトを1つのCSVで管理する
 // マップを増やす場合はここに追記する
-
 const char* NormalMaps[] =
 {
 	"Maps/karimap.csv",
 	"Maps/karimap2.csv",
 	"Maps/karimap3.csv",
 };
+//==================================
 
 SceneGame::SceneGame()
 	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pCameraPlayer(nullptr), m_pGround{nullptr, nullptr, nullptr}, m_pModel(nullptr)
@@ -107,6 +112,20 @@ SceneGame::SceneGame()
 	, m_treeManager(), m_pFadeOld(nullptr), m_pSpeaker(nullptr), m_GameBGM(nullptr), m_WindSE(nullptr), m_bPerformanceMap(false)
 	, m_nextMapIndex(0), m_pEscapeChip{ nullptr, nullptr, nullptr}
 {
+	// Scene管理
+	// 再プレイ時に前回の状態を持ち越さない
+	g_bCatchFlag = false;
+	g_bEscapeFlag = false;
+
+	// フェード状態の初期化
+	fadingIn = false;
+	fadedIn = false;
+
+	// リザルト遷移時間の初期化
+	resultFrames = 0;
+	// ゲーム開始からの経過フレーム初期化
+	playFrames = 0;
+
 	for (int i = 0; i < 3; i++)
 	{
 		m_pGround[i] = new Ground;
@@ -148,11 +167,6 @@ SceneGame::SceneGame()
 	{
 		MessageBoxA(nullptr,"Tree Manager Initialization Failed","Error",MB_OK);
 	}
-	// 石の共有モデルを初期化する
-	//if(!m_stoneManager.Initialize()) 
-	//{
-	//	MessageBoxA(nullptr, "Stone Manager Initialization Failed", "Error", MB_OK);
-	//}
 
 	NormalMapCount =
 		sizeof(NormalMaps) / sizeof(NormalMaps[0]);
@@ -294,8 +308,13 @@ SceneGame::SceneGame()
 
 SceneGame::~SceneGame()
 {
-
-	if (m_pFadeOld) { delete m_pFadeOld; m_pFadeOld = nullptr; }
+	// ゲーム終了時にBGMを停止・解放
+	if (m_pSpeaker)
+	{
+		m_pSpeaker->Stop();
+		m_pSpeaker->DestroyVoice();
+		m_pSpeaker = nullptr;
+	}
 
 	if (m_pFadeOld) { delete m_pFadeOld; m_pFadeOld = nullptr; }
 
@@ -351,80 +370,6 @@ SceneGame::~SceneGame()
 	
 }
 
-//bool SceneGame::Init()
-//{
-//	m_pPlayer = nullptr; m_pCamera = nullptr; m_pModel = nullptr;
-//	m_pStage = nullptr; m_pPrey = nullptr; /*m_pStone = nullptr; */ m_pUI = nullptr;
-//	m_pBg = nullptr; m_pBush = nullptr; m_pStartCount = nullptr; m_pFadeOld = nullptr;
-//
-//	/*	m_pGround = new Ground;
-//		m_pGround->SetPos(0.0f, -0.4f, 280.0f);
-//		m_pGround->SetScale(60.0f, 0.5f, 600.0f);*/
-//
-//		m_pCamera = new CameraDebug();
-//		CameraPlayer* pCamera = new CameraPlayer();
-//
-//		m_pPlayer = new Player();
-//		m_pPlayer->SetPos({ 0.0f, 1.5f, 0.0f });
-//		m_pPlayer->SetScale(1.5f, 0.25f, 0.5f);
-//
-//		// カメラにプレイヤーを設定（プレイヤーの作成後に呼び出し） 
-//		pCamera->SetPlayer(m_pPlayer);
-//		// カメラの情報をメンバー変数に記録 
-//		m_pCamera = pCamera; // Camera クラスに格納するためCameraPlayerクラスではなくなる 
-//
-//		m_pStage = new Stage();
-//
-//
-//		// 獲物オブジェクト
-//		m_pPrey = new Prey();
-//		//m_pPrey->SetPos(m_pPlayer);
-//		m_pPrey->SetScale(1.5f, 1.5f, 1.5f);
-//
-//		//// 石のオブジェクト
-//		//m_pStone = new Stone;
-//		//m_pStone->SetPos(3.0f, 0.3f, 3.0f);
-//		//m_pStone->SetScale(0.5f, 0.5f, 0.5f);
-//		//const std::vector<DirectX::XMFLOAT3> stonePosList = {
-//		//	{  3.0f, 0.3f,  3.0f },
-//		//	{ -4.0f, 0.3f, 15.0f },
-//		//	{  5.5f, 0.3f, 32.0f },
-//		//	{ -2.5f, 0.3f, 55.0f },
-//		//};
-//		//Stone::CreateStones(m_pStones, stonePosList);
-//
-//		// 小屋（仮）
-//		m_pCabin = new Cabin();
-//		m_pCabin->SetPos(15.0f, 0.0f, 10.0f);
-//		m_pCabin->SetScale(1.0f, 1.0f, 1.0f);
-//
-//		// UI
-//		m_pUI = new UI();
-//
-//		// Background
-//		m_pBg = new Background();
-//
-//		// 茂み
-//		m_pBush = new Bush();
-//		m_pBush->SetPos(0.0f, 0.0f, 0.0f);
-//		m_pBush->SetScale(35.0f, 2.0f, 20.0f);
-//		m_pBush->SetTimer(m_pUI->GetTimer());
-//
-//		// StartCount
-//		m_pStartCount = new StartCount();
-//
-//		// WindAura
-//		m_pWindAura = new WindAura();
-//
-//		// Fade
-//		m_pFadeOld = new FadeOld();
-//
-//		//深度テストの有効性
-//		SetDepthTest(DEPTH_ENABLE);
-//
-//		return true;
-//}
-
 void SceneGame::Update()
 {
 
@@ -450,14 +395,23 @@ void SceneGame::Update()
 		m_pStartCount->Update();
 		return; // 以降 updateしない
 	}
+	// ゲームプレイ中のみ時間を計測
+	if (!g_bCatchFlag && !g_bEscapeFlag)
+	{
+		playFrames++;
+	}
 	// BGM
-	static bool GameBGM = false;
-	if(!GameBGM)
+	// BGMが再生されていなければ再生
+	if (!m_pSpeaker && m_GameBGM)
 	{
 		m_pSpeaker = PlaySound(m_GameBGM);
-		m_pSpeaker->SetVolume(0.5f);
-		GameBGM = true;
+
+		if (m_pSpeaker)
+		{
+			m_pSpeaker->SetVolume(0.5f);
+		}
 	}
+
 	//m_pGround->Update();
 	UpdateGround();
 
@@ -476,9 +430,16 @@ void SceneGame::Update()
 	}
 	m_treeManager.UpdateWind(m_stageChips, m_pPlayer->GetCollisionBox().center.z);// 木の風パーティクルの更新
 	WindtoPlayer(); // 風で加速の判定
-	if (m_pUI->GetTimer()->GetTimer() <= 0.0f) // タイマーが0になったか判定
+
+	// 捕獲・逃走がまだ確定していない場合のみ判定
+	if (!g_bCatchFlag &&
+		!g_bEscapeFlag &&
+		m_pUI->GetTimer()->GetTimer() <= 0.0f)
 	{
 		g_bEscapeFlag = true;
+		// 時間切れの情報を保存
+		SetResultData(false,static_cast<float>(playFrames) / FPS,0.0f);
+
 		m_pCameraPlayer->SetEscapeCamera(m_pBush->GetPosZ());      // カメラ切り替え
 		m_pPrey->Escape(m_pBush->GetPosZ());                       // 茂みに向かって逃げてく
 		m_pPlayer->StartEscape(m_pBush->GetPosZ() - METER(2.0f)); // 追いかけるのを終える演出
@@ -504,16 +465,25 @@ void SceneGame::Update()
 
 	// 当たり判定を元に衝突判定を実施
 	Collision::Result result = Collision::Hit(playerCollision, preyCollision);
-	//if (!g_bCatchFlag)
-	//{
+
 	if (result.isHit && !g_bCatchFlag)
 	{
 		g_bCatchFlag = true;
+
+		// 捕獲した瞬間の残り時間
+		float remainTime = m_pUI->GetTimer()->GetTimer();
+		if (remainTime < 0.0f)
+			remainTime = 0.0f;
+		// 捕獲までの経過時間
+		float clearTime = static_cast<float>(playFrames) / FPS;
+		// リザルト情報を保存
+		SetResultData(true, clearTime, remainTime);
+
 		m_pCameraPlayer->SetCatchCamera(m_pPlayer->GetPosZ());
 		m_pPrey->Catch(m_pPlayer->GetPosY(), m_pPlayer->GetPosZ());
 		m_pPlayer->StartCatch();
 	}
-		//}
+
 	
 	//m_pStone->Update();
 	/*for (Stone* stone : m_pStones)
@@ -566,6 +536,19 @@ void SceneGame::Update()
 
 	// 影の位置をプレイヤーに設定
 	m_pPlayer->SetShadowPos(shadowPos);
+
+	// 捕獲成功または時間切れ
+	if (g_bCatchFlag || g_bEscapeFlag)
+	{
+		// 終了演出の経過時間を計測
+		resultFrames++;
+
+		// 3秒間演出を見せてからリザルトへ移動
+		if (resultFrames >= FPS * 3)
+		{
+			RequestScene(SCENE_RESULT);
+		}
+	}
 
 }
 

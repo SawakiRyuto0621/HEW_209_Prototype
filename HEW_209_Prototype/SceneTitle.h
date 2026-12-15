@@ -1,17 +1,15 @@
-#pragma once
-
+ï»¿#pragma once
 #include "Scene.h"
-#include "Texture.h"
-#include <Input.h>
-#include <Sprite.h>
-#include "Defines.h"
-class SceneTitle :public Scene
+#include <memory>
+
+class SceneTitle final : public Scene
 {
-private:
-	Texture* m_pLogo; // ƒ^ƒCƒgƒ‹‰æ–Ê‚É•\¦‚·‚é‰æ‘œ
+    struct Flight;
+    //Flightã‚’ã“ã®ã‚·ãƒ¼ãƒ³ã ã‘ãŒæ‰€æœ‰
+    std::unique_ptr<Flight> flight;
 public:
-	SceneTitle();
-	~SceneTitle();
-	void Update() final;
-	void Draw() final;
+    SceneTitle();
+    ~SceneTitle() override;
+    void Update() override;
+    void Draw() override;
 };

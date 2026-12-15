@@ -7,14 +7,7 @@
 #include "Defines.h"
 #include "ShaderList.h"
 #include "Sound.h"
-
-#include "FadeBlack.h"
-#include "SceneTitle.h"
-#include "SceneGame.h"
-
-//--- グローバル変数
-Scene* g_pScene;
-Fade* g_pFade;
+#include "SceneManager.h"
 
 
 HRESULT Init(HWND hWnd, UINT width, UINT height)
@@ -36,22 +29,20 @@ HRESULT Init(HWND hWnd, UINT width, UINT height)
 		MessageBox(NULL, "Soundの初期化に失敗", "Error", MB_OK);
 	}
 
-	//フェード
-	g_pFade = new FadeBlack();
-	g_pFade->SetFade(1.0f, true);
-
-	// シーン
-	g_pScene = new SceneTitle();
-	g_pScene->SetFade(g_pFade); // シーンに使用するフェードを設定 
+	// シーンマネージャーの初期化
+	// 最初のシーンとしてタイトルを生成する
+	return InitSceneManager() ? S_OK : E_FAIL;
 
 	return hr;
 }
 
 void Uninit()
 {
-	//UninitSceneManager();
-	if (g_pFade) delete g_pFade;
-	if (g_pScene) delete g_pScene;
+	// 現在のシーンとフェード関連のリソースを解放
+	UninitSceneManager();
+
+	// サウンドの終了処理
+	UninitSound();
 
 	ShaderList::Uninit();
 	UninitInput();
@@ -62,26 +53,12 @@ void Uninit()
 
 void Update()
 {
+
+	// 入力情報の更新
 	UpdateInput();
-	g_pScene->RootUpdate();
 
-	// シーン切り替えが発生していなければ以降の処理は行わない 
-	if (!g_pScene->ChangeScene()) return;
-
-	// 次のシーンの情報を取得 
-	int scene = g_pScene->NextScene();
-	// 現在のシーンを削除 
-	delete g_pScene;
-	// シーンの切り替え 
-	switch (scene)
-	{
-	case 0: g_pScene = new SceneTitle(); break; // TITLE 
-	case 1: g_pScene = new SceneGame(); break; // GAME 
-	}
-	// 次シーンに向けて初期設定 
-	g_pFade->Start(true);
-	// フェード開始 
-	g_pScene->SetFade(g_pFade); // フェードクラスをシーンに設定
+	// 現在のシーンの更新・シーン遷移
+	UpdateSceneManager();
 }
 
 void Draw()
@@ -90,73 +67,79 @@ void Draw()
 
 	// 軸線の表示
 #ifdef _DEBUG
-	// グリッド
-	DirectX::XMFLOAT4 lineColor(0.5f, 0.5f, 0.5f, 1.0f);
-	float size = DEBUG_GRID_NUM * DEBUG_GRID_MARGIN;
-	for (int i = 1; i <= DEBUG_GRID_NUM; ++i)
+	//タイトル、リザルトからグリットを無くす
+	if (GetCurrentScene() == SCENE_GAME)
 	{
-		float grid = i * DEBUG_GRID_MARGIN;
-		DirectX::XMFLOAT3 pos[2] = {
-			DirectX::XMFLOAT3(grid, 0.0f, size),
-			DirectX::XMFLOAT3(grid, 0.0f,-size),
-		};
-		Geometory::AddLine(pos[0], pos[1], lineColor);
-		pos[0].x = pos[1].x = -grid;
-		Geometory::AddLine(pos[0], pos[1], lineColor);
-		pos[0].x = size;
-		pos[1].x = -size;
-		pos[0].z = pos[1].z = grid;
-		Geometory::AddLine(pos[0], pos[1], lineColor);
-		pos[0].z = pos[1].z = -grid;
-		Geometory::AddLine(pos[0], pos[1], lineColor);
-	}
-	// 軸
-	Geometory::AddLine(DirectX::XMFLOAT3(0,0,0), DirectX::XMFLOAT3(size,0,0), DirectX::XMFLOAT4(1,0,0,1));
-	Geometory::AddLine(DirectX::XMFLOAT3(0,0,0), DirectX::XMFLOAT3(0,size,0), DirectX::XMFLOAT4(0,1,0,1));
-	Geometory::AddLine(DirectX::XMFLOAT3(0,0,0), DirectX::XMFLOAT3(0,0,size), DirectX::XMFLOAT4(0,0,1,1));
-	Geometory::AddLine(DirectX::XMFLOAT3(0,0,0), DirectX::XMFLOAT3(-size,0,0),  DirectX::XMFLOAT4(0,0,0,1));
-	Geometory::AddLine(DirectX::XMFLOAT3(0,0,0), DirectX::XMFLOAT3(0,0,-size),  DirectX::XMFLOAT4(0,0,0,1));
+		// グリッド
+		DirectX::XMFLOAT4 lineColor(0.5f, 0.5f, 0.5f, 1.0f);
+		float size = DEBUG_GRID_NUM * DEBUG_GRID_MARGIN;
+		for (int i = 1; i <= DEBUG_GRID_NUM; ++i)
+		{
+			float grid = i * DEBUG_GRID_MARGIN;
+			DirectX::XMFLOAT3 pos[2] = {
+				DirectX::XMFLOAT3(grid, 0.0f, size),
+				DirectX::XMFLOAT3(grid, 0.0f,-size),
+			};
+			Geometory::AddLine(pos[0], pos[1], lineColor);
+			pos[0].x = pos[1].x = -grid;
+			Geometory::AddLine(pos[0], pos[1], lineColor);
+			pos[0].x = size;
+			pos[1].x = -size;
+			pos[0].z = pos[1].z = grid;
+			Geometory::AddLine(pos[0], pos[1], lineColor);
+			pos[0].z = pos[1].z = -grid;
+			Geometory::AddLine(pos[0], pos[1], lineColor);
+		}
+		// 軸
+		Geometory::AddLine(DirectX::XMFLOAT3(0, 0, 0), DirectX::XMFLOAT3(size, 0, 0), DirectX::XMFLOAT4(1, 0, 0, 1));
+		Geometory::AddLine(DirectX::XMFLOAT3(0, 0, 0), DirectX::XMFLOAT3(0, size, 0), DirectX::XMFLOAT4(0, 1, 0, 1));
+		Geometory::AddLine(DirectX::XMFLOAT3(0, 0, 0), DirectX::XMFLOAT3(0, 0, size), DirectX::XMFLOAT4(0, 0, 1, 1));
+		Geometory::AddLine(DirectX::XMFLOAT3(0, 0, 0), DirectX::XMFLOAT3(-size, 0, 0), DirectX::XMFLOAT4(0, 0, 0, 1));
+		Geometory::AddLine(DirectX::XMFLOAT3(0, 0, 0), DirectX::XMFLOAT3(0, 0, -size), DirectX::XMFLOAT4(0, 0, 0, 1));
 
-	Geometory::DrawLines();
+		Geometory::DrawLines();
 
-	// カメラの値
-	static bool camAutoSwitch = false;
-	static bool camUpDownSwitch = true;
-	static float camAutoRotate = DirectX::XMConvertToRadians(-40.0f);
-	if (IsKeyTrigger(VK_RETURN)) {
-		camAutoSwitch ^= true;
-	}
-	if (IsKeyTrigger(VK_SPACE)) {
-		camUpDownSwitch ^= true;
-	}
+		// カメラの値
+		static bool camAutoSwitch = false;
+		static bool camUpDownSwitch = true;
+		static float camAutoRotate = DirectX::XMConvertToRadians(-40.0f);
+		if (IsKeyTrigger(VK_RETURN)) {
+			camAutoSwitch ^= true;
+		}
+		if (IsKeyTrigger(VK_SPACE)) {
+			camUpDownSwitch ^= true;
+		}
 
-	DirectX::XMVECTOR camPos;
-	if (camAutoSwitch) {
-		camAutoRotate -= 0.01f;
-	}
-	camPos = DirectX::XMVectorSet(
-		-sinf(camAutoRotate) * 5.0f,
-		3.5f * (camUpDownSwitch ? 1.0f : -1.0f),
-		-cosf(camAutoRotate) * 5.0f,
-		0.0f);
+		DirectX::XMVECTOR camPos;
+		if (camAutoSwitch) {
+			camAutoRotate -= 0.01f;
+		}
+		camPos = DirectX::XMVectorSet(
+			-sinf(camAutoRotate) * 5.0f,
+			3.5f * (camUpDownSwitch ? 1.0f : -1.0f),
+			-cosf(camAutoRotate) * 5.0f,
+			0.0f);
 
-	// ジオメトリ用カメラ初期化
-	DirectX::XMFLOAT4X4 mat[2];
-	DirectX::XMStoreFloat4x4(&mat[0], DirectX::XMMatrixTranspose(
-		DirectX::XMMatrixLookAtLH(
-			camPos,
-			DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f),
-			DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f)
-		)));
-	DirectX::XMStoreFloat4x4(&mat[1], DirectX::XMMatrixTranspose(
-		DirectX::XMMatrixPerspectiveFovLH(
-			DirectX::XMConvertToRadians(60.0f), (float)SCREEN_WIDTH / SCREEN_HEIGHT, 0.1f, 1000.0f)
-	));
-	Geometory::SetView(mat[0]);
-	Geometory::SetProjection(mat[1]);
+		// ジオメトリ用カメラ初期化
+		DirectX::XMFLOAT4X4 mat[2];
+		DirectX::XMStoreFloat4x4(&mat[0], DirectX::XMMatrixTranspose(
+			DirectX::XMMatrixLookAtLH(
+				camPos,
+				DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 0.0f),
+				DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f)
+			)));
+		DirectX::XMStoreFloat4x4(&mat[1], DirectX::XMMatrixTranspose(
+			DirectX::XMMatrixPerspectiveFovLH(
+				DirectX::XMConvertToRadians(60.0f), (float)SCREEN_WIDTH / SCREEN_HEIGHT, 0.1f, 1000.0f)
+		));
+		Geometory::SetView(mat[0]);
+		Geometory::SetProjection(mat[1]);
+	}
 #endif
+	
+	// 現在のシーンとフェードを描画
+	DrawSceneManager();
 
-	g_pScene->RootDraw();
 	EndDrawDirectX();
 }
 
