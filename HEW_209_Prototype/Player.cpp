@@ -5,10 +5,12 @@
 #include "ShaderList.h"
 
 constexpr float g_MinimumSpeed = METER(3.0f) / FPS; //最低限速度
+constexpr float g_MaximumSpeed = METER(200.0f * 1000) / (FPS * 60 * 60); //最高速度
 bool g_bEscape = false; // 獲物が逃走したときの移動フラグ
 bool g_bEscapeTurn = false;
 bool g_bCatch = false;
 float g_CatchStartPosZ = 0.0f;
+
 //float g_MoveByWindX;
 
 Player::Player()
@@ -30,6 +32,8 @@ Player::Player()
 	, m_fBlinkCount(0.0f) // 点滅切り替え時間
 	, m_isVisible(true) // 表示状態
 	, m_playerParticle() // プレイヤーパーティクル
+	, m_fMaxSpeedTimer(0.0f)
+	, m_bMaxSpeedReached(false)
 {
 
 	// プレイヤーの当たり判定サイズ
@@ -58,9 +62,7 @@ Player::~Player()
 
 void Player::Update()
 {
-	//if (g_bCatch)
-	//	return;
-	// 
+
 	   // 捕獲演出中
 	if (g_bCatch)
 	{
@@ -85,10 +87,11 @@ void Player::Update()
 	// プレイヤー前進（仮）
 	m_pos.z += m_moveSpeed.z;
 	// スピードが上がっていたら徐々に減速
-	if (m_moveSpeed.z > g_MinimumSpeed)
+	ControlSpeed();
+	/*if (m_moveSpeed.z > g_MinimumSpeed)
 	{
 		m_moveSpeed.z -= METER(0.1f) / FPS;
-	}
+	}*/
 
 	// デバック
 	if(1)
@@ -430,17 +433,33 @@ void Player::AddSpeed(float x, float y, float z) //速度変更
 {
 	float minSpeed = METER(20.0f * 1000) / (FPS * 60 * 60); //最低速度
 	float maxSpeed = METER(200.0f * 1000) / (FPS * 60 * 60);//最高速度(200で約80表示になる...?)
-	if (m_moveSpeed.z + z * 2 >= minSpeed)
+	/*if (m_moveSpeed.z + z * 2 >= minSpeed)
 	{
 		m_moveSpeed.x += x;
 		m_moveSpeed.y += y;
 		m_moveSpeed.z += z;
-	}
+	}*/
+
+	m_moveSpeed.x += x;
+	m_moveSpeed.y += y;
+	m_moveSpeed.z += z;
 
 	// 最高速度を超えないようにする
 	if (m_moveSpeed.z > maxSpeed)
 	{
 		m_moveSpeed.z = maxSpeed;
+	}
+
+	// 最低速度を下回らないようにする
+	if (m_moveSpeed.z < g_MinimumSpeed)
+	{
+		m_moveSpeed.z = g_MinimumSpeed;
+	}
+
+	// 最高速度を超えないようにする
+	if (m_moveSpeed.z > g_MaximumSpeed)
+	{
+		m_moveSpeed.z = g_MaximumSpeed;
 	}
 }
 
@@ -557,6 +576,47 @@ void Player::StartCatch()
 	m_pos.z += METER(8.0f) / FPS;*/
 }
 
+void Player::ControlSpeed()
+{
+	// 最高速度に到達したら
+	if (m_moveSpeed.z >= g_MaximumSpeed)
+	{
+		m_moveSpeed.z = g_MaximumSpeed;
+		m_bMaxSpeedReached = true;
+	}
+
+	// 最高速度を1秒間維持
+	if (m_bMaxSpeedReached)
+	{
+		m_fMaxSpeedTimer += 1.0f / FPS;
+
+		// 1秒経過したら減速開始
+		if (m_fMaxSpeedTimer >= 0.5f)
+		{
+			m_bMaxSpeedReached = false;
+		}
+	}
+	else
+	{
+		// スピードが上がっていたら徐々に減速
+		if (m_moveSpeed.z > g_MinimumSpeed)
+		{
+			// 現在の速度の割合
+			float speedRate = m_moveSpeed.z / g_MaximumSpeed;
+
+			// 速度が速いほど減速量を大きくする
+			float deceleration = METER(0.1f) * speedRate;
+
+			m_moveSpeed.z -= deceleration / FPS;
+
+			// 最低速度を下回らないようにする
+			if (m_moveSpeed.z < g_MinimumSpeed)
+			{
+				m_moveSpeed.z = g_MinimumSpeed;
+			}
+		}
+	}
+}
 //void Player::SetMoveByWindX(float movementX)
 //{
 //	g_MoveByWindX = movementX;

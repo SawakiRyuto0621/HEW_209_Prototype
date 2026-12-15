@@ -22,6 +22,8 @@ private:
 	float m_fBlinkTimer; // 点滅時間
 	float m_fBlinkCount; // 点滅切り替え時間
 	bool m_isVisible;    // 表示状態
+	float m_fMaxSpeedTimer; // 最高速度維持時間
+	bool m_bMaxSpeedReached; // 最高速度到達フラグ
 	//DirectX::XMFLOAT3 m_fSpeed;		// Playerの速度を取得(現在は主にX)
 	PlayerParticle m_playerParticle; // プレイヤーパーティクル
 	Collision::Box m_collision;			//ボックスの当たり判定情報
@@ -52,6 +54,7 @@ public:
 	bool IsBlink();		//点滅中フラグ
 	void StartEscape(float targetZ); // 獲物が逃げられたときの移動処理
 	void StartCatch(); // 捕獲時の移動処理
+	void ControlSpeed(); // 減少処理
 	//void SetMoveByWindX(float movementX);
 	//float GetMoveByWindX();
 };

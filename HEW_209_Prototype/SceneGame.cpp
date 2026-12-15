@@ -35,7 +35,7 @@ using namespace std;
 constexpr float AddSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60); // 横風と同じ向きでの加速度
 constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60); // 逆向きの減速度
 constexpr float TreeBoostSpeed = 80.0f * 1000.0f / (FPS * 60 * 60);
-constexpr float TreeDevideSpeed = -1.0f * (METER(10.0f) * 100 / FPS); //（変更する時教えて）
+constexpr float TreeDevideSpeed = -1.0f * (METER(5.0f) * 0.5f / FPS); //（変更する時教えて）
 constexpr float chipLength = StageChip::Length();	// マップチップの長さ（Z方向）
 constexpr float WindPullPlayerX = METER(20.0f) / FPS;
 bool g_bEscapeFlag = false; // 敗北演出フラグ
@@ -97,9 +97,9 @@ static int playFrames = 0;
 // マップを増やす場合はここに追記する
 const char* NormalMaps[] =
 {
-	"Maps/map.csv",
-	"Maps/map2.csv",
-	"Maps/map3.csv",
+	"Maps/karimap.csv",
+	"Maps/karimap2.csv",
+	"Maps/karimap3.csv",
 };
 //==================================
 
