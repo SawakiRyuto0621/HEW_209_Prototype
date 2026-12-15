@@ -38,7 +38,7 @@ void CameraPlayer::Update()
     {
         if (m_bEscapeCameraMove)
         {
-            float speed = METER(18.0f) / FPS;
+            float speed = METER(10.0f) / FPS;
 
             if (m_pos.z < m_escapeTargetZ)
             {
@@ -176,7 +176,7 @@ void CameraPlayer::SetEscapeCamera(float bushZ)
     m_escapeStartZ = m_pos.z;
 
     // ƒJƒƒ‰‚Ì’âŽ~ˆÊ’u
-    m_escapeTargetZ = bushZ - 20.0f;
+    m_escapeTargetZ = bushZ - 28.0f;
 
     // –Î‚Ý•ûŒü‚ðŒ©‚é
     m_look.x = 0.0f;

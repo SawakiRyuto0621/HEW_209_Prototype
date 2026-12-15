@@ -20,7 +20,7 @@ Prey::Prey()
 	// Šl•¨‚Ìƒ‚ƒfƒ‹(‰¼)
 	m_pModel = new Model();
 	//m_pModel = new Model();
-
+	g_bEscapeStart = false;
 	if (!m_pModel->Load("Assets/Model/character_duck.fbx", 1.0f)) {
 		MessageBox(NULL, "character_duck.fbx", "error", MB_OK);
 	}

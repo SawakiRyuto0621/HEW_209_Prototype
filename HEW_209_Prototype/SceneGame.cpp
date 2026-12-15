@@ -535,8 +535,8 @@ void SceneGame::Update()
 	WindtoPlayer(); // 風で加速の判定
 
 	// 捕獲・逃走がまだ確定していない場合のみ判定
-	if (!g_bCatchFlag &&
-		!g_bEscapeFlag &&
+	if (/*!g_bCatchFlag &&
+		!g_bEscapeFlag &&*/
 		m_pUI->GetTimer()->GetTimer() <= 0.0f)
 	{
 		g_bEscapeFlag = true;
@@ -647,7 +647,7 @@ void SceneGame::Update()
 		resultFrames++;
 
 		// 3秒間演出を見せてからリザルトへ移動
-		if (resultFrames >= FPS * 3)
+		if (resultFrames >= FPS * 6)
 		{
 			RequestScene(SCENE_RESULT);
 		}
