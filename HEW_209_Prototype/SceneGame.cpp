@@ -35,11 +35,12 @@ using namespace std;
 constexpr float AddSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60); // 横風と同じ向きでの加速度
 constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60); // 逆向きの減速度
 constexpr float TreeBoostSpeed = 80.0f * 1000.0f / (FPS * 60 * 60);
-constexpr float TreeDevideSpeed = -1.0f * (METER(5.0f) * 0.5f / FPS); //（変更する時教えて）
+constexpr float TreeDevideSpeed = -1.0f * (METER(5.0f) * 1.5f / FPS); //（変更する時教えて）
 constexpr float chipLength = StageChip::Length();	// マップチップの長さ（Z方向）
 constexpr float WindPullPlayerX = METER(20.0f) / FPS;
 bool g_bEscapeFlag = false; // 敗北演出フラグ
 bool g_bCatchFlag = false;  // 捕獲演出フラグ
+bool g_bHitTree = false;
 int NormalMapCount = 0; // NormalMapCountを初期化
 
 namespace
@@ -1058,6 +1059,9 @@ void SceneGame::TreeCrach()
 	const auto& playerBox =
 		m_pPlayer->GetCollisionBox();
 
+	// 現在のフレームの衝突判定
+	bool hitTree = m_treeManager.CheckCollision(m_stageChips, playerBox);
+
 	// 木の衝突判定を取得
 	m_hitTreeThisFrame =
 		m_treeManager.CheckCollision(
@@ -1066,7 +1070,9 @@ void SceneGame::TreeCrach()
 		);
 
 	// 木に衝突した場合の処理
-	if (m_hitTreeThisFrame)
+	/*if (m_hitTreeThisFrame)
+	{*/
+	if(hitTree && !g_bHitTree)
 	{
 		m_pPlayer->AddSpeed(
 			0.0f,
@@ -1077,6 +1083,8 @@ void SceneGame::TreeCrach()
 		// 木に衝突したことを示す点滅演出を開始する
 		m_pPlayer->StartBlink();
 	}
+	// 現在のフレームの衝突状態を保存
+	g_bHitTree = hitTree;
 }
 
 void SceneGame::BushAppear()
