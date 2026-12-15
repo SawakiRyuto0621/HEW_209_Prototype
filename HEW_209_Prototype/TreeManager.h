@@ -72,7 +72,7 @@ public:
     void DrawWind(const std::vector<StageChip*>& chips, float playerZ);
 
     // StageChipに配置されている木を描画する
-    void Draw(const std::vector<StageChip*>& chips);
+    void Draw(const std::vector<StageChip*>& chips, float playerZ);
 
     // プレイヤーと木の衝突判定
     bool CheckCollision(

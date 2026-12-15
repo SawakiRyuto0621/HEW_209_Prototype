@@ -17,7 +17,9 @@
 #include "Texture.h"
 #include "Shader.h"
 #include <memory>
-#include <vector>
+#include <functional> // 読み込み処理の関数管理
+#include <vector>     // 読み込み処理の一覧管理
+#include <cstddef>    // std::size_t
 
 //#include "Stone.h"
 //#include "StoneManager.h"
@@ -27,7 +29,6 @@ class UI;
 class Background;
 class StartCount;
 class WindAura;
-class FadeOld;
 class ScreenBlur;
 
 class SceneGame : public Scene
@@ -49,7 +50,6 @@ private:
 	Bush* m_pBush; // 茂み
 	StartCount* m_pStartCount;
 	WindAura* m_pWindAura;
-	FadeOld* m_pFadeOld;
 	StageChip* m_pStageChip;
 	vector<StageChip*> m_stageChips;
 	ScreenBlur* m_ScreenBlur;	// 画面ブラー
@@ -68,8 +68,24 @@ private:
 	XAUDIO2_BUFFER* m_WindSE;
 
 public:
-	SceneGame();
+	// 読み込み方法
+	enum class LoadMode
+	{
+		Immediate, // 一括読み込み
+		Staged     // 分割読み込み
+	};
+	
+	explicit SceneGame(LoadMode mode = LoadMode::Immediate); // コンストラクタ
 	~SceneGame();
+
+	void LoadNext();// 次の初期化処理を1件実行
+	float LoadProgress() const; // 読み込み進捗率を取得
+	bool IsReady() const; // すべての読み込みが完了したか
+	bool LoadFailed() const// 読み込みに失敗したか
+	{
+		return m_loadFailed;
+	}
+
 	//bool Init();
 	void Update() final;
 	void Draw() final;
@@ -98,6 +114,11 @@ private:
 	int m_treeBoostElapsedFrames = -1; // -1 は再生停止中
 	std::unique_ptr<PixelShader> m_treeBoostShader;
 	std::vector<DirectX::XMFLOAT3> m_treeBoostPath;// 加速中のプレイヤーの飛行軌跡
+
+	// 分割ロード管理
+	std::vector<std::function<void()>> m_loadTasks;// 初期化処理を登録する配列
+	std::size_t m_loadedCount = 0;// 読み込みが完了した処理数
+	bool m_loadFailed = false;// 読み込み失敗フラグ
 
 };
 

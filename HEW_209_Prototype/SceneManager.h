@@ -1,24 +1,7 @@
-#pragma once
+ï»¿#pragma once
 
-enum SceneState { SCENE_TITLE, SCENE_GAME, SCENE_RESULT };
-
-// ƒQ[ƒ€I—¹‚Ìî•ñ
-struct ResultData
-{
-    bool isSuccess = false;  // •ßŠl¬Œ÷
-    float clearTime = 0.0f; // •ßŠl‚Ü‚Å‚ÌŒo‰ßŠÔ
-    float remainTime = 0.0f;// c‚èŠÔ
-    char rank = '-';        // •]‰¿ƒ‰ƒ“ƒN
-};
-
-// ƒŠƒUƒ‹ƒgî•ñ‚Ì•Û‘¶
-void SetResultData(
-    bool success,
-    float clearTime,
-    float remainTime);
-
-// ƒŠƒUƒ‹ƒgî•ñ‚Ìæ“¾
-const ResultData& GetResultData();
+// æ—¢å­˜ã®ã‚·ãƒ¼ãƒ³ç•ªå·ã‚’ä¿ã¤ãŸã‚ãƒ­ãƒ¼ãƒ‰ç”»é¢ã¯æœ«å°¾ã«è¿½åŠ ã€‚
+enum SceneState { SCENE_TITLE, SCENE_GAME, SCENE_RESULT, SCENE_LOADING };
 
 bool InitSceneManager();
 void UninitSceneManager();
@@ -26,6 +9,19 @@ void UpdateSceneManager();
 void DrawSceneManager();
 SceneState GetCurrentScene();
 
-// XV’†‚ÉƒV[ƒ“‚ğ”jŠü‚µ‚È‚¢‚æ‚¤A‚±‚±‚Å‚Í‘JˆÚæ‚¾‚¯‚ğ—\–ñ‚·‚éB
+// ã‚²ãƒ¼ãƒ é–‹å§‹æ™‚ã®ãƒ•ã‚§ãƒ¼ãƒ‰ä¸­ã ã‘ true ã‚’è¿”ã™ã€‚
+bool IsGameOpening();
+
+// æ›´æ–°ä¸­ã«ã‚·ãƒ¼ãƒ³ã‚’ç ´æ£„ã—ãªã„ã‚ˆã†ã€ã“ã“ã§ã¯é·ç§»å…ˆã ã‘ã‚’äºˆç´„ã™ã‚‹ã€‚
 void RequestScene(SceneState next);
 
+// Game ã®ç ´æ£„å¾Œã‚‚å¿…è¦ãªå€¤ã ã‘ã‚’ä¿æŒã™ã‚‹ã€‚
+struct ResultData
+{
+    bool isSuccess=false;
+    float clearTime=0;
+    float remainTime=0;
+    char rank='-';
+};
+void SetResultData(bool success,float clearTime,float remainTime);
+const ResultData& GetResultData();

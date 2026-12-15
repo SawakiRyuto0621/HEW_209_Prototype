@@ -14,6 +14,39 @@ namespace
 {
     // パーティクルを処理する距離
     constexpr float WindVisibleDistance = 80.0f;
+
+    // 両端の木の描画密度
+    // 1：通常、2：2倍、3：3倍
+    constexpr int EdgeTreeDensity = 3;
+
+    // 不正な密度設定を防止
+    static_assert(EdgeTreeDensity >= 1, "Invalid edge tree density");
+
+    // マップ中央から左右の端までの距離
+    constexpr float MapHalfWidth =
+        (StageChip::Columns - 1) * StageChip::PitchX() * 0.5f;
+
+    // 座標判定の浮動小数点誤差を許容
+    constexpr float EdgePositionTolerance = 0.01f;
+
+    // 背景用の木を追加する間隔
+    constexpr float EdgeTreeSpacing =
+        StageChip::Length() / StageChip::Rows / EdgeTreeDensity;
+
+    // 現在のチップを基準に、前後に描画する枚数を指定する
+    constexpr int DrawChipsBehind = 1;
+    constexpr int DrawChipsAhead = 3;
+
+    // チップの先頭Zを基準に判定するため、再配置後の配列順に依存しない
+    bool IsTreeChipVisible(float chipZ, float playerZ)
+    {
+        constexpr float length = StageChip::Length();
+
+        // プレイヤーが次のチップに入った瞬間に描画範囲を切り替える
+        const float firstPlayerZ = chipZ - DrawChipsAhead * length;
+        const float endPlayerZ = chipZ + (DrawChipsBehind + 1) * length;
+        return firstPlayerZ <= playerZ && playerZ < endPlayerZ;
+    }
 }
 
 // 描画に使う頂点と同じ座標系で、モデルごとに初回だけ測定する。
@@ -375,7 +408,7 @@ void TreeManager::DrawWind(const std::vector<StageChip*>& chips, float playerZ)
 }
 
 // StageChipに配置された木の描画
-void TreeManager::Draw(const std::vector<StageChip*>& chips)
+void TreeManager::Draw(const std::vector<StageChip*>& chips, float playerZ)
 {
     // 木を描画する前のラスタライザー設定を保存
     ID3D11DeviceContext* context = GetContext();
@@ -399,13 +432,40 @@ void TreeManager::Draw(const std::vector<StageChip*>& chips)
         // チップのワールドZ座標を取得
         const float chipZ = chip->GetPosZ();
 
+        // 範囲外なら木の取得とチップ内の全描画を省略する
+        if (!IsTreeChipVisible(chipZ, playerZ))
+        {
+            continue;
+        }
+
         // チップに配置されている木を取得
         const auto& trees = chip->GetTrees();
 
         // チップ内の木を描画
         for (const auto& tree : trees)
         {
+            // CSVに配置された通常の木を描画
             DrawTree(tree, chipZ);
+
+            // 木のX座標を取得
+            const float x = tree.GetWorldPos(chipZ).x;
+
+            // 左右の端にある木以外は追加描画しない
+            if (std::abs(std::abs(x) - MapHalfWidth) > EdgePositionTolerance)
+            {
+                continue;
+            }
+
+            // 左右の端の木だけZ方向の隙間を埋める
+            for (int i = 1; i < EdgeTreeDensity; ++i)
+            {
+                // 追加描画する木の移動量を計算
+                const float offsetZ =
+                    EdgeTreeSpacing * static_cast<float>(i);
+
+                // 描画のみ追加し、衝突判定は増やさない
+                DrawTree(tree, chipZ - offsetZ);
+            }
         }
     }
 

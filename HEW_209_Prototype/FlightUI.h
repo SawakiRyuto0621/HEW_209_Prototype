@@ -1,6 +1,5 @@
-﻿// タイトルとリザルトで共有する 2D 描画処理。
+﻿// 【FlightUI】タイトルとリザルトで共有する 2D 描画処理。
 // シーン生成時に Load または Label で画像を用意し、毎フレーム Image または Text で表示する。
-
 #pragma once
 #include "Sprite.h"
 #include "Texture.h"
@@ -24,7 +23,8 @@ inline bool Load(Texture& t,const char* path)
 // 【Label】str はワイド文字列。width と height は生成画像の大きさ、px はフォントの高さ。
 // 表示サイズは後で Text に指定する。生成時に余白が足りないと長い文字列が切れる。
 // フォントを初期化時に一度だけ白い透過テクスチャへ変換する。
-inline void Label(Texture& t,const wchar_t* str,int width,int height,int px)
+inline void Label(Texture& t,const wchar_t* str,int width,int height,int px,
+    const wchar_t* face=L"Segoe UI")
 {
     // 画面に直接書き込まず、メモリ上で文字を描くためのデバイスコンテキストを作成する。
     HDC dc=CreateCompatibleDC(nullptr);
@@ -39,9 +39,9 @@ inline void Label(Texture& t,const wchar_t* str,int width,int height,int px)
     // data は作成したビットマップの画素を CPU から読み書きするためのポインタ。
     void* data=nullptr;
     HBITMAP bmp=CreateDIBSection(dc,&info,DIB_RGB_COLORS,&data,nullptr,0);
-    // Segoe UI の太字・斜体を使用する。輪郭の中間色を後で透明度として利用する。
+    // 指定フォント（既定は Segoe UI）の太字・斜体を使用する。輪郭の中間色を後で透明度として利用する。
     HFONT font=CreateFontW(-px,0,0,0,FW_BOLD,TRUE,FALSE,FALSE,DEFAULT_CHARSET,
-        OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,ANTIALIASED_QUALITY,DEFAULT_PITCH,L"Segoe UI");
+        OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,ANTIALIASED_QUALITY,DEFAULT_PITCH,face);
     if (bmp && data && font)
     {
         // 使用中の GDI オブジェクトを保存し、処理後に元に戻せるようにする。

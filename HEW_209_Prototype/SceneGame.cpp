@@ -13,7 +13,6 @@ using namespace std;
 #include "Background.h"
 #include "StartCount.h"
 #include "WindAura.h"
-#include "FadeOld.h"
 #include "ScreenBlur.h"
 #include "Sound.h"
 #include <cwchar>
@@ -77,15 +76,21 @@ namespace
 	// 2枚目のリングの発生間隔（0.15秒）
 	constexpr int RingDelay = FPS * 15 / 100;
 
+	// 1枚目のリングの強さ
+	constexpr float RingMainStrength = 1.0f;//0.70f;
+	// 2枚目のリングの強さ
+	constexpr float RingSubStrength = 0.5f;//0.35f;
+
 	// 2D描画用の画面サイズ
 	constexpr float Scene2DWidth = 1600.0f;
 	constexpr float Scene2DHeight = 900.0f;
 }
 
 // テスト用
-static bool fadingOut = false;
-static bool fadingIn = false;
-static bool fadedIn = false;
+//static bool fadingOut = false;
+//static bool fadingIn = false;
+//static bool fadedIn = false;
+
 // 捕獲・逃走演出の経過フレーム数
 static int resultFrames = 0;
 // ゲーム開始からの経過フレーム数
@@ -103,12 +108,12 @@ const char* NormalMaps[] =
 };
 //==================================
 
-SceneGame::SceneGame()
+SceneGame::SceneGame(LoadMode mode)
 	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pCameraPlayer(nullptr), m_pGround{nullptr, nullptr, nullptr}, m_pModel(nullptr)
 	, m_pStage(nullptr), m_pPrey(nullptr)/*, m_pStone(nullptr) */, m_pCabin(nullptr),m_pUI(nullptr)
 	, m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_ScreenBlur(nullptr)
 	, m_blurPower(0.0f), m_isBoostBlur(false), m_prevPlayerPos{ 0.0f, 0.0f, 0.0f }, m_hitTreeThisFrame(false)
-	, m_treeManager(), m_pFadeOld(nullptr), m_pSpeaker(nullptr), m_GameBGM(nullptr), m_WindSE(nullptr), m_bPerformanceMap(false)
+	, m_treeManager(), m_pSpeaker(nullptr), m_GameBGM(nullptr), m_WindSE(nullptr), m_bPerformanceMap(false)
 	, m_nextMapIndex(0), m_pEscapeChip{ nullptr, nullptr, nullptr}
 {
 	// Scene管理
@@ -117,192 +122,256 @@ SceneGame::SceneGame()
 	g_bEscapeFlag = false;
 
 	// フェード状態の初期化
-	fadingIn = false;
-	fadedIn = false;
+	//fadingIn = false;
+	//fadedIn = false;
 
 	// リザルト遷移時間の初期化
 	resultFrames = 0;
 	// ゲーム開始からの経過フレーム初期化
 	playFrames = 0;
 
-	for (int i = 0; i < 3; i++)
+	// 地面の読み込み
+	// 地面の配置・サイズ設定
+	constexpr float GroundSpacing = METER(200.0f);
+	constexpr float GroundWidth = 60.0f;
+	constexpr float GroundThickness = 0.5f;
+	constexpr float GroundY = -0.4f;
+
+	// 配列から地面の枚数を取得
+	constexpr int GroundCount = sizeof(m_pGround) / sizeof(m_pGround[0]);
+	for (int i = 0; i < GroundCount; ++i)
 	{
-		m_pGround[i] = new Ground;
-		m_pGround[i]->SetPos(0.0f, -0.4f, i * METER(200.0f));
-		m_pGround[i]->SetScale(60.0f, 0.5f, 200.0f);
+		// 地面を1枚ずつ読み込む
+		m_loadTasks.emplace_back([this, i]()
+			{
+				m_pGround[i] = new Ground();
+				m_pGround[i]->SetPos(0.0f,GroundY,i * GroundSpacing);
+				m_pGround[i]->SetScale(GroundWidth,GroundThickness,GroundSpacing);
+			});
 	}
 
-	m_pCamera = new CameraDebug();
-	//CameraPlayer* pCamera = new CameraPlayer();
-	//pCamera = new CameraPlayer();
-	m_pPlayer = new Player();
-	m_pPlayer->SetPos({ 0.0f, 1.5f, 0.0f });
-	m_pPlayer->SetScale(1.5f, 3.0f, 1.0f);
-	//m_pPlayer->SetScale(1.0f, 1.0f, 1.0f);
+	// プレイヤー・カメラの読み込み
+	m_loadTasks.emplace_back([this]()
+	{
+		// プレイヤーの初期設定
+		constexpr float StartAltitude = 1.5f;
+		const DirectX::XMFLOAT3 playerScale ={1.5f, 3.0f, 1.0f};
+		// プレイヤー生成
+		m_pPlayer = new Player();
+		m_pPlayer->SetPos({0.0f, StartAltitude, 0.0f});
+		m_pPlayer->SetScale(playerScale.x,playerScale.y,playerScale.z);
 
-	m_pCameraPlayer = new CameraPlayer();
+		// プレイヤーカメラ生成
+		m_pCameraPlayer = new CameraPlayer();
 
-	// カメラにプレイヤーを設定
-	m_pCameraPlayer->SetPlayer(m_pPlayer);
+		// 追従対象を設定
+		m_pCameraPlayer->SetPlayer(m_pPlayer);
 
-	if (m_pCamera) {
-		delete m_pCamera;
-		m_pCamera = nullptr;
-	}
-	// Camera型のポインタにも設定
-	m_pCamera = m_pCameraPlayer;
+		m_pCamera = m_pCameraPlayer;
 
-	m_pStage = new Stage();
+		// 最初の描画に備えてカメラを更新
+		m_pCamera->Update();
+	});
 
+	// ステージの読み込み
+	m_loadTasks.emplace_back([this]()
+	{
+		m_pStage = new Stage();
+	});
+
+	// 木の共有モデルの読み込み
+	m_loadTasks.emplace_back([this]()
+	{
+		// 木のモデルとテクスチャを初期化
+		if (!m_treeManager.Initialize())
+		{
+			m_loadFailed = true;
+
+			MessageBoxA(nullptr,"Tree Manager Initialization Failed","Error",MB_OK);
+		}
+	});
+	
 	// UI
 	m_pUI = new UI();
 
 	// プレイヤーの当たり判定幅を取得
 	// 加速ペアの生成に使用する
-	const float playerWidth = m_pPlayer->GetCollisionBox().size.x;
+	//const float playerWidth = m_pPlayer->GetCollisionBox().size.x;
 
-	// 木の共有モデルを初期化する
-	if (!m_treeManager.Initialize())
-	{
-		MessageBoxA(nullptr,"Tree Manager Initialization Failed","Error",MB_OK);
-	}
-
+	// 通常マップの分割読み込み
+	// 登録されている通常マップの枚数を取得
 	NormalMapCount =
 		sizeof(NormalMaps) / sizeof(NormalMaps[0]);
 
+	// マップごとに読み込み処理を登録
 	for (int i = 0; i < NormalMapCount; i++)
 	{
-		StageChip* chip = new StageChip();
+		// 配列内のファイルパスを取得
+		const char* path = NormalMaps[i];
 
-		if (!chip->LoadMap(NormalMaps[i], playerWidth))
+		// ファイルパスを値で保持して処理を登録
+		m_loadTasks.emplace_back([this, path]()
 		{
-			delete chip;
-			continue;
-		}
+			// プレイヤーの当たり判定幅を取得
+			// 加速ペアの生成に使用する
+			const float playerWidth =
+				m_pPlayer->GetCollisionBox().size.x;
 
-		chip->SetPosZ(
-			static_cast<float>(m_stageChips.size()) * chipLength
-		);
+			// マップチップの生成
+			StageChip* chip = new StageChip();
 
-		m_stageChips.push_back(chip);
+			// CSVファイルの読み込み
+			if (!chip->LoadMap(path, playerWidth))
+			{
+				// 読み込み失敗時は生成したチップを解放
+				delete chip;
+				return;
+			}
+
+			// 登録済みのマップ枚数から配置位置を決定
+			chip->SetPosZ(
+				static_cast<float>(m_stageChips.size())
+				* chipLength
+			);
+
+			// 読み込みに成功したマップを登録
+			m_stageChips.push_back(chip);
+		});
 	}
 
 	// 最初に再読み込みするのは map.csv
 	m_nextMapIndex = 0;
-	/*const char* PerformanceMaps[] =
-	{
-		"Maps/EscapeMap.csv",
-		"Maps/EscapeMap2.csv",
-	};*/
-
-	/*for (int i = 0; i < 3; i++)
-	{
-		StageChip* chip = new StageChip();
-
-		if (!chip->LoadMap(maps[i], playerWidth))
-		{
-			delete chip;
-			continue;
-		}
-
-		chip->SetPosZ(
-			static_cast<float>(m_stageChips.size()) * chipLength
-		);
-
-		m_stageChips.push_back(chip);
-	}*/
-
-	// 登録されているマップを順番に生成する
-	//for (const char* path : maps)
-	//{
-	//	// マップチップを生成
-	//	StageChip* chip = new StageChip();
-
-	//	// CSVを読み込み、木・石・加速エリアを生成する
-	//	if (!chip->LoadMap(path, playerWidth))
-	//	{
-	//		// 読み込みに失敗したファイル名を表示する
-	//		MessageBoxA(nullptr, path, "Invalid 10x12 map or boost gate", MB_OK);
-
-	//		// 生成に失敗したチップを解放する
-	//		delete chip;
-	//		continue;
-	//	}
-
-	//	// 読み込みに成功したチップを60m間隔で配置する
-	//	chip->SetPosZ(static_cast<float>(m_stageChips.size()) * chipLength);
-
-	//	// 生成したチップを管理配列に登録する
-	//	m_stageChips.push_back(chip);
-	//}
-	//}
-
-	//===============================
 
 	// 獲物オブジェクト
-	m_pPrey = new Prey();
-	m_pPrey->SetPos(m_pPlayer);
-	m_pPrey->SetScale(1.25f, 1.25f, 1.25f);
-
-	//// 石のオブジェクト
-	//m_pStone = new Stone;
-	//m_pStone->SetPos(3.0f, 0.3f, 3.0f);
-	//m_pStone->SetScale(0.5f, 0.5f, 0.5f);
-	//const std::vector<DirectX::XMFLOAT3> stonePosList = {
-	//	{  3.0f, 0.3f,  3.0f },
-	//	{ -4.0f, 0.3f, 15.0f },
-	//	{  5.5f, 0.3f, 32.0f },
-	//	{ -2.5f, 0.3f, 55.0f },
-	//};
-	//Stone::CreateStones(m_pStones, stonePosList);
-
-	// 小屋（仮）
-	m_pCabin = new Cabin();
-	m_pCabin->SetPos(15.0f, 0.0f, 10.0f);
-	m_pCabin->SetScale(1.0f, 1.0f, 1.0f);
-
-
-	// Backgroung
-	m_pBg = new Background();
-
-	// 茂み
-	m_pBush = new Bush();
-	m_pBush->SetPos(0.0f, 0.0f, 0.0f);
-	m_pBush->SetScale(60.0f, 2.0f, 40.0f);
-	m_pBush->SetTimer(m_pUI->GetTimer());
-
-	// StartCount
-	m_pStartCount = new StartCount();
-
-	// WindAura
-	m_pWindAura = new WindAura();
-
-	// Fade(まだ前期の仕様)
-	m_pFadeOld = new FadeOld();
-	m_pFadeOld->Start(0.0f, true); // FadeOut Skipで2.0 -> 0.0
-
-	fadingOut = true;
-
-	// 画面ブラー
-	m_ScreenBlur = new ScreenBlur();
-
-	if (!m_ScreenBlur->Init())
+	m_loadTasks.emplace_back([this]()
 	{
-		delete m_ScreenBlur;
-		m_ScreenBlur = nullptr;
+		// マップが1枚も生成されていない場合
+		if (m_stageChips.empty())
+		{
+			m_loadFailed = true;
+			return;
+		}
+
+		// 獲物の大きさ
+		constexpr float PreyScale = 1.25f;
+
+		// 獲物生成
+		m_pPrey = new Prey();
+
+		m_pPrey->SetPos(m_pPlayer);
+
+		m_pPrey->SetScale(
+			PreyScale,
+			PreyScale,
+			PreyScale);
+	});
+
+	// 小屋の読み込み
+	m_loadTasks.emplace_back([this]()
+	{
+		constexpr float CabinX = 15.0f;
+		constexpr float CabinZ = 10.0f;
+
+		m_pCabin = new Cabin();
+
+		m_pCabin->SetPos(CabinX, 0.0f, CabinZ);
+		m_pCabin->SetScale(1.0f, 1.0f, 1.0f);
+	});
+
+	// 背景の読み込み
+	m_loadTasks.emplace_back([this]()
+	{
+		m_pBg = new Background();
+	});
+
+	// UIの読み込み
+	m_loadTasks.emplace_back([this]()
+	{
+		m_pUI = new UI();
+	});
+
+	// 茂みの読み込み
+	m_loadTasks.emplace_back([this]()
+	{
+		// 茂みの大きさ
+		const DirectX::XMFLOAT3 bushScale =
+		{
+			60.0f, 2.0f, 40.0f
+		};
+
+		m_pBush = new Bush();
+
+		m_pBush->SetPos(0.0f, 0.0f, 0.0f);
+
+		m_pBush->SetScale(
+			bushScale.x,
+			bushScale.y,
+			bushScale.z);
+
+		// UI生成後にタイマーを設定
+		m_pBush->SetTimer(m_pUI->GetTimer());
+	});
+
+	// スタートカウントの読み込み
+	m_loadTasks.emplace_back([this]()
+	{
+		m_pStartCount = new StartCount();
+	});
+
+	// 風のエフェクトの読み込み
+	m_loadTasks.emplace_back([this]()
+	{
+		m_pWindAura = new WindAura();
+	});
+
+	// ラジアルブラーの初期化
+	m_loadTasks.emplace_back([this]()
+	{
+		m_ScreenBlur = new ScreenBlur();
+
+		// 初期化失敗時はブラーを無効化
+		if (!m_ScreenBlur->Init())
+		{
+			delete m_ScreenBlur;
+			m_ScreenBlur = nullptr;
+		}
+	});
+
+	// 木の加速アニメーションの読み込み
+	m_loadTasks.emplace_back([this]()
+	{
+		LoadTreeBoostAnimation();
+	});
+
+	// BGMの読み込み
+	m_loadTasks.emplace_back([this]()
+	{
+		m_GameBGM = LoadSound(
+			"Assets/Sound/maou_bgm_orchestra_sinfonia01.mp3",
+			true);
+	});
+
+	// SEの読み込み
+	m_loadTasks.emplace_back([this]()
+	{
+		m_WindSE = LoadSound(
+			"Assets/Sound/windSE.mp3",
+			false);
+
+		// 深度テストを有効化
+		SetDepthTest(DEPTH_ENABLE);
+	});
+
+
+	// デバッグ等でゲームを直接生成する場合は
+   // すべての初期化処理をまとめて実行する
+	if (mode == LoadMode::Immediate)
+	{
+		while (!IsReady() && !LoadFailed())
+		{
+			LoadNext();
+		}
 	}
-
-	// 木の加速アニメーション画像を読み込む
-	LoadTreeBoostAnimation();
-
-	//深度テストの有効性
-	SetDepthTest(DEPTH_ENABLE);
-
-	// Sound
-	// BGM
-	m_GameBGM = LoadSound("Assets/Sound/maou_bgm_orchestra_sinfonia01.mp3", true);
-	// SE
-	m_WindSE = LoadSound("Assets/Sound/windSE.mp3", false);
 }
 
 SceneGame::~SceneGame()
@@ -315,7 +384,7 @@ SceneGame::~SceneGame()
 		m_pSpeaker = nullptr;
 	}
 
-	if (m_pFadeOld) { delete m_pFadeOld; m_pFadeOld = nullptr; }
+	//if (m_pFadeOld) { delete m_pFadeOld; m_pFadeOld = nullptr; }
 
 	if (m_pWindAura) { delete m_pWindAura; m_pWindAura = nullptr; }
 
@@ -362,43 +431,77 @@ SceneGame::~SceneGame()
 
 	if (m_pPlayer) { delete m_pPlayer; m_pPlayer = nullptr; }
 
-	for (int i = 0; i < 3; i++)
+	// ロード途中で終了した場合にも対応
+	// 配列の要素数に応じて地面を解放する
+	for (auto& ground : m_pGround)
 	{
-		if (m_pGround) { delete m_pGround[i]; m_pGround[i] = nullptr; }
+		delete ground;
+		ground = nullptr;
 	}
-	
+
+}
+
+void SceneGame::LoadNext()
+{
+	// 読み込み失敗・全処理完了時は実行しない
+	if (m_loadFailed ||
+		m_loadedCount >= m_loadTasks.size())
+	{
+		return;
+	}
+
+	// 現在の読み込み処理を実行
+	m_loadTasks[m_loadedCount]();
+
+	// 正常に終了した場合は次の処理へ進む
+	if (!m_loadFailed)
+	{
+		++m_loadedCount;
+	}
+}
+
+float SceneGame::LoadProgress() const
+{
+	// 読み込み対象がない場合は完了扱い
+	if (m_loadTasks.empty())
+	{
+		return 1.0f;
+	}
+
+	// 完了した処理数 ÷ 全処理数
+	return static_cast<float>(m_loadedCount)
+		/ static_cast<float>(m_loadTasks.size());
+}
+
+// ゲーム開始可能か判定
+bool SceneGame::IsReady() const
+{
+	// 読み込み失敗がなく、
+	// すべての初期化処理が完了している
+	return !m_loadFailed &&
+		m_loadedCount == m_loadTasks.size();
 }
 
 void SceneGame::Update()
 {
+	// 読み込み完了前はゲームを更新しない
+	if (!IsReady()) return;
 
-	// テスト用 開始時Fade Out. Fade In
-	m_pFadeOld->Update();
-	if (m_pFadeOld->IsFinish() && fadingOut)
+	// 開始カウントが終了するまで時間を進める
+	if (m_pStartCount->GetStartCount() > 0.0f)
 	{
-		fadingOut = false;
-
-		m_pFadeOld->Start(2.0f, false);
-
-		fadingIn = true;
-	}
-	if (m_pFadeOld->IsFinish() && fadingIn)
-	{
-		fadingIn = false;
-		fadedIn = true;
-	}
-	if (!fadedIn) return;
-	// StartCount
-	if (m_pStartCount->GetStartCount() >= 0.0f && fadedIn) // StartCountが 0以上なら
-	{
+		
 		m_pStartCount->Update();
-		return; // 以降 updateしない
+		
+		return;
 	}
+
 	// ゲームプレイ中のみ時間を計測
 	if (!g_bCatchFlag && !g_bEscapeFlag)
 	{
 		playFrames++;
 	}
+
 	// BGM
 	// BGMが再生されていなければ再生
 	if (!m_pSpeaker && m_GameBGM)
@@ -553,6 +656,11 @@ void SceneGame::Update()
 
 void SceneGame::Draw()
 {
+	// 読み込みが完了していない場合のみ描画を停止
+	if (!IsReady())
+	{
+		return;
+	}
 
 	if (m_ScreenBlur)
 	{
@@ -579,7 +687,12 @@ void SceneGame::Draw()
 	for (int i = 0; i < 3; i++) { m_pGround[i]->Draw(); }
 	m_pPlayer->Draw();
 	m_pStage->Draw();
-	m_treeManager.Draw(m_stageChips);//木の描画
+	// プレイヤーのZ座標を基準に
+	// 描画範囲内のマップチップだけ木を描画する
+	m_treeManager.Draw(
+		m_stageChips,
+		m_pPlayer->GetPosZ()
+	);
 	//m_stoneManager.Draw(m_stageChips);//石の描画
 	if (!g_bEscapeFlag)
 	{
@@ -619,17 +732,21 @@ void SceneGame::Draw()
 	// WindAura
 	m_pWindAura->Draw();
 	
-	// StartCount
-	if (m_pStartCount->GetStartCount() >= 0.0f && fadedIn)
+	// 開始カウントの処理
+	if (m_pStartCount->GetStartCount() > 0.0f)
 	{
-		m_pStartCount->Draw();
-		//SetDepthTest(DEPTH_ENABLE);
+		// フェード中は数字だけを非表示にする
+		if (!IsGameOpening())
+		{
+			m_pStartCount->Draw();
+		}
+
+		SetDepthTest(DEPTH_ENABLE);
 		return;
 	}
 
 	// UI
-	if(fadedIn) m_pUI->Draw();
-	m_pFadeOld->Draw();
+	m_pUI->Draw();
 	
 	SetDepthTest(DEPTH_ENABLE);
 
@@ -1020,9 +1137,9 @@ void SceneGame::DrawTreeBoostAnimation()
 		const float fade =
 			(std::min)(1.0f, (1.0f - progress) * 4.0f);
 
-		// 2枚目は薄く描画
+		// リングごとの表示強度にフェードアウトを反映
 		const float strength =
-			(ring == 0 ? 0.52f : 0.25f) * fade;
+			(ring == 0 ? RingMainStrength : RingSubStrength) * fade;
 
 		Sprite::SetColor({
 			strength,
