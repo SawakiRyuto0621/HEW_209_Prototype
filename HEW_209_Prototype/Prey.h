@@ -20,6 +20,8 @@ private:
 	bool m_bCatchStart;
 	bool m_bCatch;
 	float m_fSpeedRate;
+	bool m_bCatchFly;       // •ßŠlŒã‚É”ò‚Ñ‹Ž‚é‚©
+	float m_catchFlyTimer;  // ”ò‚Ñ‹Ž‚èŠJŽn‚Ü‚Å‚ÌŽžŠÔ
 	Collision::Box m_collision;
 
 public:

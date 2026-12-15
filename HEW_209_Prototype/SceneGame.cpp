@@ -456,7 +456,7 @@ void SceneGame::Update()
 	m_prevPlayerPos = m_pPlayer->GetCollisionBox().center;
 	m_hitTreeThisFrame = false;
 
-	if (g_bEscapeFlag == false && g_bCatchFlag == false)
+	if (!g_bEscapeFlag)
 	{
 		m_pPlayer->Update();
 	}
@@ -489,24 +489,23 @@ void SceneGame::Update()
 	AccBlur(); // ‰æ–Êƒuƒ‰[
 
 	m_pPrey->Update();
-	if (!g_bEscapeFlag && !g_bCatchFlag)
-	{
-		Collision::Box playerCollision = m_pPlayer->GetCollisionBox();
-		Collision::Box preyCollision = m_pPrey->GetCollisionBox();
+	
+	Collision::Box playerCollision = m_pPlayer->GetCollisionBox();
+	Collision::Box preyCollision = m_pPrey->GetCollisionBox();
 
-		// “–‚½‚è”»’è‚ðŒ³‚ÉÕ“Ë”»’è‚ðŽÀŽ{
-		Collision::Result result = Collision::Hit(playerCollision, preyCollision);
-		//if (!g_bCatchFlag)
-		//{
-		if (result.isHit)
-		{
-			g_bCatchFlag = true;
-			m_pCameraPlayer->SetCatchCamera(m_pPlayer->GetPosZ());
-			m_pPrey->Catch(m_pPlayer->GetPosY(), m_pPlayer->GetPosZ());
-			m_pPlayer->StartCatch();
-		}
-		//}
+	// “–‚½‚è”»’è‚ðŒ³‚ÉÕ“Ë”»’è‚ðŽÀŽ{
+	Collision::Result result = Collision::Hit(playerCollision, preyCollision);
+	//if (!g_bCatchFlag)
+	//{
+	if (result.isHit && !g_bCatchFlag)
+	{
+		g_bCatchFlag = true;
+		m_pCameraPlayer->SetCatchCamera(m_pPlayer->GetPosZ());
+		m_pPrey->Catch(m_pPlayer->GetPosY(), m_pPlayer->GetPosZ());
+		m_pPlayer->StartCatch();
 	}
+		//}
+	
 	//m_pStone->Update();
 	/*for (Stone* stone : m_pStones)
 	{
