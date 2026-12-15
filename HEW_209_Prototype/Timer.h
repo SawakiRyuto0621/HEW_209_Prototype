@@ -13,6 +13,7 @@ private:
 	ID3D11Buffer* m_pNumberBuf;
 	ID3D11ShaderResourceView* m_pNumberTex;
 	float m_fTime; // Time Count
+	int m_nAnimeCnt;
 	//DirectX::XMFLOAT2 m_posWord; // ï∂éö()ÇÃç¿ïW
 
 public:

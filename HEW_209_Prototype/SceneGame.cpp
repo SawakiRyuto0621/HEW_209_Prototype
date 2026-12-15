@@ -39,6 +39,7 @@ constexpr float chipLength = StageChip::Length();	// マップチップの長さ（Z方向）
 constexpr float WindPullPlayerX = METER(20.0f) / FPS;
 bool g_bEscapeFlag = false; // 敗北演出フラグ
 bool g_bCatchFlag = false;  // 捕獲演出フラグ
+int NormalMapCount = 0; // NormalMapCountを初期化
 
 namespace
 {
@@ -84,13 +85,26 @@ namespace
 static bool fadingOut = false;
 static bool fadingIn = false;
 static bool fadedIn = false;
+//========マップチップの生成=======
+
+// 使用するマップチップの一覧
+// 木・石・加速ペアを1つのCSVで管理する
+// マップを増やす場合はここに追記する
+
+const char* NormalMaps[] =
+{
+	"Maps/map.csv",
+	"Maps/map2.csv",
+	"Maps/map3.csv",
+};
 
 SceneGame::SceneGame()
 	: m_pPlayer(nullptr), m_pCamera(nullptr), m_pCameraPlayer(nullptr), m_pGround{nullptr, nullptr, nullptr}, m_pModel(nullptr)
 	, m_pStage(nullptr), m_pPrey(nullptr)/*, m_pStone(nullptr) */, m_pCabin(nullptr),m_pUI(nullptr)
 	, m_pBg(nullptr), m_pBush(nullptr), m_pStartCount(nullptr), m_ScreenBlur(nullptr)
 	, m_blurPower(0.0f), m_isBoostBlur(false), m_prevPlayerPos{ 0.0f, 0.0f, 0.0f }, m_hitTreeThisFrame(false)
-	, m_treeManager(), m_pFadeOld(nullptr), m_pSpeaker(nullptr), m_GameBGM(nullptr), m_WindSE(nullptr)
+	, m_treeManager(), m_pFadeOld(nullptr), m_pSpeaker(nullptr), m_GameBGM(nullptr), m_WindSE(nullptr), m_bPerformanceMap(false)
+	, m_nextMapIndex(0), m_pEscapeChip{ nullptr, nullptr, nullptr}
 {
 	for (int i = 0; i < 3; i++)
 	{
@@ -121,6 +135,9 @@ SceneGame::SceneGame()
 
 	m_pStage = new Stage();
 
+	// UI
+	m_pUI = new UI();
+
 	// プレイヤーの当たり判定幅を取得
 	// 加速ペアの生成に使用する
 	const float playerWidth = m_pPlayer->GetCollisionBox().size.x;
@@ -136,41 +153,75 @@ SceneGame::SceneGame()
 	//	MessageBoxA(nullptr, "Stone Manager Initialization Failed", "Error", MB_OK);
 	//}
 
-	//========マップチップの生成=======
+	NormalMapCount =
+		sizeof(NormalMaps) / sizeof(NormalMaps[0]);
 
-	// 使用するマップチップの一覧
-	// 木・石・加速ペアを1つのCSVで管理する
-	// マップを増やす場合はここに追記する
-	const char* maps[] =
+	for (int i = 0; i < NormalMapCount; i++)
 	{
-		"Maps/map.csv",
-		"Maps/map2.csv",
-		"Maps/map3.csv",
-	};
-
-	// 登録されているマップを順番に生成する
-	for (const char* path : maps)
-	{
-		// マップチップを生成
 		StageChip* chip = new StageChip();
 
-		// CSVを読み込み、木・石・加速エリアを生成する
-		if (!chip->LoadMap(path, playerWidth))
+		if (!chip->LoadMap(NormalMaps[i], playerWidth))
 		{
-			// 読み込みに失敗したファイル名を表示する
-			MessageBoxA(nullptr,path,"Invalid 10x12 map or boost gate",MB_OK);
-
-			// 生成に失敗したチップを解放する
 			delete chip;
 			continue;
 		}
 
-		// 読み込みに成功したチップを60m間隔で配置する
-		chip->SetPosZ(static_cast<float>(m_stageChips.size())* chipLength);
+		chip->SetPosZ(
+			static_cast<float>(m_stageChips.size()) * chipLength
+		);
 
-		// 生成したチップを管理配列に登録する
 		m_stageChips.push_back(chip);
 	}
+
+	// 最初に再読み込みするのは map.csv
+	m_nextMapIndex = 0;
+	/*const char* PerformanceMaps[] =
+	{
+		"Maps/EscapeMap.csv",
+		"Maps/EscapeMap2.csv",
+	};*/
+
+	/*for (int i = 0; i < 3; i++)
+	{
+		StageChip* chip = new StageChip();
+
+		if (!chip->LoadMap(maps[i], playerWidth))
+		{
+			delete chip;
+			continue;
+		}
+
+		chip->SetPosZ(
+			static_cast<float>(m_stageChips.size()) * chipLength
+		);
+
+		m_stageChips.push_back(chip);
+	}*/
+
+	// 登録されているマップを順番に生成する
+	//for (const char* path : maps)
+	//{
+	//	// マップチップを生成
+	//	StageChip* chip = new StageChip();
+
+	//	// CSVを読み込み、木・石・加速エリアを生成する
+	//	if (!chip->LoadMap(path, playerWidth))
+	//	{
+	//		// 読み込みに失敗したファイル名を表示する
+	//		MessageBoxA(nullptr, path, "Invalid 10x12 map or boost gate", MB_OK);
+
+	//		// 生成に失敗したチップを解放する
+	//		delete chip;
+	//		continue;
+	//	}
+
+	//	// 読み込みに成功したチップを60m間隔で配置する
+	//	chip->SetPosZ(static_cast<float>(m_stageChips.size()) * chipLength);
+
+	//	// 生成したチップを管理配列に登録する
+	//	m_stageChips.push_back(chip);
+	//}
+	//}
 
 	//===============================
 
@@ -196,8 +247,6 @@ SceneGame::SceneGame()
 	m_pCabin->SetPos(15.0f, 0.0f, 10.0f);
 	m_pCabin->SetScale(1.0f, 1.0f, 1.0f);
 
-	// UI
-	m_pUI = new UI();
 
 	// Backgroung
 	m_pBg = new Background();
@@ -265,15 +314,6 @@ SceneGame::~SceneGame()
 		m_pCabin = nullptr;
 	}
 
-	/*if (m_pStone) {
-		delete m_pStone;
-		m_pStone = nullptr;
-	}*/
-	//for (Stone* stone : m_pStones)
-	//{
-	//	delete stone;
-	//}
-	//m_pStones.clear();
 
 	if (m_pPrey) { delete m_pPrey; m_pPrey = nullptr;}
 
@@ -286,7 +326,10 @@ SceneGame::~SceneGame()
 	}
 
 	m_stageChips.clear();
-
+	for (int i = 0; i < 3; i++)
+	{
+		m_pEscapeChip[i] = nullptr;
+	}
 	//m_stoneManager.Release();
 
 	if (m_pStage) { delete m_pStage; m_pStage = nullptr; }
@@ -421,11 +464,15 @@ void SceneGame::Update()
 	m_prevPlayerPos = m_pPlayer->GetCollisionBox().center;
 	m_hitTreeThisFrame = false;
 
-	if (g_bEscapeFlag == false && g_bCatchFlag == false)
+	if (!g_bEscapeFlag)
 	{
 		m_pPlayer->Update();
 	}
 	UpdateStageChips();// マップチップの更新
+	if (m_pUI->GetTimer()->GetTimer() <= 6.0f && !m_bPerformanceMap)
+	{
+		LoadPeformanceMaps();
+	}
 	m_treeManager.UpdateWind(m_stageChips, m_pPlayer->GetCollisionBox().center.z);// 木の風パーティクルの更新
 	WindtoPlayer(); // 風で加速の判定
 	if (m_pUI->GetTimer()->GetTimer() <= 0.0f) // タイマーが0になったか判定
@@ -450,24 +497,23 @@ void SceneGame::Update()
 	AccBlur(); // 画面ブラー
 
 	m_pPrey->Update();
-	if (!g_bEscapeFlag && !g_bCatchFlag)
-	{
-		Collision::Box playerCollision = m_pPlayer->GetCollisionBox();
-		Collision::Box preyCollision = m_pPrey->GetCollisionBox();
+	
+	Collision::Box playerCollision = m_pPlayer->GetCollisionBox();
+	Collision::Box preyCollision = m_pPrey->GetCollisionBox();
 
-		// 当たり判定を元に衝突判定を実施
-		Collision::Result result = Collision::Hit(playerCollision, preyCollision);
-		//if (!g_bCatchFlag)
-		//{
-		if (result.isHit)
-		{
-			g_bCatchFlag = true;
-			m_pCameraPlayer->SetCatchCamera(m_pPlayer->GetPosZ());
-			m_pPrey->Catch(m_pPlayer->GetPosY(), m_pPlayer->GetPosZ());
-			m_pPlayer->StartCatch();
-		}
-		//}
+	// 当たり判定を元に衝突判定を実施
+	Collision::Result result = Collision::Hit(playerCollision, preyCollision);
+	//if (!g_bCatchFlag)
+	//{
+	if (result.isHit && !g_bCatchFlag)
+	{
+		g_bCatchFlag = true;
+		m_pCameraPlayer->SetCatchCamera(m_pPlayer->GetPosZ());
+		m_pPrey->Catch(m_pPlayer->GetPosY(), m_pPlayer->GetPosZ());
+		m_pPlayer->StartCatch();
 	}
+		//}
+	
 	//m_pStone->Update();
 	/*for (Stone* stone : m_pStones)
 	{
@@ -675,10 +721,10 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			case 1: // 強
-				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind * 1.2f);
 				break;
 			case 2: // 弱
-				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind * 0.8f);
 				break;
 			}
 			// 風による加速時にブラーを有効にする
@@ -693,10 +739,10 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			case 1: // 強
-				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind * 1.2f);
 				break;
 			case 2: // 弱
-				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind * 0.8f);
 				break;
 			}
 		}
@@ -711,10 +757,10 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
 				break;
 			case 1:// 強
-				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind * 1.2f);
 				break;
 			case 2:// 弱
-				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, AddSpeedWind * 0.8f);
 				break;
 			}
 			// 風による加速時にブラーを有効にする
@@ -729,10 +775,10 @@ void SceneGame::WindtoPlayer() // 風と同じ向きで加速
 				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
 				break;
 			case 1:// 強
-				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind * 1.2f);
 				break;
 			case 2:// 弱
-				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind);
+				m_pPlayer->AddSpeed(0.0f, 0.0f, DevideSpeedWind * 0.8f);
 				break;
 			}
 		}
@@ -1148,46 +1194,154 @@ void SceneGame::UpdateGround()
 
 void SceneGame::UpdateStageChips()
 {
-	// チップがなければ終了
 	if (m_stageChips.empty())
 		return;
 
-	// プレイヤーのZ座標取得
 	float playerPosZ = m_pPlayer->GetPosZ();
 
-	// チップが消える距離
+	// プレイヤーの後方に十分離れたら画面外と判断
 	float recycleLength = METER(20.0f);
 
-	// 一番奥にあるチップを取得
+	// 一番前にあるチップのZ座標
 	float frontZ = m_stageChips[0]->GetPosZ();
 
 	for (StageChip* chip : m_stageChips)
 	{
 		if (chip->GetPosZ() > frontZ)
-		{
 			frontZ = chip->GetPosZ();
-		}
 	}
 
 	// チップを順番に確認
-	for (StageChip* chip : m_stageChips)
+	for (int i = 0; i < static_cast<int>(m_stageChips.size()); )
 	{
-		// チップの終了Z座標
-		float endZ =
-			chip->GetPosZ() + chipLength;
+		StageChip* chip = m_stageChips[i];
 
-		// プレイヤーがチップを通過したか
+		float endZ = chip->GetPosZ() + chipLength;
+
+		// プレイヤーが通過して画面外に出たか
 		if (playerPosZ > endZ + recycleLength)
 		{
-			// 一番奥のチップのさらに前へ
-			float newZ = frontZ + chipLength;
+			// 逃走マップの場合
+			if (chip == m_pEscapeChip[0] ||
+				chip == m_pEscapeChip[1] ||
+				chip == m_pEscapeChip[2])
+			{
+				// 逃走マップを一番前に移動してループ
+				float newZ = frontZ + chipLength;
 
-			// チップと木をまとめて移動
-			chip->MoveChip(newZ);
+				chip->MoveChip(newZ);
+				frontZ = newZ;
 
-			// 一番奥の位置を更新
-			frontZ = newZ;
+				i++;
+			}
+			// 通常マップの場合
+			else if (!m_bPerformanceMap)
+			{
+				// 古いチップを削除
+				delete chip;
+
+				// 次の通常マップを読み込む
+				StageChip* newChip = new StageChip();
+
+				if (newChip->LoadMap(
+					NormalMaps[m_nextMapIndex],
+					m_pPlayer->GetCollisionBox().size.x))
+				{
+					float newZ = frontZ + chipLength;
+
+					newChip->SetPosZ(newZ);
+
+					// 古いチップと入れ替える
+					m_stageChips[i] = newChip;
+
+					frontZ = newZ;
+
+					// 次のCSVへ
+					m_nextMapIndex++;
+
+					if (m_nextMapIndex >= NormalMapCount)
+						m_nextMapIndex = 0;
+
+					i++;
+				}
+				else
+				{
+					MessageBoxA(nullptr,
+						NormalMaps[m_nextMapIndex],
+						"Failed to load normal map",
+						MB_OK);
+
+					delete newChip;
+					m_stageChips.erase(m_stageChips.begin() + i);
+				}
+			}
+			// 逃走マップへの切り替え後、通常マップが画面外に出た場合
+			else
+			{
+				delete chip;
+				m_stageChips.erase(m_stageChips.begin() + i);
+			}
+		}
+		else
+		{
+			i++;
 		}
 	}
+}
 
+void SceneGame::LoadPeformanceMaps()
+{
+	if (m_bPerformanceMap)
+		return;
+
+	const float playerWidth =
+		m_pPlayer->GetCollisionBox().size.x;
+
+	// 一番前にあるチップのZ座標
+	float frontZ = m_stageChips[0]->GetPosZ();
+
+	for (StageChip* chip : m_stageChips)
+	{
+		if (chip->GetPosZ() > frontZ)
+			frontZ = chip->GetPosZ();
+	}
+
+	// EscapeMapを3枚生成
+	for (int i = 0; i < 3; i++)
+	{
+		m_pEscapeChip[i] = new StageChip();
+
+		if (!m_pEscapeChip[i]->LoadMap(
+			"Maps/EscapeMap.csv", playerWidth))
+		{
+			MessageBoxA(nullptr,
+				"Maps/EscapeMap.csv",
+				"Failed to load EscapeMap",
+				MB_OK);
+
+			delete m_pEscapeChip[i];
+			m_pEscapeChip[i] = nullptr;
+
+			// 途中まで生成した逃走マップを削除
+			for (int j = 0; j < i; j++)
+			{
+				m_stageChips.pop_back();
+
+				delete m_pEscapeChip[j];
+				m_pEscapeChip[j] = nullptr;
+			}
+
+			return;
+		}
+
+		// 前後に連続して配置
+		float newZ = frontZ + chipLength;
+
+		m_pEscapeChip[i]->SetPosZ(newZ);
+		m_stageChips.push_back(m_pEscapeChip[i]);
+
+		frontZ = newZ;
+	}
+
+	m_bPerformanceMap = true;
 }

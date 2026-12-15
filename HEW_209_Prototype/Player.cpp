@@ -8,6 +8,7 @@ constexpr float g_MinimumSpeed = METER(3.0f) / FPS; //最低限速度
 bool g_bEscape = false; // 獲物が逃走したときの移動フラグ
 bool g_bEscapeTurn = false;
 bool g_bCatch = false;
+float g_CatchStartPosZ = 0.0f;
 //float g_MoveByWindX;
 
 Player::Player()
@@ -59,6 +60,28 @@ void Player::Update()
 {
 	//if (g_bCatch)
 	//	return;
+	// 
+	   // 捕獲演出中
+	if (g_bCatch)
+	{
+
+		// 前方に飛び続ける
+		if (m_pos.z < g_CatchStartPosZ + METER(80.0f))
+		{
+			m_pos.z += METER(6.0f) / FPS;
+			m_pos.y += METER(4.0f) / FPS; // 少しずつ上昇
+
+		}
+		// 当たり判定を更新
+		m_collision.center = m_pos;
+
+		// 影の位置を更新
+		m_shadowPos.x = m_pos.x;
+		m_shadowPos.z = m_pos.z;
+		m_shadowCollision.center = m_shadowPos;
+
+		return;
+	}
 	// プレイヤー前進（仮）
 	m_pos.z += m_moveSpeed.z;
 	// スピードが上がっていたら徐々に減速
@@ -152,18 +175,18 @@ void Player::Update()
 		m_moveSpeed.x = 0.0f;
 	}
 
-	// 捕獲演出中
-	if (g_bCatch)
-	{
-		// 前方に飛び込む
-		m_pos.z += METER(6.0f) / FPS;
+	//// 捕獲演出中
+	//if (g_bCatch)
+	//{
+	//	// 前方に飛び込む
+	//	m_pos.z += METER(6.0f) / FPS;
 
-		// 少し浮き上がる
-		m_pos.y += METER(4.0f) / FPS;
+	//	// 少し浮き上がる
+	//	m_pos.y += METER(4.0f) / FPS;
 
-		// 通常操作は行わない
-		return;
-	}
+	//	// 通常操作は行わない
+	//	return;
+	//}
 
 	// プレイヤーの当たり判定
 	m_collision.center = m_pos;
@@ -406,7 +429,7 @@ DirectX::XMFLOAT3 Player::GetPlayerSpeed() // Playerの速度を取得(現在は主にX)
 void Player::AddSpeed(float x, float y, float z) //速度変更
 {
 	float minSpeed = METER(20.0f * 1000) / (FPS * 60 * 60); //最低速度
-	float maxSpeed = METER(150.0f * 1000) / (FPS * 60 * 60);//最高速度
+	float maxSpeed = METER(200.0f * 1000) / (FPS * 60 * 60);//最高速度(200で約80表示になる...?)
 	if (m_moveSpeed.z + z * 2 >= minSpeed)
 	{
 		m_moveSpeed.x += x;
@@ -498,7 +521,7 @@ void Player::StartEscape(float targetZ)
 		if (m_pos.z < targetZ ) // 茂みの前まで
 		{
 			m_pos.x = 0.0f;
-			m_pos.z += METER(15.0f) / FPS;
+			m_pos.z += METER(11.0f) / FPS;
 			if (m_pos.z >= targetZ)
 			{
 				m_pos.z = targetZ;
@@ -527,11 +550,11 @@ void Player::StartCatch()
 		return;
 
 	g_bCatch = true;
+	g_CatchStartPosZ = m_pos.z;
 	//float nowPos = m_pos.z;
 	//if()
-	/*g_bCatch = true;
-	m_pos.y += METER(4.0f) / FPS;
-	m_pos.z += METER(9.0f) / FPS;*/
+	/*m_pos.y += METER(4.0f) / FPS;
+	m_pos.z += METER(8.0f) / FPS;*/
 }
 
 //void Player::SetMoveByWindX(float movementX)

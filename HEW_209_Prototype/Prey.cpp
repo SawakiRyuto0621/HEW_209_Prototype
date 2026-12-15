@@ -14,6 +14,7 @@ Prey::Prey()
 	,m_pModel(nullptr), m_pPlayer(nullptr), m_bAppear(false)
 	,m_bEscapeEnd(false), m_bCatchStart(false), m_bCatch(false)
 	,m_fSpeedRate(0.93f), m_collision{{0.0f,0.0f,0.0f}, {1.0f, 1.0f, 1.0f}}
+	,m_bCatchFly(false), m_catchFlyTimer(0.0f)
 {
 	m_collision.size = DirectX::XMFLOAT3(5.0f, 5.0f, 5.0f);
 	// 獲物のモデル(仮)
@@ -23,7 +24,7 @@ Prey::Prey()
 	if (!m_pModel->Load("Assets/Model/character_duck.fbx", 1.0f)) {
 		MessageBox(NULL, "character_duck.fbx", "error", MB_OK);
 	}
-	/*if (!m_pModel->Load("Assets/Model/usagi/仮走りアニメーション.fbx", 1.0f)) {
+	/*if (!m_pModel->Load("Assets/Model/Usagi.fbx", 1.0f)) {
 		MessageBox(NULL, "character_duck.fbx.fbx", "error", MB_OK);
 	}*/
 
@@ -51,6 +52,37 @@ void Prey::Update()
 	//m_pModel->Step(1.0f / FPS);
 	if (g_bEscapeStart) return;
 
+
+	// 捕獲演出中
+	if (m_bCatch)
+	{
+		if (!m_bCatchFly)
+		{
+			// プレイヤーと一緒に上昇
+			m_pos[1] += METER(4.0f) / FPS;
+			m_pos[2] += METER(6.0f) / FPS;
+
+			//m_catchFlyTimer += 1.0f / FPS;
+
+		/*	if (m_catchFlyTimer >= 2.0f)
+			{
+				m_bCatchFly = true;
+			}*/
+		}
+		//else
+		//{
+		//	// 斜め上方向に飛び去る
+		//	m_pos[0] += METER(5.0f) / FPS;
+		//	m_pos[1] += METER(8.0f) / FPS;
+		//	m_pos[2] += METER(5.0f) / FPS;
+		//}
+
+		m_collision.center.x = m_pos[0];
+		m_collision.center.y = m_pos[1];
+		m_collision.center.z = m_pos[2];
+
+		return;
+	}
 	//if (m_bCatch) return;
 
 	//デバック用
@@ -62,13 +94,11 @@ void Prey::Update()
 
 	PreyAppearFlag(); // 獲物の出現判定
 
-	
-
 	if (m_bAppear)
 	{
 		float playerSpeed = m_pPlayer->GetPlayerSpeed().z; // プレイヤーの速度を取得
 
-		if (m_pPlayer->GetPosZ() > 500.0f)
+		if (m_pPlayer->GetPosZ() > 600.0f)
 		{
 			if (m_pos[2] < m_pPlayer->GetPosZ())
 			{
@@ -132,7 +162,7 @@ void Prey::Draw()
 
 			const Model::Mesh* mesh = m_pModel->GetMesh(i);
 
-			/*DirectX::XMFLOAT4X4 bones[200];
+		/*	DirectX::XMFLOAT4X4 bones[200];
 			for (int boneIdx = 0; boneIdx < mesh->bones.size(); ++boneIdx)
 			{
 				const Model::Bone& bone = mesh->bones[boneIdx];
@@ -223,8 +253,17 @@ void Prey::Escape(float targetZ)
 
 void Prey::Catch(float playerY, float playerZ)
 {
-	m_pos[1] = playerY;
-	m_pos[2] = playerZ;
+	m_bCatch = true;
+	m_bCatchFly = false;
+	m_catchFlyTimer = 0.0f;
+
+	m_pos[0] = 0.0f;
+	m_pos[1] = playerY - METER(1.8f);
+	m_pos[2] = playerZ - METER(0.5f);
+
+	m_collision.center.x = m_pos[0];
+	m_collision.center.y = m_pos[1];
+	m_collision.center.z = m_pos[2];
 }
 
 bool Prey::IsCatch()

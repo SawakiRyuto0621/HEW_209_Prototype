@@ -56,9 +56,12 @@ private:
 	TreeManager m_treeManager;			// 木の共有モデル・処理管理
 	DirectX::XMFLOAT3 m_prevPlayerPos{};// 移動前のプレイヤー衝突判定中心
 	bool m_hitTreeThisFrame = false;	// 木への衝突状態
+	bool m_bPerformanceMap;// 演出用マップに切り替えたか
 	//StoneManager m_stoneManager;
 	Cabin* m_pCabin;
-
+	int m_nextMapIndex;
+	int m_nextEscapeMapIndex = 0;
+	StageChip* m_pEscapeChip[3];
 	IXAudio2SourceVoice* m_pSpeaker;
 	//XAUDIO2_BUFFER* m_TitleBGM;
 	XAUDIO2_BUFFER* m_GameBGM;
@@ -82,7 +85,7 @@ void AccBlur(); // 加速時画面ブラー
 	void CameraSetting2D();
 	void UpdateGround(); // 画面外になった地面を消して前に生成
 	void UpdateStageChips(); // 画面外のマップチップを消して前に生成
-
+	void LoadPeformanceMaps();
 
 private:
 	float m_blurPower;	// ブラーの強さ
