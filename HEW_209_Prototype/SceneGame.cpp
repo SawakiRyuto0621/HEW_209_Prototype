@@ -68,6 +68,14 @@ namespace
 	// アニメーションの再生速度
 	constexpr int TreeBoostAnimationFps = 30;
 
+	// リング1枚の再生フレーム数
+	constexpr int RingDuration =
+		(TreeBoostFrameCount * FPS + TreeBoostAnimationFps - 1)
+		/ TreeBoostAnimationFps;
+
+	// 2枚目のリングの発生間隔（0.15秒）
+	constexpr int RingDelay = FPS * 15 / 100;
+
 	// 2D描画用の画面サイズ
 	constexpr float Scene2DWidth = 1600.0f;
 	constexpr float Scene2DHeight = 900.0f;
@@ -592,10 +600,8 @@ void SceneGame::Draw()
 	//m_stoneManager.Draw(m_stageChips);//石の描画
 	if (!g_bEscapeFlag)
 	{
-		/*for (Tree* tree : m_pTree)
-		{*/
-			m_treeManager.DrawWind(m_stageChips, m_pPlayer->GetCollisionBox().center.z);// 木の風パーティクルの描画
-		//}
+		m_treeManager.DrawWind(m_stageChips, m_pPlayer->GetCollisionBox().center.z);// 木の風パーティクルの描画
+	
 	}
 
 	m_pPrey->Draw();
@@ -605,6 +611,10 @@ void SceneGame::Draw()
 		stone->Draw();
 	}*/
 	m_pCabin->Draw();
+
+	// 木の加速アニメーションの描画
+	DrawTreeBoostAnimation();
+
 	// ブラー用の描画終了
 	if (m_ScreenBlur)
 	{
@@ -633,9 +643,6 @@ void SceneGame::Draw()
 		//SetDepthTest(DEPTH_ENABLE);
 		return;
 	}
-
-	// 木の加速アニメーションの描画
-	DrawTreeBoostAnimation();
 
 	// UI
 	if(fadedIn) m_pUI->Draw();
@@ -803,7 +810,16 @@ void SceneGame::TreeAcc()
 		// 木のペアで加速した瞬間に、コンポ１を最初から再生する
 		if (m_treeBoostTexture)
 		{
-			m_treeBoostOrigin = m_pPlayer->GetPos();
+			// 前回の飛行軌跡を削除
+			m_treeBoostPath.clear();
+
+			// アニメーションに必要な容量を確保
+			m_treeBoostPath.reserve(RingDuration + RingDelay);
+
+			// 加速開始時の座標を記録
+			m_treeBoostPath.push_back(m_pPlayer->GetPos());
+
+			// アニメーション開始
 			m_treeBoostElapsedFrames = 0;
 		}
 
@@ -858,90 +874,195 @@ void SceneGame::UpdateTreeBoostAnimation()
 		return;
 	}
 
-	// 横移動と上下移動の軌跡を少し残す。Z方向の流れは描画時に決める。
-	const auto player = m_pPlayer->GetPos();
-	constexpr float follow = 0.16f;
-	m_treeBoostOrigin.x += (player.x - m_treeBoostOrigin.x) * follow;
-	m_treeBoostOrigin.y += (player.y - m_treeBoostOrigin.y) * follow;
-	m_treeBoostOrigin.z = player.z;
-
+	// 経過フレームを進める
 	++m_treeBoostElapsedFrames;
-	const int frame = m_treeBoostElapsedFrames * TreeBoostAnimationFps / FPS;
-	if (frame >= TreeBoostFrameCount)
+
+	// 2枚目のリングまで再生されたら終了
+	if (g_bEscapeFlag || g_bCatchFlag ||
+		m_treeBoostElapsedFrames >= RingDuration + RingDelay)
 	{
 		m_treeBoostElapsedFrames = -1;
+		m_treeBoostPath.clear();
+		return;
 	}
+
+	// プレイヤーの飛行軌跡を記録
+	m_treeBoostPath.push_back(m_pPlayer->GetPos());
 }
 
 void SceneGame::DrawTreeBoostAnimation()
 {
-	if (m_treeBoostElapsedFrames < 0 || !m_treeBoostTexture || !m_treeBoostShader || g_bEscapeFlag)
+	// 再生していない場合は終了
+	if (m_treeBoostElapsedFrames < 0 ||
+		m_treeBoostPath.empty() ||
+		!m_treeBoostTexture ||
+		!m_treeBoostShader ||
+		g_bEscapeFlag || g_bCatchFlag)
 	{
 		return;
 	}
 
-	const int frame = m_treeBoostElapsedFrames * TreeBoostAnimationFps / FPS;
-	const float sheetWidth = static_cast<float>(m_treeBoostTexture->GetWidth());
-	const float sheetHeight = static_cast<float>(m_treeBoostTexture->GetHeight());
-	const int column = frame % TreeBoostColumns;
-	const int row = frame / TreeBoostColumns;
-
-	// プレイヤーから後方へ流れる発生位置を、現在のカメラで画面に投影する。
 	using namespace DirectX;
-	const float progress = static_cast<float>(m_treeBoostElapsedFrames) * TreeBoostAnimationFps
-		/ (FPS * TreeBoostFrameCount);
-	auto origin = m_treeBoostOrigin;
-	origin.z -= METER(2.8f) * progress;
 
-	const auto view = m_pCamera->GetViewMatrix(false);
-	const auto projection = m_pCamera->GetProjectionMatrix(false);
-	const auto viewProjection = XMLoadFloat4x4(&view) * XMLoadFloat4x4(&projection);
-	const auto clip = XMVector3Transform(XMLoadFloat3(&origin), viewProjection);
-	const float depth = XMVectorGetW(clip);
-	if (depth <= 0.0f || XMVectorGetZ(clip) < 0.0f || XMVectorGetZ(clip) > depth)
-	{
-		return;
-	}
+	// テクスチャ全体のサイズ
+	const float sheetWidth =
+		static_cast<float>(m_treeBoostTexture->GetWidth());
 
-	const float x = (1.0f + XMVectorGetX(clip) / depth) * Scene2DWidth * 0.5f;
-	const float y = (1.0f - XMVectorGetY(clip) / depth) * Scene2DHeight * 0.5f;
+	const float sheetHeight =
+		static_cast<float>(m_treeBoostTexture->GetHeight());
 
-	// カメラに近づくにつれて風が広がる。最後の約0.3秒で消す。
-	const float height = (std::min)(Scene2DHeight * 0.84f,
-		METER(6.0f) * projection._22 * Scene2DHeight / (2.0f * depth));
-	const float width = height * TreeBoostFrameWidth / TreeBoostFrameHeight;
-	const float intensity = 0.58f * (std::min)(1.0f, (1.0f - progress) * 4.0f);
-	const auto scale = XMMatrixScaling(1.0f, -1.0f, 1.0f);
-	const auto center = XMMatrixTranslation(x, y, 0.0f);
-	DirectX::XMFLOAT4X4 world;
-	DirectX::XMStoreFloat4x4(&world, DirectX::XMMatrixTranspose(scale * center));
+	// 深度判定のみ有効化
+	SetDepthTest(DEPTH_READONLY);
+
+	// 両面描画
+	SetCullingMode(D3D11_CULL_NONE);
+
+	// 加算合成
+	SetBlendMode(BLEND_ADD);
+
+	// 3Dカメラを設定
+	Sprite::SetView(m_pCamera->GetViewMatrix());
+	Sprite::SetProjection(m_pCamera->GetProjectionMatrix());
 
 	Sprite::SetVertexShader(nullptr);
 	Sprite::SetPixelShader(m_treeBoostShader.get());
-	Sprite::SetWorld(world);
-	Sprite::SetOffset({ 0.0f, 0.0f });
-	Sprite::SetSize({ width, height });
-	// 再生中のコマの範囲だけ切り出す
-	Sprite::SetUVPos({
-		(column * TreeBoostCellWidth + TreeBoostPadding) / sheetWidth,
-		(row * TreeBoostCellHeight + TreeBoostPadding) / sheetHeight });
-	Sprite::SetUVScale({ TreeBoostFrameWidth / sheetWidth, TreeBoostFrameHeight / sheetHeight });
-	Sprite::SetColor({ intensity, intensity, intensity, 1.0f });
-	Sprite::SetTexture(m_treeBoostTexture.get());
 
-	// 2Dの演出はカリングを切り、黒い背景を加算合成で抜く
-	SetCullingMode(D3D11_CULL_NONE);
-	SetBlendMode(BLEND_ADD);
-	Sprite::Draw();
+	Sprite::SetTexture(m_treeBoostTexture.get());
+	Sprite::SetOffset({ 0.0f, 0.0f });
+
+	// 1コマ分のUVサイズ
+	Sprite::SetUVScale({
+		TreeBoostFrameWidth / sheetWidth,
+		TreeBoostFrameHeight / sheetHeight
+		});
+
+	// リングを2枚描画
+	for (int ring = 0; ring < 2; ++ring)
+	{
+		// リングごとの発生時間
+		const int start = ring * RingDelay;
+
+		// リングが発生してからの経過時間
+		const int age =
+			m_treeBoostElapsedFrames - start;
+
+		// 発生前・再生終了後は描画しない
+		if (age < 0 || age >= RingDuration)
+		{
+			continue;
+		}
+
+		// アニメーションの進行度（0～1）
+		const float progress =
+			static_cast<float>(age) / RingDuration;
+
+		// プレイヤーの後方へ最大3.6m移動
+		const float targetZ =
+			m_treeBoostPath.back().z
+			- METER(3.6f) * progress;
+
+		// リングの中心座標
+		XMFLOAT3 center = m_treeBoostPath[start];
+
+		// プレイヤーの飛行軌跡から座標を取得
+		for (int i = m_treeBoostElapsedFrames;
+			i > start; --i)
+		{
+			const auto& a = m_treeBoostPath[i - 1];
+			const auto& b = m_treeBoostPath[i];
+
+			if (a.z <= targetZ &&
+				targetZ <= b.z &&
+				b.z > a.z)
+			{
+				// 座標を線形補間
+				const float t =
+					(targetZ - a.z) / (b.z - a.z);
+
+				center = {
+					a.x + (b.x - a.x) * t,
+					a.y + (b.y - a.y) * t,
+					targetZ
+				};
+
+				break;
+			}
+		}
+
+		// リングを徐々に拡大
+		// 2枚目は少し小さくする
+		const float height =
+			(METER(4.2f) + METER(2.0f) * progress)
+			* (ring == 0 ? 1.0f : 0.82f);
+
+		// 元画像の縦横比を維持
+		const float width =
+			height * TreeBoostFrameWidth
+			/ TreeBoostFrameHeight;
+
+		// 3D空間に板ポリゴンを配置
+		XMFLOAT4X4 world;
+
+		XMStoreFloat4x4(
+			&world,
+			XMMatrixTranspose(
+				XMMatrixTranslation(
+					center.x,
+					center.y,
+					center.z
+				)
+			)
+		);
+
+		Sprite::SetWorld(world);
+		Sprite::SetSize({ width, height });
+
+		// 再生するコマを計算
+		const int frame =
+			age * TreeBoostAnimationFps / FPS;
+
+		const int column = frame % TreeBoostColumns;
+		const int row = frame / TreeBoostColumns;
+
+		// テクスチャの切り出し位置
+		Sprite::SetUVPos({
+			(column * TreeBoostCellWidth
+				+ TreeBoostPadding) / sheetWidth,
+
+			(row * TreeBoostCellHeight
+				+ TreeBoostPadding) / sheetHeight
+			});
+
+		// 終了直前にフェードアウト
+		const float fade =
+			(std::min)(1.0f, (1.0f - progress) * 4.0f);
+
+		// 2枚目は薄く描画
+		const float strength =
+			(ring == 0 ? 0.52f : 0.25f) * fade;
+
+		Sprite::SetColor({
+			strength,
+			strength,
+			strength,
+			1.0f
+			});
+
+		// リングの描画
+		Sprite::Draw();
+	}
+
+	// 描画設定を元に戻す
+	SetDepthTest(DEPTH_ENABLE);
 	SetBlendMode(BLEND_ALPHA);
 	SetCullingMode(D3D11_CULL_BACK);
+
 	Sprite::SetPixelShader(nullptr);
 	Sprite::SetColor({ 1.0f, 1.0f, 1.0f, 1.0f });
 	Sprite::SetTexture(nullptr);
 	Sprite::SetUVPos({ 0.0f, 0.0f });
 	Sprite::SetUVScale({ 1.0f, 1.0f });
 }
-
 void SceneGame::GetPlayerPosZToStage() // PlayerのZ座標でStageの風の生成Z座標を指定
 {
 	float posZ = m_pPlayer->GetPosZ();

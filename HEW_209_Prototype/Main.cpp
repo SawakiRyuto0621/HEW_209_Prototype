@@ -4,13 +4,18 @@
 #include "Geometory.h"
 #include "Sprite.h"
 #include "Input.h"
-#include "SceneGame.h"
 #include "Defines.h"
 #include "ShaderList.h"
 #include "Sound.h"
 
+#include "FadeBlack.h"
+#include "SceneTitle.h"
+#include "SceneGame.h"
+
 //--- グローバル変数
 Scene* g_pScene;
+Fade* g_pFade;
+
 
 HRESULT Init(HWND hWnd, UINT width, UINT height)
 {
@@ -31,9 +36,13 @@ HRESULT Init(HWND hWnd, UINT width, UINT height)
 		MessageBox(NULL, "Soundの初期化に失敗", "Error", MB_OK);
 	}
 
+	//フェード
+	g_pFade = new FadeBlack();
+	g_pFade->SetFade(1.0f, true);
+
 	// シーン
-	//InitSceneManager();
-	g_pScene = new SceneGame();
+	g_pScene = new SceneTitle();
+	g_pScene->SetFade(g_pFade); // シーンに使用するフェードを設定 
 
 	return hr;
 }
@@ -41,6 +50,7 @@ HRESULT Init(HWND hWnd, UINT width, UINT height)
 void Uninit()
 {
 	//UninitSceneManager();
+	if (g_pFade) delete g_pFade;
 	if (g_pScene) delete g_pScene;
 
 	ShaderList::Uninit();
@@ -54,6 +64,24 @@ void Update()
 {
 	UpdateInput();
 	g_pScene->RootUpdate();
+
+	// シーン切り替えが発生していなければ以降の処理は行わない 
+	if (!g_pScene->ChangeScene()) return;
+
+	// 次のシーンの情報を取得 
+	int scene = g_pScene->NextScene();
+	// 現在のシーンを削除 
+	delete g_pScene;
+	// シーンの切り替え 
+	switch (scene)
+	{
+	case 0: g_pScene = new SceneTitle(); break; // TITLE 
+	case 1: g_pScene = new SceneGame(); break; // GAME 
+	}
+	// 次シーンに向けて初期設定 
+	g_pFade->Start(true);
+	// フェード開始 
+	g_pScene->SetFade(g_pFade); // フェードクラスをシーンに設定
 }
 
 void Draw()
