@@ -36,6 +36,15 @@ Player::Player()
 	, m_bMaxSpeedReached(false)
 {
 
+   // ゲーム開始時に前回の演出状態を初期化
+   // 逃走演出の初期化
+	g_bEscape = false;
+	g_bEscapeTurn = false;
+
+	// 捕獲演出の初期化
+	g_bCatch = false;
+	g_CatchStartPosZ = 0.0f;
+
 	// プレイヤーの当たり判定サイズ
 	m_collision.size = DirectX::XMFLOAT3(5.0f, 5.0f, 5.0f);
 
