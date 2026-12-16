@@ -176,13 +176,13 @@ void CameraPlayer::Update()
 
         // プレイヤーから獲物側へ注目位置を移動
         m_look.x += (preyPos.x - playerPos.x)
-            * m_fPreyFocusAmount * 0.5f;
+            * m_fPreyFocusAmount * 0.8f;
 
         m_look.y += (preyPos.y - playerPos.y)
-            * m_fPreyFocusAmount * 0.5f;
+            * m_fPreyFocusAmount * 0.8f;
 
         m_look.z += (preyPos.z - playerPos.z)
-            * m_fPreyFocusAmount * 0.5f;
+            * m_fPreyFocusAmount * 0.8f;
 
         // 獲物との距離に応じてカメラを後ろへ下げる
         float distanceZ = abs(preyPos.z - playerPos.z);
