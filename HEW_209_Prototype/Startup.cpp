@@ -113,9 +113,21 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
 	switch (message)
 	{
+	case WM_KEYDOWN:
+		// 全シーン共通でEscキーの入力を検知
+		if (wParam == VK_ESCAPE)
+		{
+			// ウィンドウを閉じる
+			DestroyWindow(hWnd);
+			return 0;
+		}
+		break;
+
 	case WM_DESTROY:
+		// メインループを終了させる
 		PostQuitMessage(0);
 		break;
 	}
+
 	return DefWindowProc(hWnd, message, wParam, lParam);
 }
