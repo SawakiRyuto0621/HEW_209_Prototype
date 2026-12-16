@@ -39,4 +39,6 @@ public:
 	void Catch(float playerY, float playerZ);  // 捕獲時の演出
 	bool IsCatch();
 	const Collision::Box& GetCollisionBox();  //Box当たり判定
+	bool GetPreyAppearFlag(); // 獲物出現フラグを取得
+	DirectX::XMFLOAT3 GetPos() const;
 };

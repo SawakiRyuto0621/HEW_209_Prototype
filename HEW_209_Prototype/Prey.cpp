@@ -59,8 +59,8 @@ void Prey::Update()
 		if (!m_bCatchFly)
 		{
 			// プレイヤーと一緒に上昇
-			m_pos[1] += METER(4.0f) / FPS;
-			m_pos[2] += METER(6.0f) / FPS;
+			m_pos[1] += METER(5.5f) / FPS;
+			m_pos[2] += METER(7.5f) / FPS;
 
 			//m_catchFlyTimer += 1.0f / FPS;
 
@@ -216,7 +216,7 @@ void Prey::SetScale(float x, float y, float z)
 void Prey::PreyAppearFlag()
 {
 	// プレイヤーが一定の位置を超えたら、獲物を出現させる
-	if (m_pPlayer && m_pPlayer->GetPosZ() > 100.0f && !m_bAppear)
+	if (m_pPlayer && m_pPlayer->GetPosZ() > 165.0f && !m_bAppear)
 	{
 		m_bAppear = true;
 
@@ -274,4 +274,18 @@ bool Prey::IsCatch()
 const Collision::Box& Prey::GetCollisionBox()
 {
 	return m_collision;
+}
+
+bool Prey::GetPreyAppearFlag()
+{
+	return m_bAppear;
+}
+
+DirectX::XMFLOAT3 Prey::GetPos() const
+{
+	return DirectX::XMFLOAT3(
+		m_pos[0],
+		m_pos[1],
+		m_pos[2]
+	);
 }

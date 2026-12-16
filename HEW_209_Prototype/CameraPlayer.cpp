@@ -2,6 +2,7 @@
 #include "Player.h"
 #include "Input.h"
 #include "Defines.h"
+#include "Prey.h"
 
 
 CameraPlayer::CameraPlayer()
@@ -9,18 +10,11 @@ CameraPlayer::CameraPlayer()
     , m_bEscapeFlag(false), m_bCatchFlag(false)
 	, m_pPlayer(nullptr), m_pPrey(nullptr)
     , m_bEscapeCameraMove(false), m_escapeTargetZ(0.0f), m_escapeStartZ(0.0f)
-    , m_fCatchStartZ(0.0f)
-    , m_catchCameraPhase(0)
-    , m_catchCenter(0.0f, 0.0f, 0.0f)
-    , m_catchStartAngle(0.0f)
-    , m_catchTargetAngle(0.0f)
-    , m_catchTimer(0.0f)
-    , m_catchStartY(0.0f)
-    , m_catchTargetY(0.0f)
-    , m_catchFixedLook(0.0f, 0.0f, 0.0f)
-    , m_catchStartPos(0.0f, 0.0f, 0.0f)
-    , m_catchStartLook(0.0f, 0.0f, 0.0f)
-    , m_catchMoveTimer(0.0f)
+    , m_fCatchStartZ(0.0f), m_catchCameraPhase(0), m_catchCenter(0.0f, 0.0f, 0.0f)
+    , m_catchStartAngle(0.0f), m_catchTargetAngle(0.0f), m_catchTimer(0.0f)
+    , m_catchStartY(0.0f), m_catchTargetY(0.0f), m_catchFixedLook(0.0f, 0.0f, 0.0f)
+    , m_catchStartPos(0.0f, 0.0f, 0.0f), m_catchStartLook(0.0f, 0.0f, 0.0f), m_catchMoveTimer(0.0f)
+    , m_bPreyFocus(false), m_fPreyFocusTimer(0.0f), m_fPreyFocusAmount(0.0f)
 {
 }
 
@@ -147,24 +141,120 @@ void CameraPlayer::Update()
 
         return;
     }
-   
-    // 通常カメラ
+
     if (!m_pPlayer)
         return;
 
-    m_look = m_pPlayer->GetPos();
+    DirectX::XMFLOAT3 playerPos = m_pPlayer->GetPos();
+
+    m_look = playerPos;
+
+    float targetRadius = 8.0f;
+
+    // 獲物に注目する演出
+    if (m_bPreyFocus && m_pPrey)
+    {
+        m_fPreyFocusTimer += 1.0f / FPS;
+
+        // 0.7秒経過したら演出終了
+        if (m_fPreyFocusTimer >= 1.5f)
+        {
+            m_bPreyFocus = false;
+            m_fPreyFocusTimer = 0.0f;
+        }
+    }
+
+    // 注目する割合を滑らかに変更
+    float targetFocus = m_bPreyFocus ? 1.0f : 0.0f;
+
+    m_fPreyFocusAmount +=
+        (targetFocus - m_fPreyFocusAmount) * 0.04f;
+
+    if (m_pPrey)
+    {
+        DirectX::XMFLOAT3 preyPos = m_pPrey->GetPos();
+
+        // プレイヤーから獲物側へ注目位置を移動
+        m_look.x += (preyPos.x - playerPos.x)
+            * m_fPreyFocusAmount * 0.5f;
+
+        m_look.y += (preyPos.y - playerPos.y)
+            * m_fPreyFocusAmount * 0.5f;
+
+        m_look.z += (preyPos.z - playerPos.z)
+            * m_fPreyFocusAmount * 0.5f;
+
+        // 獲物との距離に応じてカメラを後ろへ下げる
+        float distanceZ = abs(preyPos.z - playerPos.z);
+
+        targetRadius = 8.0f + distanceZ * 0.5f
+            * m_fPreyFocusAmount;
+    }
+
+  /*  float cameraSpeed = m_bPreyFocus ? 0.04f : 0.12f;
+
+    m_radius += (targetRadius - m_radius) * cameraSpeed;*/
+    m_radius += (targetRadius - m_radius) * 0.08f;
 
     const float CameraHeight = 3.0f;
 
     m_pos.x = cos(m_radY) * -sin(m_radXZ) * m_radius + m_look.x;
     m_pos.y = sin(m_radY) * m_radius + m_look.y + CameraHeight;
     m_pos.z = cos(m_radY) * -cos(m_radXZ) * m_radius + m_look.z;
+   
+   // // 通常カメラ
+   // if (!m_pPlayer)
+   //     return;
+
+   // DirectX::XMFLOAT3 playerPos = m_pPlayer->GetPos();
+
+   // // 通常の注視点
+   // m_look = playerPos;
+
+   // // 獲物注目演出
+   // float targetRadius = 8.0f;
+
+   // if (m_bPreyFocus)
+   // {
+   //     m_fPreyFocusTimer += 1.0f / FPS;
+
+   //     // 0.7秒で注目演出を終了
+   //     if (m_fPreyFocusTimer >= 2.7f)
+   //     {
+   //         m_bPreyFocus = false;
+   //         m_fPreyFocusTimer = 0.0f;
+   //     }
+   //     else
+   //     {
+   //         // 注視点を少し前方へ
+   //         m_look.z += METER(4.0f);
+
+   //         // カメラを少しズーム
+   //         targetRadius = 8.0f;
+   //     }
+   // }
+
+   // // カメラ距離を滑らかに変化させる
+   // m_radius += (targetRadius - m_radius) * 0.08f;
+
+   //// m_look = m_pPlayer->GetPos();
+
+   // const float CameraHeight = 3.0f;
+
+   // m_pos.x = cos(m_radY) * -sin(m_radXZ) * m_radius + m_look.x;
+   // m_pos.y = sin(m_radY) * m_radius + m_look.y + CameraHeight;
+   // m_pos.z = cos(m_radY) * -cos(m_radXZ) * m_radius + m_look.z;
 }
 
 
 void CameraPlayer::SetPlayer(Player* player)
 {
     m_pPlayer = player;
+}
+
+void CameraPlayer::SetPrey(Prey* prey)
+{
+    m_pPrey = prey;
 }
 
 void CameraPlayer::SetEscapeCamera(float bushZ)
@@ -203,4 +293,11 @@ void CameraPlayer::SetCatchCamera(float playerZ)
 
     // カメラを固定する高さ
     m_catchTargetY = playerPos.y + METER(16.0f);
+}
+
+void CameraPlayer::StartPreyFocus()
+{
+    m_bPreyFocus = true;
+    m_fPreyFocusTimer = 0.0f;
+
 }

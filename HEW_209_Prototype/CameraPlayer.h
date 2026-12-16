@@ -44,7 +44,10 @@ private:
 	DirectX::XMFLOAT3 m_catchStartLook;
 
 	float m_catchMoveTimer;
-
+	// 獲物出現時のカメラ
+	bool m_bPreyFocus;
+	float m_fPreyFocusTimer;
+	float m_fPreyFocusAmount;
 	// 演出完了時の注視点
 	DirectX::XMFLOAT3 m_catchFixedLook;
 
@@ -61,7 +64,8 @@ public:
 
 	// カメラが追いかけるプレイヤーを設定 
 	void SetPlayer(Player* player);
-
+	void SetPrey(Prey* prey);
 	void SetEscapeCamera(float bushZ);
 	void SetCatchCamera(float playerZ);
+	void StartPreyFocus();
 };

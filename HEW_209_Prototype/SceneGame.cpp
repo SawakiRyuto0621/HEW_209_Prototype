@@ -34,12 +34,13 @@ using namespace std;
 constexpr float AddSpeedWind = METER(10.0f) * 1000 / (FPS * 60 * 60); // 横風と同じ向きでの加速度
 constexpr float DevideSpeedWind = -1.0f * METER(3.0f) * 1000 / (FPS * 60 * 60); // 逆向きの減速度
 constexpr float TreeBoostSpeed = 80.0f * 1000.0f / (FPS * 60 * 60);
-constexpr float TreeDevideSpeed = -1.0f * (METER(5.0f) * 1.5f / FPS); //（変更する時教えて）
+constexpr float TreeDevideSpeed = -1.0f * (METER(5.0f) * 2.0f / FPS); //（変更する時教えて）
 constexpr float chipLength = StageChip::Length();	// マップチップの長さ（Z方向）
 constexpr float WindPullPlayerX = METER(20.0f) / FPS;
 bool g_bEscapeFlag = false; // 敗北演出フラグ
 bool g_bCatchFlag = false;  // 捕獲演出フラグ
 bool g_bHitTree = false;
+bool g_bPreyFocus = false;
 int NormalMapCount = 0; // NormalMapCountを初期化
 
 namespace
@@ -121,7 +122,7 @@ SceneGame::SceneGame(LoadMode mode)
 	// 再プレイ時に前回の状態を持ち越さない
 	g_bCatchFlag = false;
 	g_bEscapeFlag = false;
-
+	g_bPreyFocus = false;
 	// フェード状態の初期化
 	//fadingIn = false;
 	//fadedIn = false;
@@ -527,7 +528,7 @@ void SceneGame::Update()
 		m_pPlayer->Update();
 	}
 	UpdateStageChips();// マップチップの更新
-	if (m_pUI->GetTimer()->GetTimer() <= 6.0f && !m_bPerformanceMap)
+	if (m_pUI->GetTimer()->GetTimer() <= 6.5f && !m_bPerformanceMap)
 	{
 		LoadPeformanceMaps();
 	}
@@ -560,6 +561,17 @@ void SceneGame::Update()
 		TreeAcc(); // 木の間で加速
 	}
 	AccBlur(); // 画面ブラー
+	//獲物出現の強調
+	if (!g_bPreyFocus)
+	{
+		if (m_pPrey->GetPreyAppearFlag())
+		{
+			g_bPreyFocus = true;
+			m_pCameraPlayer->SetPrey(m_pPrey);
+			m_pCameraPlayer->StartPreyFocus();
+		}
+	}
+
 
 	m_pPrey->Update();
 	
@@ -686,6 +698,7 @@ void SceneGame::Draw()
 	Sprite::SetView(m_pCamera->GetViewMatrix());
 	Sprite::SetProjection(m_pCamera->GetProjectionMatrix());
 	for (int i = 0; i < 3; i++) { m_pGround[i]->Draw(); }
+	m_pPrey->Draw();
 	m_pPlayer->Draw();
 	m_pStage->Draw();
 	// プレイヤーのZ座標を基準に
@@ -701,7 +714,7 @@ void SceneGame::Draw()
 	
 	}
 
-	m_pPrey->Draw();
+
 	//m_pStone->Draw();
 	/*for (Stone* stone : m_pStones)
 	{
@@ -747,6 +760,7 @@ void SceneGame::Draw()
 	}
 
 	// UI
+	if(!g_bEscapeFlag && !g_bCatchFlag)
 	m_pUI->Draw();
 	
 	SetDepthTest(DEPTH_ENABLE);

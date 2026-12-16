@@ -79,8 +79,8 @@ void Player::Update()
 		// ‘O•û‚É”ò‚Ñ‘±‚¯‚é
 		if (m_pos.z < g_CatchStartPosZ + METER(80.0f))
 		{
-			m_pos.z += METER(6.0f) / FPS;
-			m_pos.y += METER(4.0f) / FPS; // ­‚µ‚¸‚Âã¸
+			m_pos.z += METER(7.5f) / FPS;
+			m_pos.y += METER(5.5f) / FPS; // ­‚µ‚¸‚Âã¸
 
 		}
 		// “–‚½‚è”»’è‚ðXV
