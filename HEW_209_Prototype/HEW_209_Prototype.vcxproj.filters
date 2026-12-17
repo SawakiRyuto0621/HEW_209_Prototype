@@ -46,9 +46,6 @@
     <Filter Include="ヘッダー ファイル\System\UI">
       <UniqueIdentifier>{9c64f261-3640-4ab5-af41-6d46e6e786ed}</UniqueIdentifier>
     </Filter>
-    <Filter Include="ソース ファイル\Work\Tree">
-      <UniqueIdentifier>{066b146e-9616-4474-bc73-321c9fadaf2a}</UniqueIdentifier>
-    </Filter>
     <Filter Include="ヘッダー ファイル\System\Tree">
       <UniqueIdentifier>{e3801e4d-758c-45fd-9569-4b4a51283ec7}</UniqueIdentifier>
     </Filter>
@@ -60,6 +57,15 @@
     </Filter>
     <Filter Include="ソース ファイル\System\Model">
       <UniqueIdentifier>{c9123ac1-620b-4234-a986-362c9d8e0059}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\System\Tree">
+      <UniqueIdentifier>{066b146e-9616-4474-bc73-321c9fadaf2a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ヘッダー ファイル\Effect">
+      <UniqueIdentifier>{ab60d9fc-0077-4883-9249-3121038db976}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ソース ファイル\System\Effect">
+      <UniqueIdentifier>{f93cb6ab-00c5-47af-b82e-42891598ab53}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -184,19 +190,19 @@
       <Filter>ソース ファイル\System\UI</Filter>
     </ClCompile>
     <ClCompile Include="TreeDefinition.cpp">
-      <Filter>ソース ファイル\Work\Tree</Filter>
+      <Filter>ソース ファイル\System\Tree</Filter>
     </ClCompile>
     <ClCompile Include="TreeManager.cpp">
-      <Filter>ソース ファイル\Work\Tree</Filter>
+      <Filter>ソース ファイル\System\Tree</Filter>
     </ClCompile>
     <ClCompile Include="Tree.cpp">
-      <Filter>ソース ファイル\Work\Tree</Filter>
+      <Filter>ソース ファイル\System\Tree</Filter>
     </ClCompile>
     <ClCompile Include="TreePair.cpp">
-      <Filter>ソース ファイル\Work\Tree</Filter>
+      <Filter>ソース ファイル\System\Tree</Filter>
     </ClCompile>
     <ClCompile Include="TreeWind.cpp">
-      <Filter>ソース ファイル\Work\Tree</Filter>
+      <Filter>ソース ファイル\System\Tree</Filter>
     </ClCompile>
     <ClCompile Include="FadeBlack.cpp">
       <Filter>ソース ファイル</Filter>
@@ -233,6 +239,9 @@
     </ClCompile>
     <ClCompile Include="SceneResult.cpp">
       <Filter>ソース ファイル\Application</Filter>
+    </ClCompile>
+    <ClCompile Include="EffectManager.cpp">
+      <Filter>ソース ファイル\System\Effect</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -400,6 +409,9 @@
     </ClInclude>
     <ClInclude Include="LoadingScreen.h">
       <Filter>ヘッダー ファイル\Application</Filter>
+    </ClInclude>
+    <ClInclude Include="EffectManager.h">
+      <Filter>ヘッダー ファイル\Effect</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

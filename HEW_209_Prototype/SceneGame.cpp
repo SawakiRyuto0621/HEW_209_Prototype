@@ -19,6 +19,9 @@ using namespace std;
 #include <utility>
 #include <algorithm>
 
+#include "EffectManager.h"
+
+
 // ********************  開発履歴  ********************
 // 2026/11/16  *****  陳  *****  風の情報取得、Playerの Z座標が範囲内かチェックする関数を作成
 // 2026/11/19  *****  陳  *****  風で Z軸スクロール加速(テスト待ち)
@@ -152,12 +155,20 @@ SceneGame::SceneGame(LoadMode mode)
 			});
 	}
 
+	// Effekseerの初期化
+	if (!EffectManager::Init())
+	{
+		OutputDebugStringA(
+			"[SceneGame] Effect Init Failed\n");
+	}
+
 	// プレイヤー・カメラの読み込み
 	m_loadTasks.emplace_back([this]()
 	{
 		// プレイヤーの初期設定
 		constexpr float StartAltitude = 1.5f;
 		const DirectX::XMFLOAT3 playerScale ={1.5f, 3.0f, 1.0f};
+
 		// プレイヤー生成
 		m_pPlayer = new Player();
 		m_pPlayer->SetPos({0.0f, StartAltitude, 0.0f});
@@ -440,6 +451,10 @@ SceneGame::~SceneGame()
 		delete ground;
 		ground = nullptr;
 	}
+
+
+	// Effekseerの終了処理
+	EffectManager::Uninit();
 
 }
 
